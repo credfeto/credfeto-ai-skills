@@ -13,11 +13,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 ### Changed
-- Reconciled agent definitions with their sources: pre-existing bug reporting, draft and auto-merge handling for Code Fixer, Rebase Agent and CI Debugger, CI Debugger round counting, trusted commenter and CI check rules for Orchestrator, and CI Monitor rewritten
-- Rebase Agent no longer runs the post-rebase pre-commit-check itself; the Orchestrator runs it after the agent returns
-- Orchestrator agent now runs the Post-Rebase Check after the Rebase Agent returns and records environment/infrastructure blocks with the env-block marker
-- Agents: added the one-change-at-a-time rule to Code Writer, Code Reviewer, Code Fixer, Committer and Orchestrator, and the Coding Researcher invocation cap to its callers
 - Reconciled repo-auditor issue title prefix and pr-submitter PR title source with their sources
+- Reconciled Code Fixer, Rebase Agent, CI Debugger, Orchestrator and CI Monitor with their sources
+- Rebase Agent no longer runs pre-commit-check; the Orchestrator runs it after the rebase
+- Orchestrator runs the Post-Rebase Check and records environment blocks with the env-block marker
+- Added the one-change-at-a-time rule to five agents and the Researcher invocation cap to callers
 ### Deprecated
 ### Removed
 ### Deployment Changes
