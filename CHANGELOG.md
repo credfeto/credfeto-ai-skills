@@ -238,6 +238,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Qualify dotnet changelog as MCP fallback in long-running-commands skill
 - sarif-summary-findings skill: state the issue title format for suppression-tracking issues
 - Skill registry: add task-workflow source to code-writer and code-reviewer-subagents
+- Code Tester agent is granted the git MCP tools (mcp__git__*)
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
