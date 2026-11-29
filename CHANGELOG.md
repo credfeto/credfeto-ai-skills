@@ -244,6 +244,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code Writer skill now includes the Coding Researcher invocation cap, reuse and recording rules
 - Code reviewer skill now includes the Coding Researcher cap, reuse and recording rules
 - long-running-commands skill now includes the Orchestrator hook-block routing or posting step
+- Removed unsourced build-dotnet wording from the dependency-updater agent
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
