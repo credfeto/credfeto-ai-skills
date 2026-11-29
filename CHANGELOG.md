@@ -65,6 +65,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pr-sync skill: trusted-commenter fallback covers AI Review Loop comment and CI Debugger round count
 - Require the repo-auditor agent to wait for build-dotnet MCP jobs before handing back
 - Align dependency-updater agent build-dotnet MCP and changelog tool rules with their sources
+- code-tester skill qualifies dotnet changelog as the changelog MCP tools' fallback
+- pr-review-loop skill: read the COVERAGE.md baseline with git -C <repodir> show
 ### Changed
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
@@ -234,6 +236,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pr-review-loop skill: single-project coverage run behaviour and sections Code Writer writes
 - code-reviewer-subagents and code-writer skills: wait for background commands before handing back
 - Qualify dotnet changelog as MCP fallback in long-running-commands skill
+- sarif-summary-findings skill: state the issue title format for suppression-tracking issues
+- Skill registry: add task-workflow source to code-writer and code-reviewer-subagents
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
