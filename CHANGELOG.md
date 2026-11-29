@@ -67,6 +67,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Align dependency-updater agent build-dotnet MCP and changelog tool rules with their sources
 - code-tester skill qualifies dotnet changelog as the changelog MCP tools' fallback
 - pr-review-loop skill: read the COVERAGE.md baseline with git -C <repodir> show
+- pre-work-healthcheck skill no longer assigns itself to dependency-update PRs
 ### Changed
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
@@ -239,6 +240,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - sarif-summary-findings skill: state the issue title format for suppression-tracking issues
 - Skill registry: add task-workflow source to code-writer and code-reviewer-subagents
 - Code Tester agent is granted the git MCP tools (mcp__git__*)
+- dotnet-test-patterns skill now states that tests use FakeTimeProvider and never a custom time mock
+- Code Writer skill now includes the Coding Researcher invocation cap, reuse and recording rules
+- Code reviewer skill now includes the Coding Researcher cap, reuse and recording rules
+- long-running-commands skill now includes the Orchestrator hook-block routing or posting step
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

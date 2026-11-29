@@ -173,7 +173,7 @@ Production code obtains `HttpClient` only through `IHttpClientFactory`. Tests ma
 ### Patterns not to reinvent
 
 - Custom `ILogger<T>` mocks → `this.GetTypedLogger<T>()`
-- Custom `TimeProvider` fakes → `FakeTimeProvider` from `Microsoft.Extensions.TimeProvider.Testing`
+- Custom `TimeProvider` fakes → `FakeTimeProvider` from `Microsoft.Extensions.TimeProvider.Testing` (in tests use it; never roll a custom mock)
 - Custom `IHttpClientFactory` setups → `MockCreateClientWithResponse`
 
 ## Types You Cannot Construct or Mock (MANDATORY)
