@@ -37,6 +37,7 @@ Known hook incompatibility: for `dotenv-linter`, use `entry: dotenv-linter check
 - **Never create an empty commit.** Verify `git -C <dir> diff --cached --name-only` lists at least one file before running `git commit`.
 - Never amend an existing commit; always create a new one.
   - **Exception:** for a commit that has not yet been pushed to `origin`, the commit message may be amended (e.g. to fix wording or apply the Commit Message Format below). The set of files in the commit and their content must never be changed by such an amend, only the message.
+- Never fold separate changes into one commit (by amend or otherwise) and never squash: no `squash`, `fixup` or `--autosquash` in an interactive rebase, no `git merge --squash`, and no `git reset --soft` followed by a single commit. Never squash-merge a PR and never propose it.
 - One logical change per commit; do not batch unrelated changes. Each change is made, tested and committed before the next starts.
 - Refactoring and incidental file cleanup are each committed separately from feature/fix changes; tests must pass after every such commit. Cleanup of several distinct fix types in a file is one commit per fix type, per file.
 - Dead code removal is a separate commit from test changes, made after running tests on the entire handler or app, with one method or function per commit. Shared code is removed only after the entire codebase has 100% coverage, and each removal is its own commit.

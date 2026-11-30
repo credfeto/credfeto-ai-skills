@@ -17,6 +17,15 @@ A branch just created fresh from an up-to-date `main` does not need this; it sta
 
 Whenever rebasing from `main`, take the current branch's changes, but merge the changes in from `main` into the current fileset.
 
+### No Squashing (MANDATORY)
+
+Never squash commits, and never propose or offer squashing, for any reason, including reducing the number of rebase conflict stops or tidying the history. Every commit is kept and replayed individually.
+
+1. Never combine commits: no `squash`, `fixup` or `--autosquash` in an interactive rebase, no `git merge --squash`, and no `git reset --soft` followed by a single commit.
+2. Never use `git commit --amend` to fold separate changes into one commit.
+3. Never squash-merge a PR, and never propose it.
+4. A plain rebase that replays every commit unchanged remains allowed, under Force-Pushing a Rebased Branch below. Resolve each conflict stop as it comes; never offer squashing as a shortcut.
+
 ### After Every Rebase (MANDATORY)
 
 A rebase pulls in unknown content from `origin/main` (other people's commits, plus any conflict resolutions), so every rebase, of any form and for any reason, leaves the branch unverified until this check passes. It applies to every rebase in a session, not only the first one. The dedicated Rebase Agent does not run it itself, so the Orchestrator runs it as the Post-Rebase Check once the rebase is complete, or the role that performed the rebase directly runs it itself. The Orchestrator never implements directly, so it hands every fix, commit and push to the review-fix route (Code Fixer, Code Tester, Committer, PR Submitter, CI Monitor) rather than editing files itself.
@@ -68,6 +77,7 @@ Only stop and ask when a conflict genuinely falls outside the algorithm, for exa
 
 When acting specifically as the dedicated Rebase Agent:
 
+- Never squash or fixup commits, and never offer squashing to reduce conflict stops; replay every commit, per No Squashing above.
 - Rebase the named branch onto `origin/main`, only after the pre-rebase checks in Force-Pushing a Rebased Branch above pass: refuse `main`, `master`, `develop`, `release/*` and any other shared branch, and confirm `refs/heads/<branch>` equals `refs/remotes/origin/<branch>` after fetching. If either check fails, stop and ask; do not rebase.
 - `CHANGELOG.md` conflicts: keep the entries from both sides rather than picking one.
 - Report to the Orchestrator whether the PR's own diff changed across the rebase (compare the PR's own changes before and after, with `git range-diff <old-base>..<old-head> <new-base>..<new-head>` or by comparing `git diff <merge-base>..<head>` for the PR's files) and whether any conflicts were resolved, so it can decide between carrying the earlier review forward and re-running the review loop.

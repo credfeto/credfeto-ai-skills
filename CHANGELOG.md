@@ -68,6 +68,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-tester skill qualifies dotnet changelog as the changelog MCP tools' fallback
 - pr-review-loop skill: read the COVERAGE.md baseline with git -C <repodir> show
 - pre-work-healthcheck skill no longer assigns itself to dependency-update PRs
+- credfeto-git-commit skill: added the never-squash rule from the commit instructions
+- credfeto-git-rebase skill: added the No Squashing rules and the Rebase Agent never-squash rule
+- credfeto-git-branch skill: added the No Squashing rules and the Rebase Agent never-squash rule
+- credfeto-github-cli-pitfalls skill: added the never-squash-merge rule
+- credfeto-pr-sync skill: added the never-squash-merge rule
 ### Changed
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
@@ -245,6 +250,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code reviewer skill now includes the Coding Researcher cap, reuse and recording rules
 - long-running-commands skill now includes the Orchestrator hook-block routing or posting step
 - Removed unsourced build-dotnet wording from the dependency-updater agent
+- Removed unsourced issue title prefix wording from the sarif-summary-findings skill
+- Pre-work health check skill no longer implies an unsourced rule ordering
+- Skills: claude-hooks covers both hook denial forms (blocked outright, fix and retry)
+- Updated long-running-commands skill with outright and fix-and-retry hook denial forms
+- npm-packages skill: AI-initiated issue Blocked exception for the dependency security detection rule
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

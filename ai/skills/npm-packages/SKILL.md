@@ -59,7 +59,7 @@ Before searching for, adding or updating a package, check which registry is actu
 - Use only secure package versions.
 - Avoid deprecated or obsolete packages and language features; if unavoidable, add a comment explaining why and when it can be removed.
 - Prefer the standard library; where insufficient, use well-known actively-maintained third-party libraries.
-- If you find hand-rolled code duplicating standard-library or trusted-third-party functionality, raise a GitHub issue; do not modify it inline. Before creating that issue, search existing issues, both open and closed, for the same topic and do not create a duplicate; add the `Blocked` label immediately after creating it, unless a human explicitly asked you to raise it (then ask for the priority label and apply it).
+- If you find hand-rolled code duplicating standard-library or trusted-third-party functionality, raise a GitHub issue; do not modify it inline. Before creating that issue, search existing issues, both open and closed, for the same topic and do not create a duplicate; add the `Blocked` label immediately after creating it, unless a human explicitly asked you to raise it (then ask for the priority label and apply it) or the issue is raised by the dependency security detection rule (e.g. flagged during `npm install` or from a Dependabot advisory), in which case use only the labels that rule specifies.
 
 ## Fixed Package Versions
 

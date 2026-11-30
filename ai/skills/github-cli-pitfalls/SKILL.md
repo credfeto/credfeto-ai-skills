@@ -41,6 +41,7 @@ Run one `cfwf` command per Bash call, on its own: no `;`, `&&`, `|` or `echo exi
 - **Text goes in a file or on stdin.** Every body, description and comment is `--body-file`/`--description-file`, never an inline argument. There is no inline `--body`.
 - **Only one input of a command can be `-`.** For `cfwf pr hand-off`, pass the description on stdin and leave out `--body-file` unless the review record needs extra text.
 - **Mark ready, convert to draft and auto-merge only through `cfwf pr hand-off` and `cfwf pr take-back`.** Never use any other route for those steps.
+- **Never squash-merge a PR and never propose it.**
 - **The Claude Code hooks reject some shell shapes outright**, such as `env`/`unset` wrappers and `xargs` and `while IFS= read` loop shapes. Use flat commands instead: run `cfwf` directly and scope it with its own flags (for example `--repo <owner>/<repo>`) rather than wrapping it to set or clear a variable, and avoid `xargs` and loops.
 
 ## Comment and Body Text: HEREDOC, Never `\n`
