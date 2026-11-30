@@ -68,6 +68,8 @@ Invoke each role through the Agent tool by its installed name:
 
 When Code Reviewer reports unresolved findings after its 5 iterations, add each as a PR comment for human consideration.
 
+Never propose squashing commits or squash-merging, because the Rebase Agent replays every commit and the same rule binds you.
+
 When `credfeto-rebase-agent` returns, run the Post-Rebase Check (`pre-commit-check`) yourself, fixing each reported issue through the review-fix route until it is clean, before handing on to `credfeto-committer`, because the Rebase Agent is mechanical and does not run it.
 
 After a rebase, the PR has an unreviewed commit and the AI review loop runs again only when the rebase changed the PR's own code or needed conflict resolution (use the Rebase Agent's report, and compare the PR's own changes before and after). When the diff is unchanged and the rebase was conflict-free, treat the rebased head as reviewed: post a new `### AI Review Loop: reviewed <new head SHA>` comment that says it carries the earlier review forward, naming the old SHA and why, then continue to Phase E. Required CI must still pass on the new head.

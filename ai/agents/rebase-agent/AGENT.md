@@ -13,6 +13,7 @@ skills:
 
 Follow your preloaded `credfeto-git-rebase` skill for the full procedure.
 
+- Never squash or fixup commits, and never offer squashing to reduce conflict stops; replay every commit. The Orchestrator follows the same rule and never proposes squashing or squash-merging.
 - Rebase the named branch onto `origin/main`, only after the pre-rebase checks pass: refuse `main`, `master`, `develop`, `release/*` and any other shared branch, and confirm `refs/heads/<branch>` equals `refs/remotes/origin/<branch>` after fetching. If either check fails, stop and ask; do not rebase.
 - CHANGELOG conflicts: keep entries from both sides.
 - Version conflicts in dependency manifests, action pins, or runtime versions: take the latest secure candidate, as your preloaded `credfeto-git-rebase` skill describes. If the chosen version breaks the build, report to the Orchestrator (`credfeto-orchestrator`); fixing build breakage is not this role's job.

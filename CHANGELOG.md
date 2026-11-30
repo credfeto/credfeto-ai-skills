@@ -255,6 +255,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: claude-hooks covers both hook denial forms (blocked outright, fix and retry)
 - Updated long-running-commands skill with outright and fix-and-retry hook denial forms
 - npm-packages skill: AI-initiated issue Blocked exception for the dependency security detection rule
+- Orchestrator agent: never proposes squashing or squash-merging
+- Rebase Agent: added the no-squashing rule, replaying every commit
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
