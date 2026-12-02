@@ -258,6 +258,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - npm-packages skill: AI-initiated issue Blocked exception for the dependency security detection rule
 - Orchestrator agent: never proposes squashing or squash-merging
 - Rebase Agent: added the no-squashing rule, replaying every commit
+- Code Fixer skill now states the Coding Researcher invocation cap, reuse check and recording rules
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
