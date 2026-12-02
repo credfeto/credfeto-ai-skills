@@ -259,6 +259,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent: never proposes squashing or squash-merging
 - Rebase Agent: added the no-squashing rule, replaying every commit
 - Code Fixer skill now states the Coding Researcher invocation cap, reuse check and recording rules
+- Dependency Updater and Committer agents state the build-dotnet MCP tools rule for .NET repositories
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
