@@ -230,6 +230,126 @@ Never use hardcoded literal dates (e.g. `new DateTime(2024, 1, 1)`) in tests. Us
 
 `MockDateTimeSources.AdvancingDateTimeUseWithCaution` advances the clock as the test runs; only use it when the test genuinely requires elapsed time. Prefer `Past` or `Future` for all other cases.
 
+## Unfalsifiable Tests
+
+An unfalsifiable test passes whatever the production code does. Ask of every test: "What change to the production code would make this test fail?" If the answer is none, or only a change the compiler would already reject, remove the test or rewrite it to exercise behaviour through the code under test.
+
+### Interface Members by Reflection
+
+```csharp
+// WRONG: a missing or renamed member is already a compile error, and nameof would not even compile without it
+[Fact]
+public void InterfaceHasTryParseMethod()
+{
+    MethodInfo? method = typeof(IAccountAddressParser).GetMethod(nameof(IAccountAddressParser.TryParse));
+
+    Assert.NotNull(method);
+}
+```
+
+```csharp
+// CORRECT: fails if the implementation accepts an address it should reject
+[Fact]
+public void TryParseRejectsAddressWithoutPrefix()
+{
+    IAccountAddressParser parser = new AccountAddressParser();
+
+    bool parsed = parser.TryParse(value: "1234567890abcdef1234567890abcdef12345678", out AccountAddress? address);
+
+    Assert.False(parsed, userMessage: "Address without 0x prefix should be rejected");
+    Assert.Null(address);
+}
+```
+
+### Constructor Stores Its Arguments
+
+```csharp
+// WRONG: Customer is a positional record, so the compiler generates the assignment the test checks
+[Fact]
+public void ConstructorStoresName()
+{
+    Customer customer = new(Name: "Alice", Email: "alice@example.com");
+
+    Assert.Equal(expected: "Alice", actual: customer.Name);
+}
+```
+
+```csharp
+// CORRECT: when the constructor has logic, such as normalisation, test that logic; when it has none, write no test for it
+[Fact]
+public void ConstructorNormalisesToLowerCase()
+{
+    EmailAddress email = new(value: "Alice@Example.com");
+
+    Assert.Equal(expected: "alice@example.com", actual: email.Value);
+}
+```
+
+### Mock Returns the Configured Value
+
+```csharp
+// WRONG: no production code runs; the test checks NSubstitute, not the application
+[Fact]
+public void TimeSourceReturnsConfiguredTime()
+{
+    ICurrentTimeSource timeSource = GetSubstitute<ICurrentTimeSource>();
+    timeSource.UtcNow()
+              .Returns(IssuedAt);
+
+    Assert.Equal(expected: IssuedAt, actual: timeSource.UtcNow());
+}
+```
+
+```csharp
+// CORRECT: the mock feeds the code under test, and the test checks what that code does with the value
+[Fact]
+public void TokenIsExpiredAfterItsLifetime()
+{
+    ICurrentTimeSource timeSource = GetSubstitute<ICurrentTimeSource>();
+    timeSource.UtcNow()
+              .Returns(IssuedAt.AddMinutes(16));
+    TokenValidator validator = new(timeSource: timeSource, lifetime: TimeSpan.FromMinutes(15));
+
+    Assert.True(validator.IsExpired(issuedAt: IssuedAt), userMessage: "Token older than its lifetime should be expired");
+}
+```
+
+### Tautologies and Guaranteed Values
+
+```csharp
+// WRONG: a constant compared with itself, and the expected value re-derived with the code under test
+Assert.Equal(expected: Limits.MaximumPageSize, actual: Limits.MaximumPageSize);
+Assert.Equal(expected: PriceCalculator.Total(order), actual: PriceCalculator.Total(order));
+
+// WRONG: new never returns null, and the non-nullable type already says so
+Assert.NotNull(new OrderBuilder());
+```
+
+```csharp
+// CORRECT: the expected value is worked out independently of the code under test
+Assert.Equal(expected: 23.50m, actual: PriceCalculator.Total(OrderWithItemsPriced(10.00m, 13.50m)));
+```
+
+### Legitimate Exceptions
+
+These can fail for a change the compiler accepts, so they are not unfalsifiable:
+
+- DI registration tests deriving from `DependencyInjectionTestsBase` (see DI Setup Test Patterns above): a missing or wrong registration is a runtime failure, not a compile error.
+- Tests of source generators and analyzers, whose output or diagnostics the compiler does not check against intent.
+- Public API snapshot tests that pin a library's published surface.
+- Contract or serialisation tests that pin a wire format:
+
+```csharp
+// LEGITIMATE: renaming the property, or changing its JsonPropertyName, compiles but breaks every client
+[Fact]
+public void SerialisesAccountIdWithWireName()
+{
+    string json = JsonSerializer.Serialize(value: new AccountDto(AccountId: 42), jsonTypeInfo: AppJsonContext.Default.AccountDto);
+
+    Assert.Equal(expected: "{\"accountId\":42}", actual: json);
+}
+```
+
 ## Mock Setup Helpers
 
 When a mock setup expression (NSubstitute, Moq, or equivalent) is used in more than one test, extract it into a dedicated `private static` method named `Mock<InterfaceName><MethodName>`, for example, `MockBranchClassificationIsPullRequest`. The helper accepts the mock instance and any variable arguments, and returns the configured mock (or `void` if chaining is not needed). Do not inline the same setup expression across multiple tests.

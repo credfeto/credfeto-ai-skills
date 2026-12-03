@@ -96,6 +96,8 @@ This phase mirrors Phase B exactly, substituting security-review for code-review
 
 This phase is a whole-repo ratchet: each orchestrated language's overall line-coverage percentage on the PR branch must be at least that language's percentage on `main`, compared against a baseline committed to `main` itself (no external coverage service). It gates on the whole repo's per-language coverage, not just the lines the PR's own diff touches; it exists to catch a deleted test or a refactor that drops coverage of code the diff never touched, which the diff-coverage check done by Code Tester would miss.
 
+Coverage reached only through unfalsifiable tests counts as uncovered: a test that passes whatever the production code does verifies nothing, so it cannot meet this gate. Every test added to close a gap, in the Development phase that a failing round returns to, must fail for some change to the production code that the compiler would accept; the Code Reviewer's Test quality sub-agent flags any that do not.
+
 1. Update the workflow board to **AI Coverage**, if configured.
 2. Run the coverage ratchet decision procedure:
    1. If every file changed on the branch (relative to its merge-base with `main`) falls into a non-code category (dependency-manifest/version-pin bumps, CI workflow YAML beyond version pins, SQL, shell scripts, Dockerfiles and Docker Compose files, or documentation-only changes), skip without measuring anything and without reading or writing `COVERAGE.md`, because nothing that changed could have moved any language's coverage: post the one-line status comment `Non-code change: coverage ratchet skipped`, move the board to **Human Review**, and stop. Do not go to step 5.

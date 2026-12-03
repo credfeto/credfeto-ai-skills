@@ -1,6 +1,6 @@
 ---
 name: credfeto-repo-auditor
-description: Audit an entire repository (not a diff, no branch or PR required) by grouping its files, running the six Code Reviewer sub-agent lenses against the full file set of each group, and raising one labelled GitHub issue per group with findings instead of fixing anything directly. Use when asked to audit a whole repository, run a compliance sweep, or review the codebase as a whole rather than a specific change.
+description: Audit an entire repository (not a diff, no branch or PR required) by grouping its files, running the seven Code Reviewer sub-agent lenses against the full file set of each group, and raising one labelled GitHub issue per group with findings instead of fixing anything directly. Use when asked to audit a whole repository, run a compliance sweep, or review the codebase as a whole rather than a specific change.
 ---
 
 # Repository Audit
@@ -14,7 +14,7 @@ Scans the full repository rather than a diff; no branch or PR is required, and f
    - All `*.sql` files as a single separate group, regardless of location.
    - All `.ai-instructions` and `ai/**` instruction files as a single separate group.
    - Remaining files (shell scripts, GitHub workflows, config) as a repo-level group.
-2. Process groups sequentially. For each group, apply IDE MCP code analysis to the group's files, then launch the six Code Reviewer sub-agent lenses (Reuse, Quality, Efficiency, Correctness, Security, Compliance) **in parallel** against that group's full file set, not just recently changed files.
+2. Process groups sequentially. For each group, apply IDE MCP code analysis to the group's files, then launch the seven Code Reviewer sub-agent lenses (Reuse, Quality, Efficiency, Correctness, Security, Test quality, Compliance) **in parallel** against that group's full file set, not just recently changed files.
 3. Do **not** fix findings. For each group that has findings, raise one GitHub issue:
    - Title: `audit: <group-name> - <brief summary>`, unless the repository's local title rule says otherwise, which takes precedence. When looking for an existing audit issue by title, match both `audit:` and `Audit:`, because existing audit issues may use the capitalised prefix.
    - Body: all findings from all sub-agents for that group, organised by sub-agent.
@@ -43,6 +43,9 @@ Each lens applies the same false-positive-minimising critical instructions and f
 - **Security**: perform a security-focused review for high-confidence vulnerabilities with real exploitation potential.
   - Only flag issues where you are >80% confident of actual exploitability; prioritise vulnerabilities that could lead to unauthorised access, data breaches, or system compromise; do NOT report denial-of-service, rate-limiting issues, or hard-coded secrets/credentials, since dedicated non-agentic tooling already covers those.
   - Categories: input validation, authentication, crypto, and injection issues.
+- **Test quality**: identify unfalsifiable tests, meaning tests that pass whatever the production code does because they only check what the compiler, the type system or the test's own setup already guarantees. For each test ask: "What change to the production code would make this test fail?" If the answer is none, or only a change the compiler would already reject, flag it, suggesting removal or a rewrite that exercises behaviour through the code under test. Review every test in the group's full file set.
+  - Only flag a test when no plausible change to the production code would make it fail; never flag contract or serialisation tests that pin a wire format, public API snapshot tests, or tests of reflection-based code (DI registration, source generators, analyzers) where a mistake is a runtime failure rather than a compile error; prioritise tests added to meet a coverage target; do NOT flag a test that can fail but is weak (a missing edge case, a loose assertion), since that is a gap in the tests, not an unfalsifiable one.
+  - Categories: compile-time facts, pass-through construction, mock echo, tautology, guaranteed non-null.
 - **Compliance**: check that files comply with all applicable rules in the repo's own instruction files.
-  - Only flag clear violations of explicit rules, not inferred or implied guidance; prioritise violations that would cause the files to fail review or break established conventions; do NOT re-report issues already in scope for the Reuse, Quality, Efficiency, Correctness, or Security lenses.
+  - Only flag clear violations of explicit rules, not inferred or implied guidance; prioritise violations that would cause the files to fail review or break established conventions; do NOT re-report issues already in scope for the Reuse, Quality, Efficiency, Correctness, Security, or Test quality lenses.
   - Categories: violations of global instruction-file rules; violations of local instruction-file rules (not already covered by global rules); local rules that duplicate or restate a global rule (flag these for removal); changes that weaken the repo's own lint/build quality gates; language/framework/documentation convention violations; .NET code that throws a framework exception whose meaning does not match the failure instead of a project-defined type generated with `Credfeto.Exceptions.SourceGenerator` (do not flag a framework exception that genuinely matches the contract); a leftover `.deleteme.now` placeholder file left in the repository.

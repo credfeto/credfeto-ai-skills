@@ -1,6 +1,6 @@
 ---
 name: credfeto-code-reviewer-subagents
-description: Review a diff for merge-readiness by launching six parallel sub-agent lenses (Reuse, Quality, Efficiency, Correctness, Security, Compliance), each with its own false-positive-minimising critical instructions and finding categories, fixing real findings and escalating unresolved ones after a capped number of iterations. Use when acting as the Code Reviewer role, or whenever dispatched as one of its six sub-agents, to review newly changed code.
+description: Review a diff for merge-readiness by launching seven parallel sub-agent lenses (Reuse, Quality, Efficiency, Correctness, Security, Test quality, Compliance), each with its own false-positive-minimising critical instructions and finding categories, fixing real findings and escalating unresolved ones after a capped number of iterations. Use when acting as the Code Reviewer role, or whenever dispatched as one of its seven sub-agents, to review newly changed code.
 ---
 
 # Code Reviewer: Parallel Sub-Agent Review
@@ -9,7 +9,7 @@ description: Review a diff for merge-readiness by launching six parallel sub-age
 
 1. Run `git -C <dir> diff origin/main...HEAD` to get the scope of changed code.
 2. Apply IDE MCP code analysis to the changed files.
-3. Launch all six sub-agents below **in parallel** against that diff.
+3. Launch all seven sub-agents below **in parallel** against that diff.
 4. Each sub-agent reports `{"clean": true}` or `{"clean": false, "findings": [{"file": "...", "line": ..., "issue": "...", "suggestion": "..."}]}`.
 5. Fix real findings one construct at a time, because a task carries exactly one change: each fix, with its Pattern Sweep handed over as for Code Writer, is re-run through Code Tester and committed by Committer before the next construct is started; skip false positives. The outgoing report carries every sweep record and every pre-existing bug, incoming and own, unchanged.
 6. If fixing a finding requires knowledge outside the instruction files, invoke Coding Researcher first; do not guess or fabricate. If Coding Researcher returns **Not possible**, leave the finding unresolved and escalate to the Orchestrator with the explanation. Coding Researcher invocations do not count toward the 5-iteration cap, but invoke it at most 3 times per work item: before invoking, check the work item's issue/PR for an existing `### Coding Researcher` comment answering the same question and reuse it if found (reused findings do not count toward the cap); after it returns, record the question and outcome as a `### Coding Researcher` comment on the issue/PR so it can be reused. On reaching the cap, stop and escalate to the Orchestrator rather than continuing or guessing.
@@ -91,6 +91,21 @@ Perform a security-focused review to identify high-confidence security vulnerabi
 
 **Categories:** input validation (SQL injection, command injection, path traversal, XSS), authentication (bypass logic, privilege escalation, JWT flaws), crypto (weak algorithms, improper key storage), injection (deserialisation, eval injection, XML parsing issues).
 
+## Sub-Agent: Test quality
+
+Identify **unfalsifiable tests**: tests that pass whatever the production code does, because they only check what the compiler, the type system or the test's own setup already guarantees. Such a test adds coverage and review noise without catching a regression. For each test, ask: "What change to the production code would make this test fail?" If the honest answer is none, or only a change the compiler would already reject, flag the test, suggesting either removing it or rewriting it to exercise behaviour through the code under test. Scope: tests added or changed in the change being reviewed.
+
+**Critical instructions:**
+
+1. Minimise false positives: only flag a test when no plausible change to the production code would make it fail. These are legitimate and are never flagged:
+   - Contract or serialisation tests that pin a wire format, such as a JSON property name or an enum's serialised value.
+   - Public API snapshot tests that pin a library's published surface.
+   - Tests of reflection-based code, such as DI registration, source generators and analyzers, where a mistake is a runtime failure rather than a compile error.
+2. Focus on impact: prioritise tests added in the change being reviewed, especially those added to meet a coverage target.
+3. Exclusions: do not flag a test that can fail but is weak (a missing edge case, a loose assertion); that is a gap in the tests, not an unfalsifiable one.
+
+**Categories:** compile-time facts (asserting that an interface, class or record has members with given names or types, by reflection or by `nameof`, in a statically typed language where a missing or renamed member is already a compile error), pass-through construction (asserting that a constructor stores its arguments in the properties of the same name, with no logic in between), mock echo (asserting that a mock returns the value the test itself configured, with no production code in the path), tautology (asserting a constant equals itself, or re-deriving the expected value with the same code under test), guaranteed non-null (asserting non-null on a value that a non-nullable type, or a constructor that cannot return null, already guarantees).
+
 ## Sub-Agent: Compliance
 
 Check that files comply with all applicable rules in the repository's own AI instruction files.
@@ -99,6 +114,6 @@ Check that files comply with all applicable rules in the repository's own AI ins
 
 1. Minimise false positives: only flag clear violations of explicit rules, not inferred or implied guidance.
 2. Focus on impact: prioritise violations that would cause the files to fail review or break established conventions.
-3. Exclusions: do not re-report issues already in scope for the Reuse, Quality, Efficiency, Correctness, or Security sub-agents above.
+3. Exclusions: do not re-report issues already in scope for the Reuse, Quality, Efficiency, Correctness, Security, or Test quality sub-agents above.
 
 **Categories:** global rules (violations of the repo's global instruction files applicable to the changed file types), local rules (violations of the repo's local instruction files applicable to the changed file types, without re-reporting a violation already covered by a global rule), rule hygiene (local rules that duplicate or restate a rule already present globally; flag these for removal), rule breaking (files that change linting rules or build rules in a way that weakens the repo's quality gates), language/framework rules (e.g. dotnet, shell, SQL instruction compliance where those apply), documentation rules (README, CHANGELOG, and comment conventions), ill-fitting framework exception (new or changed .NET code that throws a framework exception whose meaning does not match the failure instead of a project-defined type generated with `Credfeto.Exceptions.SourceGenerator`; do not flag a framework exception that genuinely matches the contract, or unchanged existing code), leftover placeholder (a `.deleteme.now` file still present in the diff).

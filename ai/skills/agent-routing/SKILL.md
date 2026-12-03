@@ -13,6 +13,9 @@ The Orchestrator determines the work type and routes it via the table below. It 
 - When selecting the next issue to work on, order by priority label (highest first): `Security`, `Urgent`, `High`, `Medium`, `Low`, untagged.
 - Skip issues labelled `On Hold` or `Blocked`; if all remaining issues carry these labels, report this to the user and wait.
 - Never run two roles that run long-running commands at the same time, and never start your own long-running command while a role you launched is running one.
+- When a delegated role reports a pre-existing bug outside the current change's scope, and the human chooses to fix it, route the fix as the changes-requested row below rather than fixing it yourself, because the Orchestrator never implements directly.
+- When relaying a sub-agent's report to the human and in your own final report, give the full URL of every issue, pull request, comment, workflow run and commit you name, every time you name it; a short form such as `#N` may be the link text but never replaces the URL.
+- When a background sub-agent has already delivered its final report and keeps re-sending that same report, stop it with `TaskStop`, passing its agent id or name, instead of ignoring the repeats, because a background task it left running keeps re-waking it and every wake forces another full report. Never use it on a sub-agent that has not yet delivered its final report or is still doing work, because stopping it can leave a command it started unfinished without its own clean-up.
 
 ## Model Selection
 

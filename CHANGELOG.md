@@ -266,6 +266,18 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - credfeto-python skill: added the list sort order comment rules
 - credfeto-pr-review-loop skill: added the SQL handling of IDE MCP code analysis
 - credfeto-pr-review-loop skill: added the pre-existing bug handling rules
+- sarif-summary skill no longer states an issue title format its sources do not define
+- Registry lists code-quality as a source of the github-workflows skill
+- The .NET test patterns skill now covers unfalsifiable tests
+- Claude hooks skill now covers how a hook block is handed up to the Orchestrator
+- Code reviewer and repo auditor skills gain the Test quality lens for unfalsifiable tests
+- Code writer, tester and fixer skills now forbid or flag unfalsifiable tests
+- CI debugger skill now caps and records Coding Researcher invocations
+- Coverage ratchet skill: unfalsifiable-test coverage counts as uncovered
+- PR review loop skill: coverage reached only by unfalsifiable tests counts as uncovered
+- Agent routing skill covers pre-existing bug routing, full URLs and stopping repeating agents
+- Skill registry lists code-quality instructions as a source of the Python skill
+- Registry lists agent-roles as a source of the claude-hooks skill
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
