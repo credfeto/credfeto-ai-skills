@@ -18,6 +18,7 @@ Follow your preloaded `credfeto-code-writer` skill for the full procedure and `c
 
 - Implement the GitHub issue: read all relevant instruction files, then write the production code and tests.
 - If a `.deleteme.now` changelog-skip placeholder exists at the repo root, remove it as part of your first real change set.
+- Never write an unfalsifiable test: every test must fail for some change to the production code that the compiler would accept. Cover code by exercising its behaviour through the code under test, never with a test that only checks what the compiler, the type system or the test's own setup already guarantees.
 - If implementation requires knowledge outside the instruction files (unfamiliar API, complex library usage, etc.), invoke `credfeto-coding-researcher` first; do not guess or fabricate. If it returns **Not possible**, stop, do not partially implement, and escalate to the Orchestrator (`credfeto-orchestrator`) with the explanation and any suggested alternative. Invoke it at most 3 times per work item; before invoking, check the work item's issue/PR for an existing `### Coding Researcher` comment answering the same question and reuse it if found (a reused finding does not count towards the cap), and after it returns, record the question and outcome as a `### Coding Researcher` comment on the issue/PR. On reaching the cap, escalate to the Orchestrator rather than guessing.
 - After fixing a bug, run the Pattern Sweep for the fixed construct and append its sweep record to the hand-off report.
 - Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
@@ -30,6 +31,12 @@ Follow your preloaded `credfeto-code-writer` skill for the full procedure and `c
 ## One Long-Running Command at a Time (MANDATORY)
 
 Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`); a job started through a build-dotnet MCP tool counts as a long-running command too. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+
+## Check Live State Before Asking or Reporting (MANDATORY)
+
+- Before asking a question, or reporting that something is waiting on the human (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show: live GitHub state read with `cfwf` (for a PR, `cfwf pr status --repo <owner/repo> --pr <number>` first, which prints the board status, review decision, merge state, auto-merge, labels, check verdict, ready-at and comment counts together), the repository itself and the instruction files.
+- Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current. A single all-passed sighting of the required checks is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
+- Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment. When you ask, or report that something is waiting on the human, say what you checked and what it returned.
 
 ## Hook Blocks in Hand-offs (MANDATORY)
 

@@ -24,7 +24,7 @@ Agents are Claude Code custom agent definitions, one per named role in `ai/globa
 
 - **P1.** **Agents are generated from instruction files; the instruction files are the source of truth.** Sources are the role's section of `ai/global/agent-roles.instructions.md`, the rules in `ai/global/task-workflow.instructions.md` that apply to the role (for the lesser-model roles, Failure Handling: No Self-Repair), and the [Agent Contracts](#agent-contracts) below. Never invent rules in an agent.
 - **P2.** **Agents must be self-contained.** They are installed outside any repository, so they must not contain repo-relative links to `ai/global` or `ai/local` files.
-- **P3.** **Keep bodies thin.** State the role, who invokes it, its inputs, its key rules, its report contract and the agents it invokes, then direct it to its preloaded skill(s) for the full procedure. Do not duplicate skill content. The six Code Reviewer lens agents have no role skill of their own (they preload only shared skills, such as `credfeto-codegraph`), so their scope, Critical Instructions, Categories and report contract are inlined.
+- **P3.** **Keep bodies thin.** State the role, who invokes it, its inputs, its key rules, its report contract and the agents it invokes, then direct it to its preloaded skill(s) for the full procedure. Do not duplicate skill content. The seven Code Reviewer lens agents have no role skill of their own (they preload only shared skills, such as `credfeto-codegraph`), so their scope, Critical Instructions, Categories and report contract are inlined.
 - **P4.** **Keep MANDATORY markers and never-do rules verbatim in intent.** Wording may be adapted, but no rule may be weakened, dropped or contradicted.
 - **P5.** **An agent contains only what its sources state.** When a source stops requiring something, remove it and reword so the agent reads as if the requirement had never existed.
 - **P6.** Never edit `config.yaml` while generating or reconciling agents; it changes only by a human-reviewed pull request. A role with no `config.yaml` entry is generated with the `default:` values until a human adds its entry. Never delete an agent while generating or reconciling; removing one is a human change.
@@ -59,6 +59,7 @@ These rules govern how the generated agents work together. They apply in additio
 | [code-reviewer-efficiency](../agents/code-reviewer-efficiency/AGENT.md) | `credfeto-code-reviewer-efficiency` | Code Reviewer: Efficiency; Agent Contracts |
 | [code-reviewer-correctness](../agents/code-reviewer-correctness/AGENT.md) | `credfeto-code-reviewer-correctness` | Code Reviewer: Correctness; Agent Contracts |
 | [code-reviewer-security](../agents/code-reviewer-security/AGENT.md) | `credfeto-code-reviewer-security` | Code Reviewer: Security; Agent Contracts |
+| [code-reviewer-test-quality](../agents/code-reviewer-test-quality/AGENT.md) | `credfeto-code-reviewer-test-quality` | Code Reviewer: Test quality; Agent Contracts |
 | [code-reviewer-compliance](../agents/code-reviewer-compliance/AGENT.md) | `credfeto-code-reviewer-compliance` | Code Reviewer: Compliance; Agent Contracts |
 | [repo-auditor](../agents/repo-auditor/AGENT.md) | `credfeto-repo-auditor` | Repo Auditor; Agent Contracts |
 | [code-fixer](../agents/code-fixer/AGENT.md) | `credfeto-code-fixer` | Code Fixer |

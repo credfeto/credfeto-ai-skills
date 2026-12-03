@@ -18,6 +18,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - CI now runs shellcheck, checkbashisms and the bats tests on every pull request, as a required check
 - IDE MCP analysis in review loop: DataGrip, Rider, WebStorm MCPs granted to agents and Orchestrator
 - Added the cloudformation skill generated from the CloudFormation instructions
+- Added credfeto-code-reviewer-test-quality lens agent and seven-lens wording
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -278,6 +279,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Agent routing skill covers pre-existing bug routing, full URLs and stopping repeating agents
 - Skill registry lists code-quality instructions as a source of the Python skill
 - Registry lists agent-roles as a source of the claude-hooks skill
+- Added live-state rule to every non-lens agent missing it
+- Added never-write/never-count unfalsifiable-test rules to code-writer, code-fixer, code-tester
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

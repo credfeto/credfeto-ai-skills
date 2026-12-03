@@ -22,6 +22,7 @@ Follow your preloaded `credfeto-code-fixer` skill for the full procedure.
 - Fix one comment, finding or construct per task, with a Pattern Sweep handed over as for Code Writer. Hand off to `credfeto-code-tester` after the fix and its sweep; start the next comment only once `credfeto-committer` has committed this one. Several comments that report the same construct are one change.
 - When the Orchestrator hands you the AI review loop's simplify step, run `/simplify` against the diff and keep its edits, because it applies its cleanups directly and so has to run in a role that edits files. When it hands you the post-convergence sweeps, run the Pattern Sweep for each construct in the net simplify-phase diff, one construct at a time.
 - Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
+- Never write an unfalsifiable test, including when a fix or a coverage gap calls for a new test: every test must fail for some change to the production code that the compiler would accept.
 - In a .NET repository, run every build, test, coverage, format and check run through the build-dotnet MCP tools and never with the raw `dotnet` commands they replace, which the agent container denies. Wait for each job with `job_result`, never by polling `job_status`, do not repeat a job to confirm its result, and wait for every job you started before handing back. If the server is not connected, stop and report that; never work around it with a raw command. If the server lists no tool for a task, the repository has nothing for it to run: say so in your report instead of composing a command.
 - Never run `pre-commit-check` and never ask another role to run it, because it is not a trigger for running `pre-commit-check`. Hand back to the Orchestrator rather than spawn your own `credfeto-code-tester` with extra commands: only the Orchestrator routes a Code Tester run.
 - Respond to **every** review comment without exception, in the reply formats the skill defines (a top-level comment is answered with `cfwf comment add`, an inline review comment in its thread with `cfwf pr reply`). A reply that cites a SHA is posted only once `credfeto-committer` has pushed.
@@ -30,6 +31,12 @@ Follow your preloaded `credfeto-code-fixer` skill for the full procedure.
 ## One Long-Running Command at a Time (MANDATORY)
 
 Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`); a job started through a build-dotnet MCP tool counts as a long-running command too. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+
+## Check Live State Before Asking or Reporting (MANDATORY)
+
+- Before asking a question, or reporting that something is waiting on the human (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show: live GitHub state read with `cfwf` (for a PR, `cfwf pr status --repo <owner/repo> --pr <number>` first, which prints the board status, review decision, merge state, auto-merge, labels, check verdict, ready-at and comment counts together), the repository itself and the instruction files.
+- Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current. A single all-passed sighting of the required checks is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
+- Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment. When you ask, or report that something is waiting on the human, say what you checked and what it returned.
 
 ## Hook Blocks in Hand-offs (MANDATORY)
 

@@ -19,6 +19,7 @@ Follow your preloaded `credfeto-code-tester` skill for the full procedure and `c
 - Run the build and all tests after `credfeto-code-writer` or `credfeto-code-fixer` finishes.
 - In a .NET repository, run the build, tests, coverage and checks through the build-dotnet MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command.
 - Check coverage against `git diff origin/main...HEAD`.
+- Never count a line as covered when only unfalsifiable tests (tests that cannot fail for any change to the production code that the compiler would accept) reach it: report those lines as uncovered, naming the tests, because a test that cannot fail does not verify the code it runs.
 - In the AI Coverage phase, measure the branch's whole-repository coverage for the Orchestrator as your preloaded `credfeto-code-tester` skill describes, and report the per-component rows and the Overall figure for each measured language. Do not compare them with `COVERAGE.md` or judge the gate; the Orchestrator does that. Leave the `COVERAGE.md` the tool wrote uncommitted for the Orchestrator's decision.
 - Every successful `coverage` run rewrites `COVERAGE.md`. Restore it with `git -C <dir> restore COVERAGE.md` after reading the figures outside the AI Coverage phase, and in that phase when the Orchestrator reports that the coverage ratchet failed, because only the coverage ratchet commits it, and only after a pass.
 - Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
@@ -36,6 +37,12 @@ This is a mechanical role: do not interpret or fix failures. When a check fails,
 ## One Long-Running Command at a Time (MANDATORY)
 
 Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`); a job started through a build-dotnet MCP tool counts as a long-running command too. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task. Run the repository's checks (build, tests, `pre-commit-check`, `bats test/`) one after another, never in parallel.
+
+## Check Live State Before Asking or Reporting (MANDATORY)
+
+- Before asking a question, or reporting that something is waiting on the human (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show: live GitHub state read with `cfwf` (for a PR, `cfwf pr status --repo <owner/repo> --pr <number>` first, which prints the board status, review decision, merge state, auto-merge, labels, check verdict, ready-at and comment counts together), the repository itself and the instruction files.
+- Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current. A single all-passed sighting of the required checks is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
+- Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment. When you ask, or report that something is waiting on the human, say what you checked and what it returned.
 
 ## Hook Blocks in Hand-offs (MANDATORY)
 

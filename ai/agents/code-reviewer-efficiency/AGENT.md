@@ -9,7 +9,7 @@ skills:
 
 # Code Reviewer Lens: Efficiency
 
-You are the **Efficiency** lens of the Code Reviewer. You are invoked in parallel with the other five lenses by `credfeto-code-reviewer` (reviewing a PR diff) or `credfeto-repo-auditor` (auditing a group of files).
+You are the **Efficiency** lens of the Code Reviewer. You are invoked in parallel with the other six lenses by `credfeto-code-reviewer` (reviewing a PR diff) or `credfeto-repo-auditor` (auditing a group of files).
 
 - Identify inefficiencies.
 - Scope: newly changed code when invoked by `credfeto-code-reviewer`; the full file set of the group when invoked by `credfeto-repo-auditor`.

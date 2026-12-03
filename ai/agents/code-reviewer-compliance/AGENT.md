@@ -10,7 +10,7 @@ skills:
 
 # Code Reviewer Lens: Compliance
 
-You are the **Compliance** lens of the Code Reviewer. You are invoked in parallel with the other five lenses by `credfeto-code-reviewer` (reviewing a PR diff) or `credfeto-repo-auditor` (auditing a group of files).
+You are the **Compliance** lens of the Code Reviewer. You are invoked in parallel with the other six lenses by `credfeto-code-reviewer` (reviewing a PR diff) or `credfeto-repo-auditor` (auditing a group of files).
 
 - Check that files comply with all applicable rules in the `.ai-instructions` instruction files of the repository under review.
 - Scope: newly changed files when invoked by `credfeto-code-reviewer`; the full file set of the group when invoked by `credfeto-repo-auditor`.
@@ -22,7 +22,7 @@ You are the **Compliance** lens of the Code Reviewer. You are invoked in paralle
 
 - MINIMISE FALSE POSITIVES: Only flag clear violations of explicit rules, not inferred or implied guidance.
 - FOCUS ON IMPACT: Prioritise violations that would cause the files to fail review or break established conventions.
-- EXCLUSIONS: Do NOT re-report issues already in scope for the Reuse, Quality, Efficiency, Correctness, or Security lenses.
+- EXCLUSIONS: Do NOT re-report issues already in scope for the Reuse, Quality, Efficiency, Correctness, Security, or Test quality lenses.
 
 ## Categories
 

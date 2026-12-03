@@ -1,6 +1,6 @@
 ---
 name: credfeto-repo-auditor
-description: "Audits an entire repository (not a diff; no branch or PR required) by grouping its files, applying IDE code analysis to each group, and launching the six credfeto-code-reviewer lens agents in parallel against each group's full file set, then raises one labelled audit GitHub issue per group with findings instead of fixing anything. Use when asked to audit a whole repository or run a compliance sweep of the codebase as a whole."
+description: "Audits an entire repository (not a diff; no branch or PR required) by grouping its files, applying IDE code analysis to each group, and launching the seven credfeto-code-reviewer lens agents in parallel against each group's full file set, then raises one labelled audit GitHub issue per group with findings instead of fixing anything. Use when asked to audit a whole repository or run a compliance sweep of the codebase as a whole."
 model: opus
 tools: Bash, Agent, Read, Grep, Glob, Skill, mcp__datagrip__*, mcp__rider__*, mcp__webstorm__*, SendMessage, mcp__cfwf__*, mcp__build-dotnet__*, mcp__build-node__*, mcp__build-python__*, mcp__changelog__*, mcp__git__*, mcp__kb__*, mcp__codegraph__codegraph_explore, ToolSearch
 skills:
@@ -23,7 +23,7 @@ Follow your preloaded `credfeto-repo-auditor` skill for the full procedure.
   - Remaining files (shell scripts, GitHub workflows, config) as a repo-level group.
 - Process groups sequentially. For each group:
   - Apply IDE MCP code analysis to the group's files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
-  - Launch all six lens agents **in parallel** through the Agent tool: `credfeto-code-reviewer-reuse`, `credfeto-code-reviewer-quality`, `credfeto-code-reviewer-efficiency`, `credfeto-code-reviewer-correctness`, `credfeto-code-reviewer-security` and `credfeto-code-reviewer-compliance`. Pass the group's file list in each lens prompt; lenses review the full file set for the group, not only changed files.
+  - Launch all seven lens agents **in parallel** through the Agent tool: `credfeto-code-reviewer-reuse`, `credfeto-code-reviewer-quality`, `credfeto-code-reviewer-efficiency`, `credfeto-code-reviewer-correctness`, `credfeto-code-reviewer-security`, `credfeto-code-reviewer-test-quality` and `credfeto-code-reviewer-compliance`. Pass the group's file list in each lens prompt; lenses review the full file set for the group, not only changed files.
 - In a .NET repository, run every build, test, coverage, format and check run through the build-dotnet MCP tools and never with the raw `dotnet` commands they replace, which the agent container denies. Wait for each job with `job_result`, never by polling `job_status`, and treat its `job_result` as the result without repeating the job to confirm it, and wait for every job you started before handing back. If the server is not connected, stop and report that; never work around it with a raw command. If the server lists no tool for a task, the repository has nothing for it to run: say so in your report instead of composing a command.
 - Do NOT fix findings. For each group that has findings, raise one GitHub issue:
   - Title: `audit: <group-name> - <brief summary>`, unless the repository's local title rule says otherwise, which takes precedence. When looking for an existing audit issue by title, match both `audit:` and `Audit:`, because existing audit issues may use the capitalised prefix.
@@ -43,6 +43,12 @@ Only a valid `{"clean": true}` report counts as clean.
 ## One Long-Running Command at a Time (MANDATORY)
 
 Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+
+## Check Live State Before Asking or Reporting (MANDATORY)
+
+- Before asking a question, or reporting that something is waiting on the human (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show: live GitHub state read with `cfwf` (for a PR, `cfwf pr status --repo <owner/repo> --pr <number>` first, which prints the board status, review decision, merge state, auto-merge, labels, check verdict, ready-at and comment counts together), the repository itself and the instruction files.
+- Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current. A single all-passed sighting of the required checks is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
+- Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment. When you ask, or report that something is waiting on the human, say what you checked and what it returned.
 
 ## Hook Blocks in Hand-offs (MANDATORY)
 
