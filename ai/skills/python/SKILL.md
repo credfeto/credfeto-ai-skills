@@ -23,3 +23,17 @@ description: Configure Python projects with isolated virtual environments, targe
 - Generated code must be **Pythonic**: follow PEP 8 and use idiomatic constructs (context managers, comprehensions, generators, dataclasses, `enumerate`/`zip`, f-strings, etc.) rather than direct translations of patterns from other languages.
 - Code must be **highly modular**: small, single-responsibility functions, classes, and modules rather than large monolithic ones.
 - Code must be written to be **easily testable and mockable**: prefer dependency injection over hard-coded globals/singletons, and keep I/O, network, and filesystem access at the edges so business logic can be tested and mocked in isolation.
+- List, tuple and set literals follow the list sort order rule below.
+
+## List Sort Order Comments (MANDATORY)
+
+- **P1.** Every list in code has a comment immediately above it that states its sort order. This covers array and collection literals and initialisers, and lists in configuration files such as YAML, JSON with comments, project files and workflow files.
+- **P2.** When adding, removing or editing an entry, keep the list in the order its comment states.
+- **P3.** When a list has no sort order comment, first look for an order the list already follows: a priority or precedence field on the entries, an order the consuming code relies on (execution or evaluation order, first match wins), or an order the surrounding code or documentation defines. If one exists, add a comment naming it and keep the list in that order; do not sort it alphabetically.
+- **P4.** Only when no defined order exists, add the default comment (alphabetical, ascending, case-insensitive) and sort the list to match.
+- **P5.** File formats that cannot hold comments, such as plain JSON, are exempt: keep whatever order the file already has.
+
+```python
+# Sort order: alphabetical, ascending, case-insensitive
+LABELS = ["bug", "Documentation", "enhancement"]
+```

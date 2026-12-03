@@ -294,6 +294,7 @@ Use the minimum depth and tag fetching the job requires:
 - Use `concurrency:` with `cancel-in-progress: true` on push-triggered feature-branch workflows.
 - Use `cancel-in-progress: false` on release or dependency-merge workflows.
 - Check required secrets with an explicit `run:` step before any dependent operation; fail fast with a clear error.
+- YAML lists in workflow and action files carry a comment immediately above the list stating its sort order, and entries are kept in that order when added, removed or edited. When a list has no such comment, first look for an order it already follows (a priority or precedence field, an order the consuming code relies on, or an order the surrounding code or documentation defines), then add a comment naming that order and keep the list in it rather than sorting alphabetically. Only when no defined order exists, add the default comment (`# Sort order: alphabetical, ascending, case-insensitive`) and sort the list to match.
 
 ## Collapsing Multi-Step Groups
 

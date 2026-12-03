@@ -260,6 +260,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Rebase Agent: added the no-squashing rule, replaying every commit
 - Code Fixer skill now states the Coding Researcher invocation cap, reuse check and recording rules
 - Dependency Updater and Committer agents state the build-dotnet MCP tools rule for .NET repositories
+- Updated github-workflows skill to include the YAML list sort order comment rule
+- credfeto-code-style skill now includes the list sort order comment rule
+- credfeto-dotnet-coding-conventions skill now includes the list sort order comment rule
+- credfeto-python skill: added the list sort order comment rules
+- credfeto-pr-review-loop skill: added the SQL handling of IDE MCP code analysis
+- credfeto-pr-review-loop skill: added the pre-existing bug handling rules
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
