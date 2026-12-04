@@ -282,6 +282,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Added live-state rule to every non-lens agent missing it
 - Added never-write/never-count unfalsifiable-test rules to code-writer, code-fixer, code-tester
 - Pre-work health check skill now states the no-squashing rule for rebases
+- Orchestrator agent: Blocked comment must cite AI-Initiated Issues when an issue is held under it
+- CI Debugger agent: fix NuGet restore errors in the PR and search the KB before blocking
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
