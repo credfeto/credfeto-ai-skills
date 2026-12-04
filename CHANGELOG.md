@@ -281,6 +281,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Registry lists agent-roles as a source of the claude-hooks skill
 - Added live-state rule to every non-lens agent missing it
 - Added never-write/never-count unfalsifiable-test rules to code-writer, code-fixer, code-tester
+- Pre-work health check skill now states the no-squashing rule for rebases
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
