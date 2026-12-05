@@ -285,6 +285,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent: Blocked comment must cite AI-Initiated Issues when an issue is held under it
 - CI Debugger agent: fix NuGet restore errors in the PR and search the KB before blocking
 - Made the CI Monitor agent self-contained by inlining the CI Debugger round-count rules
+- Pre-work health check skill now states its background wait and deadline rules itself
+- code-fixer and ci-debugger skills: build-dotnet MCP not connected means comment and Blocked
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
