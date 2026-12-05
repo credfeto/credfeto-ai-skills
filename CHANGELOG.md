@@ -284,6 +284,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Pre-work health check skill now states the no-squashing rule for rebases
 - Orchestrator agent: Blocked comment must cite AI-Initiated Issues when an issue is held under it
 - CI Debugger agent: fix NuGet restore errors in the PR and search the KB before blocking
+- Made the CI Monitor agent self-contained by inlining the CI Debugger round-count rules
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
