@@ -15,8 +15,111 @@ runs:
   using: composite
   steps:
     - name: "Check base commit"
-      shell: bash
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         EXPECTED_HEAD: "${{inputs.expected-head}}"
         PATCH_DIRECTORY: "${{inputs.patch-directory}}"
-      run: sh "${GITHUB_WORKSPACE}/.github/scripts/check-base-commit.sh" "${EXPECTED_HEAD}" "${PATCH_DIRECTORY}"
+      with:
+        script: |
+          // Passes when HEAD is the expected commit. When the branch moved on while the agent ran, it still passes
+          // only if the expected commit is an ancestor of HEAD (no rewrite), no commit since then changed a file the
+          // patch touches, and the patch applies cleanly. File names reported come from the branch's own history.
+          const fs = require('fs');
+          const path = require('path');
+
+          const expected = (process.env.EXPECTED_HEAD || '').trim();
+          const patchDirectory = process.env.PATCH_DIRECTORY || '';
+          const branch = process.env.GITHUB_REF_NAME || 'HEAD';
+
+          const git = async (args) => {
+            const result = await exec.getExecOutput('git', args, { silent: true, ignoreReturnCode: true });
+            return { ok: result.exitCode === 0, out: result.stdout };
+          };
+
+          const check = async () => {
+            if (expected === '') {
+              return '❌ expected-head is not set';
+            }
+
+            if (!/^[0-9a-f]{40}$/.test(expected)) {
+              return '❌ expected-head is not a full commit SHA';
+            }
+
+            const head = await git(['rev-parse', 'HEAD']);
+            if (!head.ok) {
+              return '❌ could not read HEAD';
+            }
+
+            const actual = head.out.trim();
+            if (actual === expected) {
+              core.info(`✅ ${branch} is at ${expected}`);
+              return '';
+            }
+
+            core.info(`ℹ️ ${branch} is at ${actual}, not ${expected} where the patch was made; checking whether the patch can still apply`);
+
+            // The checkout may be shallow: deepen it until the expected commit is present.
+            for (let attempt = 0; !(await git(['cat-file', '-e', `${expected}^{commit}`])).ok; attempt++) {
+              const shallow = await git(['rev-parse', '--is-shallow-repository']);
+              if (attempt >= 5 || shallow.out.trim() !== 'true') {
+                return `❌ ${branch} is at ${actual}, and ${expected} where the patch was made is not in its history`;
+              }
+
+              if (!(await git(['fetch', '--quiet', '--no-tags', '--deepen=100', 'origin', branch])).ok) {
+                return `❌ could not fetch more of ${branch}'s history`;
+              }
+            }
+
+            if (!(await git(['merge-base', '--is-ancestor', expected, actual])).ok) {
+              return `❌ ${branch} is at ${actual}, which does not descend from ${expected} where the patch was made (history rewritten?)`;
+            }
+
+            let entries = [];
+            try {
+              entries = fs.readdirSync(patchDirectory, { withFileTypes: true });
+            } catch (error) {
+              return `❌ could not read the patch folder: ${error.message}`;
+            }
+
+            if (entries.length !== 1 || !entries[0].isFile()) {
+              return '❌ the patch artifact must hold exactly one regular file';
+            }
+
+            const patch = path.join(patchDirectory, entries[0].name);
+            if (fs.statSync(patch).size === 0) {
+              core.info(`✅ ${branch} moved on from ${expected} to ${actual}, but the patch is empty`);
+              return '';
+            }
+
+            const changed = await git(['diff', '--name-only', '--no-renames', expected, actual]);
+            if (!changed.ok) {
+              return `❌ could not list the files changed since ${expected}`;
+            }
+
+            const touched = await git(['apply', '--numstat', patch]);
+            if (!touched.ok) {
+              return '❌ the patch could not be read';
+            }
+
+            const patchFiles = new Set(touched.out.split('\n').filter(Boolean).map((line) => line.split('\t').slice(2).join('\t')));
+            const overlap = changed.out.split('\n').filter(Boolean).filter((file) => patchFiles.has(file));
+            for (const file of overlap) {
+              core.error(`❌ ${file} changed on ${branch} since ${expected}, and the patch changes it too`);
+            }
+
+            if (overlap.length > 0) {
+              return `❌ ${overlap.length} file(s) the patch changes have changed on ${branch} since it was made`;
+            }
+
+            if (!(await git(['apply', '--check', patch])).ok) {
+              return `❌ the patch does not apply cleanly to ${branch} at ${actual}`;
+            }
+
+            core.notice(`✅ ${branch} moved on from ${expected} to ${actual}, but none of the files the patch changes did; applying it there`);
+            return '';
+          };
+
+          const failure = await check();
+          if (failure !== '') {
+            core.setFailed(failure);
+          }

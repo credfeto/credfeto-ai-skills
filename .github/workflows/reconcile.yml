@@ -228,7 +228,6 @@ on:
       - ".github/actions/check-allowed-deletions/**"
       - ".github/actions/check-changed-scope/**"
       - ".github/actions/check-agents/**"
-      - ".github/scripts/check-base-commit.sh"
       - ".github/scripts/check-reconciled-names.sh"
       - ".github/scripts/check-stale-markers.sh"
       - "ai/agents/config.yaml"
