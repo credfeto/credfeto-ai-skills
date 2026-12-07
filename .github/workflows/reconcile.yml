@@ -50,21 +50,23 @@
 # Each agent job also fails unless the agent examined every skill or agent.
 # The prompt requires its final response to end with the exact folder name of
 # every skill or agent between the lines RECONCILED-BEGIN and RECONCILED-END.
-# claude runs with --output-format stream-json and
-# .github/scripts/extract-agent-response.sh takes from that stream the last of
-# the agent's own responses that holds the block (falling back to its final
+# The step is an inline actions/github-script that runs claude with
+# --output-format stream-json and takes from that stream the last of the
+# agent's own responses that holds the block (falling back to its final
 # response), so a closing remark the agent adds after a sub-agent reports late
 # does not hide the block it already wrote, and keeps the final result event,
-# all in files under RUNNER_TEMP; every tool call the permission rules
-# denied is also printed as a warning, so a run that stalls on a denial shows
-# what was refused. Those are the agent's own commands, which its response
-# could already put in the log, so printing them adds no exposure. In the
-# same step, before the agent runs, .github/scripts/check-reconciled-names.sh
-# and .github/scripts/check-stale-markers.sh are copied to RUNNER_TEMP and the
+# all in files under RUNNER_TEMP. The prompt, the retry note and the permission
+# rules are the step's env, so both attempts read them from the workflow file
+# at dispatch, never from a file the agent could reach. Every tool call the
+# permission rules denied is also printed as a warning, so a run that stalls
+# on a denial shows what was refused. Those are the agent's own commands,
+# which its response could already put in the log, so printing them adds no
+# exposure. In the same step, before the agent runs,
+# .github/scripts/check-reconciled-names.sh and
+# .github/scripts/check-stale-markers.sh are copied to RUNNER_TEMP and the
 # expected names are listed from the folders under ai/skills or ai/agents at
-# HEAD, so none of them comes from a tree the agent has edited; the
-# extraction script is copied the same way. After the agent
-# finishes, the first copy checks the block, reporting each missing and
+# HEAD, so none of them comes from a tree the agent has edited. After the
+# agent finishes, the first copy checks the block, reporting each missing and
 # unknown name, and the second greps the stage's folder for stale-capability
 # wording (such as "not available yet" or "no cfwf command yet") that the
 # instruction files no longer use. The block shows the agent claims to have
@@ -319,86 +321,76 @@ jobs:
           nuget-public-restore-feed: "${{vars.NUGET_PUBLIC_RESTORE_FEED || 'https://api.nuget.org/v3/index.json'}}"
 
       - name: "Reconcile skills against instruction files"
-        shell: bash
-        run: |
-          PROMPT=$(cat <<'RECONCILE_PROMPT'
-          You are running unattended in GitHub Actions on the main branch of this repository.
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: "${{secrets.CLAUDE_CODE_OAUTH_TOKEN}}"
+          STAGE: "skills"
+          RECONCILE_PROMPT: |-
+            You are running unattended in GitHub Actions on the main branch of this repository.
 
-          Task: reconcile every skill in ai/skills/ against the current instruction files.
+            Task: reconcile every skill in ai/skills/ against the current instruction files.
 
-          Tools: use Read, Glob and Grep for all reading, listing and searching, and Edit or Write to change files.
-          Bash runs only the commands quoted in rules 5 and 6, and only when the whole command is exactly one of
-          them on its own: no cd, no &&, ; or |, no redirection such as 2>&1, no environment variables and no
-          extra options. Any other Bash call, including ls, cat, wc and find, may be denied. A denied tool call is
-          never a reason to stop: carry on with the file tools, finish reconciling every skill, and name each
-          denied call in your final response.
+            Tools: use Read, Glob and Grep for all reading, listing and searching, and Edit or Write to change files.
+            Bash runs only the commands quoted in rules 5 and 6, and only when the whole command is exactly one of
+            them on its own: no cd, no &&, ; or |, no redirection such as 2>&1, no environment variables and no
+            extra options. Any other Bash call, including ls, cat, wc and find, may be denied. A denied tool call is
+            never a reason to stop: carry on with the file tools, finish reconciling every skill, and name each
+            denied call in your final response.
 
-          1. Read .ai-instructions, ai/global/index.md, and ai/local/index.md, and load the files they direct you to,
-             in particular ai/local/skills.instructions.md, which defines the skill format, the generation rules,
-             and the skill registry.
-          2. For every skill in the registry: re-read its source instruction files (.ai-instructions,
-             ai/global and, where the registry lists them, ai/local) in full, not selected sections, and the
-             skill itself. A skill must contain only what its sources state. Regenerate it following the
-             generation rules if it is stale, contradicts its sources, is missing rules its sources now contain,
-             contains any rule, instruction or wording that has no source, or still requires something its
-             sources no longer require. In the last case remove the requirement and reword the surrounding text
-             so it reads as if the requirement had never existed; do not leave notes about the removal.
-             Wording that says an operation is not available yet, has no command yet or must wait for one is
-             stale unless its sources say the same; this run fails if any remains.
-             The instruction files are the source of truth.
-          3. Look for instruction content that now qualifies as a new skill (a repeatable workflow with a
-             clear trigger and procedure). Create any such skill and add it to the registry. The installer
-             auto-discovers skill folders, so it does not need editing for new skills.
-          4. If a skill's source rules have been removed from the instruction files, delete the skill folder
-             with rm -r ai/skills/<skill> and remove its registry entry. That is the only deletion allowed:
-             never delete any file outside ai/skills/<skill>/, or any other path. Never modify or delete
-             ai/skills/install; this run fails if you do. Never delete or rename a skill that
-             ai/agents/config.yaml preloads; this run fails if you do.
-          5. Every SKILL.md must pass markdownlint. The only markdownlint command you may run is exactly:
-             markdownlint --config .markdownlint.json ai/skills ai/local/skills.instructions.md
-             Running it is optional: this workflow runs the same command after you finish and that result is
-             the one that counts, so if your call is denied, carry on.
-             Never modify ai/agents/ or ai/local/agents.instructions.md; agents are reconciled by a later job,
-             and this run fails if they change.
-          6. Add a changelog entry for every change you make by running exactly this command on its own:
-             dotnet changelog -f CHANGELOG.md -a <Type> -m "<message>"
-             where <Type> is one of Added, Changed, Deprecated, Removed, Fixed or Security, which are the only
-             types you may use; this repository's local rules require a changelog entry for every change. If the
-             call is denied, check that it matches that form exactly and run it again; if it is still denied,
-             carry on and list each entry you could not add in your final response.
-          7. Do NOT run any git commit, push, or branch commands, and do not create issues or PRs; this workflow commits and pushes your file changes itself.
-          8. Examine every skill folder in ai/skills/ against its sources; spot checks and sampling are not
-             acceptable. Split the skills into batches of at most 8 and give each batch to a sub-agent with the
-             Agent tool. Each sub-agent must follow every rule of this prompt, read every source file of each of
-             its skills in full, and report a verdict for each of its skills. Wait for every sub-agent to finish,
-             and examine yourself any skill that no sub-agent reported on. Do not rely on git history to decide
-             what changed: the clone is shallow and holds only the current commit.
-          9. Wait until every sub-agent has reported before your final response. End it with a line containing
-             exactly RECONCILED-BEGIN, then
-             the exact folder name under ai/skills/ of every skill that existed when this run started, including
-             any you deleted and excluding any you created, one per line with nothing else on the line, then a
-             line containing exactly RECONCILED-END. This run fails if that block is missing or if any name in
-             it is missing or is not one of those skill folders. ai/skills/install is a file, not a skill: never
-             list it. Write the block exactly once, as the last thing in your response, and never write either
-             marker line anywhere else. If you could not compare every skill against its sources, leave the
-             block out.
-          10. If every skill already matches its sources, change nothing and finish, still ending with that block.
-          RECONCILE_PROMPT
-          )
-          RETRY_NOTE=$(cat <<'RETRY_NOTE'
-          This is the second and last attempt. The first attempt did not pass this run's checks. Its file
-          changes are still in the working tree, and any changelog entries it added are already in CHANGELOG.md:
-          do not add those again. Finish the reconciliation, fixing every problem listed here:
-          RETRY_NOTE
-          )
-          # Completeness and stale-wording checks and the retry: see the
-          # header. Both check scripts and the expected names are taken from
-          # the checkout before the agent runs.
-          dir="${RUNNER_TEMP}/reconcile"
-          mkdir -p "${dir}"
-          cp .github/scripts/check-reconciled-names.sh .github/scripts/check-stale-markers.sh \
-            .github/scripts/extract-agent-response.sh "${dir}/"
-          git ls-tree -d --name-only HEAD -- ai/skills/ | sed 's|^ai/skills/||' > "${dir}/expected-skills.txt"
+            1. Read .ai-instructions, ai/global/index.md, and ai/local/index.md, and load the files they direct you to,
+               in particular ai/local/skills.instructions.md, which defines the skill format, the generation rules,
+               and the skill registry.
+            2. For every skill in the registry: re-read its source instruction files (.ai-instructions,
+               ai/global and, where the registry lists them, ai/local) in full, not selected sections, and the
+               skill itself. A skill must contain only what its sources state. Regenerate it following the
+               generation rules if it is stale, contradicts its sources, is missing rules its sources now contain,
+               contains any rule, instruction or wording that has no source, or still requires something its
+               sources no longer require. In the last case remove the requirement and reword the surrounding text
+               so it reads as if the requirement had never existed; do not leave notes about the removal.
+               Wording that says an operation is not available yet, has no command yet or must wait for one is
+               stale unless its sources say the same; this run fails if any remains.
+               The instruction files are the source of truth.
+            3. Look for instruction content that now qualifies as a new skill (a repeatable workflow with a
+               clear trigger and procedure). Create any such skill and add it to the registry. The installer
+               auto-discovers skill folders, so it does not need editing for new skills.
+            4. If a skill's source rules have been removed from the instruction files, delete the skill folder
+               with rm -r ai/skills/<skill> and remove its registry entry. That is the only deletion allowed:
+               never delete any file outside ai/skills/<skill>/, or any other path. Never modify or delete
+               ai/skills/install; this run fails if you do. Never delete or rename a skill that
+               ai/agents/config.yaml preloads; this run fails if you do.
+            5. Every SKILL.md must pass markdownlint. The only markdownlint command you may run is exactly:
+               markdownlint --config .markdownlint.json ai/skills ai/local/skills.instructions.md
+               Running it is optional: this workflow runs the same command after you finish and that result is
+               the one that counts, so if your call is denied, carry on.
+               Never modify ai/agents/ or ai/local/agents.instructions.md; agents are reconciled by a later job,
+               and this run fails if they change.
+            6. Add a changelog entry for every change you make by running exactly this command on its own:
+               dotnet changelog -f CHANGELOG.md -a <Type> -m "<message>"
+               where <Type> is one of Added, Changed, Deprecated, Removed, Fixed or Security, which are the only
+               types you may use; this repository's local rules require a changelog entry for every change. If the
+               call is denied, check that it matches that form exactly and run it again; if it is still denied,
+               carry on and list each entry you could not add in your final response.
+            7. Do NOT run any git commit, push, or branch commands, and do not create issues or PRs; this workflow commits and pushes your file changes itself.
+            8. Examine every skill folder in ai/skills/ against its sources; spot checks and sampling are not
+               acceptable. Split the skills into batches of at most 8 and give each batch to a sub-agent with the
+               Agent tool. Each sub-agent must follow every rule of this prompt, read every source file of each of
+               its skills in full, and report a verdict for each of its skills. Wait for every sub-agent to finish,
+               and examine yourself any skill that no sub-agent reported on. Do not rely on git history to decide
+               what changed: the clone is shallow and holds only the current commit.
+            9. Wait until every sub-agent has reported before your final response. End it with a line containing
+               exactly RECONCILED-BEGIN, then
+               the exact folder name under ai/skills/ of every skill that existed when this run started, including
+               any you deleted and excluding any you created, one per line with nothing else on the line, then a
+               line containing exactly RECONCILED-END. This run fails if that block is missing or if any name in
+               it is missing or is not one of those skill folders. ai/skills/install is a file, not a skill: never
+               list it. Write the block exactly once, as the last thing in your response, and never write either
+               marker line anywhere else. If you could not compare every skill against its sources, leave the
+               block out.
+            10. If every skill already matches its sources, change nothing and finish, still ending with that block.
+          RETRY_NOTE: |-
+            This is the second and last attempt. The first attempt did not pass this run's checks. Its file
+            changes are still in the working tree, and any changelog entries it added are already in CHANGELOG.md:
+            do not add those again. Finish the reconciliation, fixing every problem listed here:
           # Permission model: see the header. dontAsk denies anything not
           # allowed here; reads stay in the checkout, edits match
           # SKILLS_ALLOWED_PATHS, and repository settings, hooks and MCP
@@ -407,96 +399,197 @@ jobs:
           # targets, and skills-apply rejects the patch if it deletes any
           # tracked file outside a skill folder.
           # The workflow, not the agent, commits and pushes.
-          allowed=(
-            "Read(/**)" "Glob" "Grep"
-            "Edit(/ai/skills/**)"
-            "Edit(/ai/local/skills.instructions.md)"
-            "Edit(/CHANGELOG.md)"
-            "Bash(rm -r ai/skills/*)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Added -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Changed -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Deprecated -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Removed -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Fixed -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Security -m *)"
-            "Bash(shellcheck:*)"
-            "Bash(checkbashisms:*)"
-            "Bash(markdownlint --config .markdownlint.json ai/skills ai/local/skills.instructions.md)"
-          )
-          disallowed=(
-            "Read(//proc/**)"
-            "Edit(.github/**)"
-            "Edit(/ai/skills/install)"
-            "Bash(rm *..*)"
-            "Bash(rm -r ai/skills/* *)"
-          )
-          # One agent attempt. A failed claude call (an API error, say) is
-          # not fatal here: it leaves no final response, so the checks fail
-          # and the attempt is retried.
-          run_agent() {
-            local rc=0
-            claude -p "$1" \
-              --output-format stream-json --verbose \
-              --permission-mode dontAsk \
-              --setting-sources user \
-              --settings '{"disableAllHooks": true, "permissions": {"blockReadsOutsideWorkingDirectories": true}}' \
-              --allowedTools "${allowed[@]}" \
-              --disallowedTools "${disallowed[@]}" \
-              > "${dir}/skills-stream.jsonl" || rc=$?
-            sh "${dir}/extract-agent-response.sh" "${dir}/skills-stream.jsonl" "${dir}/skills-result.json" "${dir}/skills-output.txt"
-            cat "${dir}/skills-output.txt"
-            jq -r '.permission_denials[]?
-              | ((.tool_input.command // .tool_input.file_path // "") | gsub("[\r\n]+"; " ") | .[0:300]) as $what
-              | "::warning::Denied \(.tool_name): \($what)"' \
-              "${dir}/skills-result.json" 2>/dev/null || true
-            if [ "${rc}" -ne 0 ]; then
-              echo "::warning::claude exited with status ${rc}"
-            fi
-          }
-          # Runs both checks on the current tree, printing their errors as
-          # warnings, and collects what failed in skills-failures.txt.
-          check_agent() {
-            names_ok=true
-            stale_ok=true
-            : > "${dir}/skills-failures.txt"
-            sh "${dir}/check-reconciled-names.sh" skills "${dir}/expected-skills.txt" "${dir}/skills-output.txt" \
-              > "${dir}/names-check.txt" 2>&1 || names_ok=false
-            sh "${dir}/check-stale-markers.sh" skills "${dir}/skills-stale.txt" ai/skills \
-              > "${dir}/stale-check.txt" 2>&1 || stale_ok=false
-            cat "${dir}/names-check.txt" "${dir}/stale-check.txt" | sed 's/^::error::/::warning::/'
-            if [ "${names_ok}" = false ]; then
-              sed -n 's/^::error::❌ //p; s/^✗ //p' "${dir}/names-check.txt" >> "${dir}/skills-failures.txt"
-            fi
-            if [ "${stale_ok}" = false ]; then
-              echo "These lines still hold stale wording with no source in the instruction files:" >> "${dir}/skills-failures.txt"
-              cat "${dir}/skills-stale.txt" >> "${dir}/skills-failures.txt"
-            fi
-            [ "${names_ok}" = true ] && [ "${stale_ok}" = true ]
-          }
-          run_agent "${PROMPT}"
-          if ! check_agent; then
-            echo "::warning::The skills agent's first attempt failed its checks; retrying once"
-            run_agent "${PROMPT}
+          ALLOWED_TOOLS: |
+            Read(/**)
+            Glob
+            Grep
+            Edit(/ai/skills/**)
+            Edit(/ai/local/skills.instructions.md)
+            Edit(/CHANGELOG.md)
+            Bash(rm -r ai/skills/*)
+            Bash(dotnet changelog -f CHANGELOG.md -a Added -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Changed -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Deprecated -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Removed -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Fixed -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Security -m *)
+            Bash(shellcheck:*)
+            Bash(checkbashisms:*)
+            Bash(markdownlint --config .markdownlint.json ai/skills ai/local/skills.instructions.md)
+          DISALLOWED_TOOLS: |
+            Read(//proc/**)
+            Edit(.github/**)
+            Edit(/ai/skills/install)
+            Bash(rm *..*)
+            Bash(rm -r ai/skills/* *)
+        with:
+          script: |
+            const fs = require('node:fs');
+            const { spawn, spawnSync } = require('node:child_process');
 
-          ${RETRY_NOTE}
-          $(cat "${dir}/skills-failures.txt")
+            const stage = process.env.STAGE;
+            const dir = `${process.env.RUNNER_TEMP}/reconcile`;
+            const file = (name) => `${dir}/${stage}-${name}`;
+            const toolList = (value) => value.split('\n').filter((line) => line !== '');
+            const trimEnd = (text) => text.replace(/\n+$/, '');
 
-          The skills that existed when this run started, which the final block must list exactly, are:
-          $(cat "${dir}/expected-skills.txt")"
-            check_agent || true
-          fi
-          # Unexamined skills fail the job; stale wording alone does not, so
-          # the skills this run did fix are still pushed, and the stale-check
-          # job fails the run afterwards.
-          if [ "${names_ok}" = false ]; then
-            echo "::error::The skills agent did not report examining exactly the skills in the checkout, even after a retry"
-            exit 1
-          fi
-          if [ "${stale_ok}" = false ]; then
-            echo "::warning::Stale wording remains in ai/skills after the retry; the stale-check job will fail this run"
-          fi
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: "${{secrets.CLAUDE_CODE_OAUTH_TOKEN}}"
+            // Both check scripts and the expected names are taken from the checkout before the agent runs.
+            fs.mkdirSync(dir, { recursive: true });
+            for (const script of ['check-reconciled-names.sh', 'check-stale-markers.sh']) {
+              fs.copyFileSync(`.github/scripts/${script}`, `${dir}/${script}`);
+            }
+            const tree = spawnSync('git', ['ls-tree', '-d', '--name-only', 'HEAD', '--', `ai/${stage}/`], { encoding: 'utf8' });
+            if (tree.status !== 0) {
+              core.setFailed(`git ls-tree failed: ${tree.stderr}`);
+              return;
+            }
+            fs.writeFileSync(file('expected.txt'), tree.stdout.replace(new RegExp(`^ai/${stage}/`, 'gm'), ''));
+
+            // The agent's result and response, from the stream claude writes: one JSON event per line. Only the agent's own
+            // messages count: sub-agent messages (those with a parent_tool_use_id) are skipped. The response is the last of the
+            // agent's messages with a line that is exactly RECONCILED-BEGIN, so a trailing message the agent writes after a late
+            // sub-agent notification ("nothing left to wait for") does not hide the block it has already written; with no such
+            // message it is the final result. Lines that are not JSON objects are ignored.
+            function extractResponse(stream) {
+              const events = [];
+              for (const line of stream.split('\n')) {
+                try {
+                  const event = JSON.parse(line);
+                  if (event !== null && typeof event === 'object' && !Array.isArray(event)) {
+                    events.push(event);
+                  }
+                } catch {
+                  // not JSON
+                }
+              }
+              const missing = (value) => value === undefined || value === null || value === false;
+              const results = events.filter((event) => event.type === 'result');
+              const result = results.length > 0 ? results[results.length - 1] : null;
+
+              const messages = [];
+              for (const event of events) {
+                if (event.type !== 'assistant' || !missing(event.parent_tool_use_id)) {
+                  continue;
+                }
+                const message = event.message ?? {};
+                const content = Array.isArray(message.content) ? message.content : [];
+                const text = content.filter((part) => part?.type === 'text').map((part) => part.text ?? '').join('\n');
+                if (text === '') {
+                  continue;
+                }
+                const id = missing(message.id) ? '' : message.id;
+                const last = messages[messages.length - 1];
+                if (last !== undefined && id !== '' && last.id === id) {
+                  last.text += `\n${text}`;
+                } else {
+                  messages.push({ id, text });
+                }
+              }
+              const withBlock = messages.filter((m) => m.text.split('\n').some((l) => l.replace(/^\s+|\s+$/g, '') === 'RECONCILED-BEGIN'));
+              let response = withBlock.length > 0 ? withBlock[withBlock.length - 1].text : null;
+              if (response === null) {
+                const finals = results.map((event) => event.result).filter((value) => !missing(value));
+                response = finals.length > 0 ? finals[finals.length - 1] : null;
+              }
+              if (response !== null && typeof response !== 'string') {
+                response = JSON.stringify(response);
+              }
+              return { result, response };
+            }
+
+            // Every tool call the permission rules denied, as one line each.
+            function denials(result) {
+              const missing = (value) => value === undefined || value === null || value === false;
+              const list = Array.isArray(result?.permission_denials) ? result.permission_denials : [];
+              return list.map((denial) => {
+                const input = denial?.tool_input ?? {};
+                const what = missing(input.command) ? (missing(input.file_path) ? '' : input.file_path) : input.command;
+                const flat = Array.from(String(what).replace(/[\r\n]+/g, ' ')).slice(0, 300).join('');
+                return `Denied ${denial?.tool_name ?? null}: ${flat}`;
+              });
+            }
+
+            // One agent attempt. A failed claude call (an API error, say) is not fatal here: it leaves no final response, so the
+            // checks fail and the attempt is retried.
+            async function runAgent(prompt) {
+              const out = fs.openSync(file('stream.jsonl'), 'w');
+              const args = [
+                '-p', prompt,
+                '--output-format', 'stream-json', '--verbose',
+                '--permission-mode', 'dontAsk',
+                '--setting-sources', 'user',
+                '--settings', '{"disableAllHooks": true, "permissions": {"blockReadsOutsideWorkingDirectories": true}}',
+                '--allowedTools', ...toolList(process.env.ALLOWED_TOOLS),
+                '--disallowedTools', ...toolList(process.env.DISALLOWED_TOOLS),
+              ];
+              const rc = await new Promise((resolve) => {
+                const child = spawn('claude', args, { stdio: ['ignore', out, 'inherit'] });
+                child.on('error', () => resolve(127));
+                child.on('close', (code) => resolve(code ?? 1));
+              });
+              fs.closeSync(out);
+              const { result, response } = extractResponse(fs.readFileSync(file('stream.jsonl'), 'utf8'));
+              fs.writeFileSync(file('result.json'), result === null ? '' : `${JSON.stringify(result)}\n`);
+              fs.writeFileSync(file('output.txt'), response === null ? '' : `${response}\n`);
+              if (response !== null) {
+                process.stdout.write(`${response}\n`);
+              }
+              for (const line of denials(result)) {
+                core.warning(line);
+              }
+              if (rc !== 0) {
+                core.warning(`claude exited with status ${rc}`);
+              }
+            }
+
+            // Runs a check script with its stdout and stderr in one stream, as the log shows them.
+            function runCheck(script, args) {
+              const run = spawnSync('sh', ['-c', 'sh "$@" 2>&1', 'check', `${dir}/${script}`, ...args], { encoding: 'utf8' });
+              return { ok: run.status === 0, output: run.stdout };
+            }
+
+            // Runs both checks on the current tree, printing their errors as warnings, and collects what failed.
+            function checkAgent() {
+              const names = runCheck('check-reconciled-names.sh', [stage, file('expected.txt'), file('output.txt')]);
+              const stale = runCheck('check-stale-markers.sh', [stage, file('stale.txt'), `ai/${stage}`]);
+              process.stdout.write(`${names.output}${stale.output}`.replace(/^::error::/gm, '::warning::'));
+              const failures = [];
+              if (!names.ok) {
+                for (const line of names.output.split('\n')) {
+                  const found = /^::error::❌ (.*)$/.exec(line) ?? /^✗ (.*)$/.exec(line);
+                  if (found !== null) {
+                    failures.push(found[1]);
+                  }
+                }
+              }
+              if (!stale.ok) {
+                failures.push('These lines still hold stale wording with no source in the instruction files:');
+                const staleLines = fs.existsSync(file('stale.txt')) ? trimEnd(fs.readFileSync(file('stale.txt'), 'utf8')) : '';
+                if (staleLines !== '') {
+                  failures.push(staleLines);
+                }
+              }
+              return { namesOk: names.ok, staleOk: stale.ok, failures: failures.join('\n') };
+            }
+
+            await runAgent(process.env.RECONCILE_PROMPT);
+            let check = checkAgent();
+            if (!check.namesOk || !check.staleOk) {
+              core.warning(`The ${stage} agent's first attempt failed its checks; retrying once`);
+              const expected = trimEnd(fs.readFileSync(file('expected.txt'), 'utf8'));
+              await runAgent(
+                `${process.env.RECONCILE_PROMPT}\n\n${process.env.RETRY_NOTE}\n${check.failures}\n\n` +
+                  `The ${stage} that existed when this run started, which the final block must list exactly, are:\n${expected}`,
+              );
+              check = checkAgent();
+            }
+            // Unexamined skills or agents fail the job; stale wording alone does not, so the ones this run did fix are still
+            // pushed, and the stale-check job fails the run afterwards.
+            if (!check.namesOk) {
+              core.setFailed(`The ${stage} agent did not report examining exactly the ${stage} in the checkout, even after a retry`);
+            } else if (!check.staleOk) {
+              core.warning(`Stale wording remains in ai/${stage} after the retry; the stale-check job will fail this run`);
+            }
 
       # Fixed prefixes and no renames, external diff drivers or textconv, so the patch has the one format the validator
       # accepts. An empty file means no changes. Ignored files are staged too, but only inside the allowed paths, so a
@@ -680,83 +773,73 @@ jobs:
           nuget-public-restore-feed: "${{vars.NUGET_PUBLIC_RESTORE_FEED || 'https://api.nuget.org/v3/index.json'}}"
 
       - name: "Reconcile agents against instruction files"
-        shell: bash
-        run: |
-          PROMPT=$(cat <<'RECONCILE_PROMPT'
-          You are running unattended in GitHub Actions on the main branch of this repository.
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: "${{secrets.CLAUDE_CODE_OAUTH_TOKEN}}"
+          STAGE: "agents"
+          RECONCILE_PROMPT: |-
+            You are running unattended in GitHub Actions on the main branch of this repository.
 
-          Task: reconcile every agent definition in ai/agents/ against its sources and ai/agents/config.yaml.
+            Task: reconcile every agent definition in ai/agents/ against its sources and ai/agents/config.yaml.
 
-          Tools: use Read, Glob and Grep for all reading, listing and searching, and Edit or Write to change files.
-          Bash runs only the commands quoted in rules 6 and 7, and only when the whole command is exactly one of
-          them on its own: no cd, no &&, ; or |, no redirection such as 2>&1, no environment variables and no
-          extra options. Any other Bash call, including ls, cat, wc and find, may be denied. A denied tool call is
-          never a reason to stop: carry on with the file tools, finish reconciling every agent, and name each
-          denied call in your final response.
+            Tools: use Read, Glob and Grep for all reading, listing and searching, and Edit or Write to change files.
+            Bash runs only the commands quoted in rules 6 and 7, and only when the whole command is exactly one of
+            them on its own: no cd, no &&, ; or |, no redirection such as 2>&1, no environment variables and no
+            extra options. Any other Bash call, including ls, cat, wc and find, may be denied. A denied tool call is
+            never a reason to stop: carry on with the file tools, finish reconciling every agent, and name each
+            denied call in your final response.
 
-          1. Read .ai-instructions, ai/global/index.md, and ai/local/index.md, and load the files they direct you to,
-             in particular ai/local/agents.instructions.md, which defines the agent format, the generation rules,
-             the agent contracts, and the agent registry.
-          2. For every agent in the registry: re-read its sources (the sections of
-             ai/global/agent-roles.instructions.md and ai/global/task-workflow.instructions.md the registry lists,
-             and the Agent Contracts in ai/local/agents.instructions.md), its entry in ai/agents/config.yaml,
-             and the agent itself. Regenerate it following the generation rules if its frontmatter does not
-             match config.yaml, or its body is stale, contradicts its sources, is missing rules its sources now
-             contain, contains any rule, instruction or wording that has no source, or still requires something
-             its sources no longer require. In the last case remove the requirement and reword the surrounding
-             text so it reads as if the requirement had never existed; do not leave notes about the removal.
-             Wording that says an operation is not available yet, has no command yet or must wait for one is
-             stale unless its sources say the same; this run fails if any remains.
-          3. If agent-roles.instructions.md now defines a role with no agent, create its agent (using the
-             default: values in config.yaml when the role has no entry) and add it to the registry. The installer
-             auto-discovers agent folders, so it does not need editing.
-          4. Never delete an agent or any other file, even if its role has been removed from
-             agent-roles.instructions.md; removing an agent is a human change to config.yaml and ai/agents.
-          5. Never modify ai/agents/config.yaml, ai/agents/install, ai/skills/ or ai/local/skills.instructions.md.
-             The workflow fails the run if you do.
-          6. Every AGENT.md must pass markdownlint. The only markdownlint command you may run is exactly:
-             markdownlint --config .markdownlint.json ai/agents ai/local/agents.instructions.md
-             Running it is optional: this workflow runs the same command after you finish and that result is
-             the one that counts, so if your call is denied, carry on.
-          7. Add a changelog entry for every change you make by running exactly this command on its own:
-             dotnet changelog -f CHANGELOG.md -a <Type> -m "<message>"
-             where <Type> is one of Added, Changed, Deprecated, Removed, Fixed or Security, which are the only
-             types you may use; this repository's local rules require a changelog entry for every change. If the
-             call is denied, check that it matches that form exactly and run it again; if it is still denied,
-             carry on and list each entry you could not add in your final response.
-          8. Do NOT run any git commit, push, or branch commands, and do not create issues or PRs; this workflow commits and pushes your file changes itself.
-          9. Examine every agent folder in ai/agents/ against its sources and config.yaml; spot checks and
-             sampling are not acceptable. You may split the work across sub-agents with the Agent tool, but
-             each sub-agent must follow every rule of this prompt and read every source section of each of its
-             agents in full; examine yourself any agent that no sub-agent reported on. Do not rely on git
-             history to decide what changed: the clone is shallow and holds only the current commit.
-          10. Wait until every sub-agent has reported before your final response. End it with a line containing
-              exactly RECONCILED-BEGIN, then
-              the exact folder name under ai/agents/ of every agent that existed when this run started,
-              excluding any you created, one per line with nothing else on the line, then a line containing
-              exactly RECONCILED-END. This run fails if that block is missing or if any name in it is missing
-              or is not one of those agent folders. ai/agents/install and ai/agents/config.yaml are files, not
-              agents: never list them. Write the block exactly once, as the last thing in your response, and
-              never write either marker line anywhere else. If you could not compare every agent against its
-              sources, leave the block out.
-          11. If every agent already matches its sources and config.yaml, change nothing and finish, still
-              ending with that block.
-          RECONCILE_PROMPT
-          )
-          RETRY_NOTE=$(cat <<'RETRY_NOTE'
-          This is the second and last attempt. The first attempt did not pass this run's checks. Its file
-          changes are still in the working tree, and any changelog entries it added are already in CHANGELOG.md:
-          do not add those again. Finish the reconciliation, fixing every problem listed here:
-          RETRY_NOTE
-          )
-          # Completeness and stale-wording checks and the retry: see the
-          # header. Both check scripts and the expected names are taken from
-          # the checkout before the agent runs.
-          dir="${RUNNER_TEMP}/reconcile"
-          mkdir -p "${dir}"
-          cp .github/scripts/check-reconciled-names.sh .github/scripts/check-stale-markers.sh \
-            .github/scripts/extract-agent-response.sh "${dir}/"
-          git ls-tree -d --name-only HEAD -- ai/agents/ | sed 's|^ai/agents/||' > "${dir}/expected-agents.txt"
+            1. Read .ai-instructions, ai/global/index.md, and ai/local/index.md, and load the files they direct you to,
+               in particular ai/local/agents.instructions.md, which defines the agent format, the generation rules,
+               the agent contracts, and the agent registry.
+            2. For every agent in the registry: re-read its sources (the sections of
+               ai/global/agent-roles.instructions.md and ai/global/task-workflow.instructions.md the registry lists,
+               and the Agent Contracts in ai/local/agents.instructions.md), its entry in ai/agents/config.yaml,
+               and the agent itself. Regenerate it following the generation rules if its frontmatter does not
+               match config.yaml, or its body is stale, contradicts its sources, is missing rules its sources now
+               contain, contains any rule, instruction or wording that has no source, or still requires something
+               its sources no longer require. In the last case remove the requirement and reword the surrounding
+               text so it reads as if the requirement had never existed; do not leave notes about the removal.
+               Wording that says an operation is not available yet, has no command yet or must wait for one is
+               stale unless its sources say the same; this run fails if any remains.
+            3. If agent-roles.instructions.md now defines a role with no agent, create its agent (using the
+               default: values in config.yaml when the role has no entry) and add it to the registry. The installer
+               auto-discovers agent folders, so it does not need editing.
+            4. Never delete an agent or any other file, even if its role has been removed from
+               agent-roles.instructions.md; removing an agent is a human change to config.yaml and ai/agents.
+            5. Never modify ai/agents/config.yaml, ai/agents/install, ai/skills/ or ai/local/skills.instructions.md.
+               The workflow fails the run if you do.
+            6. Every AGENT.md must pass markdownlint. The only markdownlint command you may run is exactly:
+               markdownlint --config .markdownlint.json ai/agents ai/local/agents.instructions.md
+               Running it is optional: this workflow runs the same command after you finish and that result is
+               the one that counts, so if your call is denied, carry on.
+            7. Add a changelog entry for every change you make by running exactly this command on its own:
+               dotnet changelog -f CHANGELOG.md -a <Type> -m "<message>"
+               where <Type> is one of Added, Changed, Deprecated, Removed, Fixed or Security, which are the only
+               types you may use; this repository's local rules require a changelog entry for every change. If the
+               call is denied, check that it matches that form exactly and run it again; if it is still denied,
+               carry on and list each entry you could not add in your final response.
+            8. Do NOT run any git commit, push, or branch commands, and do not create issues or PRs; this workflow commits and pushes your file changes itself.
+            9. Examine every agent folder in ai/agents/ against its sources and config.yaml; spot checks and
+               sampling are not acceptable. You may split the work across sub-agents with the Agent tool, but
+               each sub-agent must follow every rule of this prompt and read every source section of each of its
+               agents in full; examine yourself any agent that no sub-agent reported on. Do not rely on git
+               history to decide what changed: the clone is shallow and holds only the current commit.
+            10. Wait until every sub-agent has reported before your final response. End it with a line containing
+                exactly RECONCILED-BEGIN, then
+                the exact folder name under ai/agents/ of every agent that existed when this run started,
+                excluding any you created, one per line with nothing else on the line, then a line containing
+                exactly RECONCILED-END. This run fails if that block is missing or if any name in it is missing
+                or is not one of those agent folders. ai/agents/install and ai/agents/config.yaml are files, not
+                agents: never list them. Write the block exactly once, as the last thing in your response, and
+                never write either marker line anywhere else. If you could not compare every agent against its
+                sources, leave the block out.
+            11. If every agent already matches its sources and config.yaml, change nothing and finish, still
+                ending with that block.
+          RETRY_NOTE: |-
+            This is the second and last attempt. The first attempt did not pass this run's checks. Its file
+            changes are still in the working tree, and any changelog entries it added are already in CHANGELOG.md:
+            do not add those again. Finish the reconciliation, fixing every problem listed here:
           # Permission model: see the header. dontAsk denies anything not
           # allowed here; reads stay in the checkout, edits match
           # AGENTS_ALLOWED_PATHS, and repository settings, hooks and MCP
@@ -764,93 +847,194 @@ jobs:
           # patch if it changes config.yaml or install or deletes any tracked
           # file.
           # The workflow, not the agent, commits and pushes.
-          allowed=(
-            "Read(/**)" "Glob" "Grep"
-            "Edit(/ai/agents/**)"
-            "Edit(/ai/local/agents.instructions.md)"
-            "Edit(/CHANGELOG.md)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Added -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Changed -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Deprecated -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Removed -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Fixed -m *)"
-            "Bash(dotnet changelog -f CHANGELOG.md -a Security -m *)"
-            "Bash(markdownlint --config .markdownlint.json ai/agents ai/local/agents.instructions.md)"
-            "Bash(yamllint:*)"
-          )
-          disallowed=(
-            "Read(//proc/**)"
-            "Edit(.github/**)"
-            "Edit(/ai/agents/config.yaml)"
-            "Edit(/ai/agents/install)"
-          )
-          # One agent attempt. A failed claude call (an API error, say) is
-          # not fatal here: it leaves no final response, so the checks fail
-          # and the attempt is retried.
-          run_agent() {
-            local rc=0
-            claude -p "$1" \
-              --output-format stream-json --verbose \
-              --permission-mode dontAsk \
-              --setting-sources user \
-              --settings '{"disableAllHooks": true, "permissions": {"blockReadsOutsideWorkingDirectories": true}}' \
-              --allowedTools "${allowed[@]}" \
-              --disallowedTools "${disallowed[@]}" \
-              > "${dir}/agents-stream.jsonl" || rc=$?
-            sh "${dir}/extract-agent-response.sh" "${dir}/agents-stream.jsonl" "${dir}/agents-result.json" "${dir}/agents-output.txt"
-            cat "${dir}/agents-output.txt"
-            jq -r '.permission_denials[]?
-              | ((.tool_input.command // .tool_input.file_path // "") | gsub("[\r\n]+"; " ") | .[0:300]) as $what
-              | "::warning::Denied \(.tool_name): \($what)"' \
-              "${dir}/agents-result.json" 2>/dev/null || true
-            if [ "${rc}" -ne 0 ]; then
-              echo "::warning::claude exited with status ${rc}"
-            fi
-          }
-          # Runs both checks on the current tree, printing their errors as
-          # warnings, and collects what failed in agents-failures.txt.
-          check_agent() {
-            names_ok=true
-            stale_ok=true
-            : > "${dir}/agents-failures.txt"
-            sh "${dir}/check-reconciled-names.sh" agents "${dir}/expected-agents.txt" "${dir}/agents-output.txt" \
-              > "${dir}/names-check.txt" 2>&1 || names_ok=false
-            sh "${dir}/check-stale-markers.sh" agents "${dir}/agents-stale.txt" ai/agents \
-              > "${dir}/stale-check.txt" 2>&1 || stale_ok=false
-            cat "${dir}/names-check.txt" "${dir}/stale-check.txt" | sed 's/^::error::/::warning::/'
-            if [ "${names_ok}" = false ]; then
-              sed -n 's/^::error::❌ //p; s/^✗ //p' "${dir}/names-check.txt" >> "${dir}/agents-failures.txt"
-            fi
-            if [ "${stale_ok}" = false ]; then
-              echo "These lines still hold stale wording with no source in the instruction files:" >> "${dir}/agents-failures.txt"
-              cat "${dir}/agents-stale.txt" >> "${dir}/agents-failures.txt"
-            fi
-            [ "${names_ok}" = true ] && [ "${stale_ok}" = true ]
-          }
-          run_agent "${PROMPT}"
-          if ! check_agent; then
-            echo "::warning::The agents agent's first attempt failed its checks; retrying once"
-            run_agent "${PROMPT}
+          ALLOWED_TOOLS: |
+            Read(/**)
+            Glob
+            Grep
+            Edit(/ai/agents/**)
+            Edit(/ai/local/agents.instructions.md)
+            Edit(/CHANGELOG.md)
+            Bash(dotnet changelog -f CHANGELOG.md -a Added -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Changed -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Deprecated -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Removed -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Fixed -m *)
+            Bash(dotnet changelog -f CHANGELOG.md -a Security -m *)
+            Bash(markdownlint --config .markdownlint.json ai/agents ai/local/agents.instructions.md)
+            Bash(yamllint:*)
+          DISALLOWED_TOOLS: |
+            Read(//proc/**)
+            Edit(.github/**)
+            Edit(/ai/agents/config.yaml)
+            Edit(/ai/agents/install)
+        with:
+          script: |
+            const fs = require('node:fs');
+            const { spawn, spawnSync } = require('node:child_process');
 
-          ${RETRY_NOTE}
-          $(cat "${dir}/agents-failures.txt")
+            const stage = process.env.STAGE;
+            const dir = `${process.env.RUNNER_TEMP}/reconcile`;
+            const file = (name) => `${dir}/${stage}-${name}`;
+            const toolList = (value) => value.split('\n').filter((line) => line !== '');
+            const trimEnd = (text) => text.replace(/\n+$/, '');
 
-          The agents that existed when this run started, which the final block must list exactly, are:
-          $(cat "${dir}/expected-agents.txt")"
-            check_agent || true
-          fi
-          # Unexamined agents fail the job; stale wording alone does not, so
-          # the agents this run did fix are still pushed, and the stale-check
-          # job fails the run afterwards.
-          if [ "${names_ok}" = false ]; then
-            echo "::error::The agents agent did not report examining exactly the agents in the checkout, even after a retry"
-            exit 1
-          fi
-          if [ "${stale_ok}" = false ]; then
-            echo "::warning::Stale wording remains in ai/agents after the retry; the stale-check job will fail this run"
-          fi
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: "${{secrets.CLAUDE_CODE_OAUTH_TOKEN}}"
+            // Both check scripts and the expected names are taken from the checkout before the agent runs.
+            fs.mkdirSync(dir, { recursive: true });
+            for (const script of ['check-reconciled-names.sh', 'check-stale-markers.sh']) {
+              fs.copyFileSync(`.github/scripts/${script}`, `${dir}/${script}`);
+            }
+            const tree = spawnSync('git', ['ls-tree', '-d', '--name-only', 'HEAD', '--', `ai/${stage}/`], { encoding: 'utf8' });
+            if (tree.status !== 0) {
+              core.setFailed(`git ls-tree failed: ${tree.stderr}`);
+              return;
+            }
+            fs.writeFileSync(file('expected.txt'), tree.stdout.replace(new RegExp(`^ai/${stage}/`, 'gm'), ''));
+
+            // The agent's result and response, from the stream claude writes: one JSON event per line. Only the agent's own
+            // messages count: sub-agent messages (those with a parent_tool_use_id) are skipped. The response is the last of the
+            // agent's messages with a line that is exactly RECONCILED-BEGIN, so a trailing message the agent writes after a late
+            // sub-agent notification ("nothing left to wait for") does not hide the block it has already written; with no such
+            // message it is the final result. Lines that are not JSON objects are ignored.
+            function extractResponse(stream) {
+              const events = [];
+              for (const line of stream.split('\n')) {
+                try {
+                  const event = JSON.parse(line);
+                  if (event !== null && typeof event === 'object' && !Array.isArray(event)) {
+                    events.push(event);
+                  }
+                } catch {
+                  // not JSON
+                }
+              }
+              const missing = (value) => value === undefined || value === null || value === false;
+              const results = events.filter((event) => event.type === 'result');
+              const result = results.length > 0 ? results[results.length - 1] : null;
+
+              const messages = [];
+              for (const event of events) {
+                if (event.type !== 'assistant' || !missing(event.parent_tool_use_id)) {
+                  continue;
+                }
+                const message = event.message ?? {};
+                const content = Array.isArray(message.content) ? message.content : [];
+                const text = content.filter((part) => part?.type === 'text').map((part) => part.text ?? '').join('\n');
+                if (text === '') {
+                  continue;
+                }
+                const id = missing(message.id) ? '' : message.id;
+                const last = messages[messages.length - 1];
+                if (last !== undefined && id !== '' && last.id === id) {
+                  last.text += `\n${text}`;
+                } else {
+                  messages.push({ id, text });
+                }
+              }
+              const withBlock = messages.filter((m) => m.text.split('\n').some((l) => l.replace(/^\s+|\s+$/g, '') === 'RECONCILED-BEGIN'));
+              let response = withBlock.length > 0 ? withBlock[withBlock.length - 1].text : null;
+              if (response === null) {
+                const finals = results.map((event) => event.result).filter((value) => !missing(value));
+                response = finals.length > 0 ? finals[finals.length - 1] : null;
+              }
+              if (response !== null && typeof response !== 'string') {
+                response = JSON.stringify(response);
+              }
+              return { result, response };
+            }
+
+            // Every tool call the permission rules denied, as one line each.
+            function denials(result) {
+              const missing = (value) => value === undefined || value === null || value === false;
+              const list = Array.isArray(result?.permission_denials) ? result.permission_denials : [];
+              return list.map((denial) => {
+                const input = denial?.tool_input ?? {};
+                const what = missing(input.command) ? (missing(input.file_path) ? '' : input.file_path) : input.command;
+                const flat = Array.from(String(what).replace(/[\r\n]+/g, ' ')).slice(0, 300).join('');
+                return `Denied ${denial?.tool_name ?? null}: ${flat}`;
+              });
+            }
+
+            // One agent attempt. A failed claude call (an API error, say) is not fatal here: it leaves no final response, so the
+            // checks fail and the attempt is retried.
+            async function runAgent(prompt) {
+              const out = fs.openSync(file('stream.jsonl'), 'w');
+              const args = [
+                '-p', prompt,
+                '--output-format', 'stream-json', '--verbose',
+                '--permission-mode', 'dontAsk',
+                '--setting-sources', 'user',
+                '--settings', '{"disableAllHooks": true, "permissions": {"blockReadsOutsideWorkingDirectories": true}}',
+                '--allowedTools', ...toolList(process.env.ALLOWED_TOOLS),
+                '--disallowedTools', ...toolList(process.env.DISALLOWED_TOOLS),
+              ];
+              const rc = await new Promise((resolve) => {
+                const child = spawn('claude', args, { stdio: ['ignore', out, 'inherit'] });
+                child.on('error', () => resolve(127));
+                child.on('close', (code) => resolve(code ?? 1));
+              });
+              fs.closeSync(out);
+              const { result, response } = extractResponse(fs.readFileSync(file('stream.jsonl'), 'utf8'));
+              fs.writeFileSync(file('result.json'), result === null ? '' : `${JSON.stringify(result)}\n`);
+              fs.writeFileSync(file('output.txt'), response === null ? '' : `${response}\n`);
+              if (response !== null) {
+                process.stdout.write(`${response}\n`);
+              }
+              for (const line of denials(result)) {
+                core.warning(line);
+              }
+              if (rc !== 0) {
+                core.warning(`claude exited with status ${rc}`);
+              }
+            }
+
+            // Runs a check script with its stdout and stderr in one stream, as the log shows them.
+            function runCheck(script, args) {
+              const run = spawnSync('sh', ['-c', 'sh "$@" 2>&1', 'check', `${dir}/${script}`, ...args], { encoding: 'utf8' });
+              return { ok: run.status === 0, output: run.stdout };
+            }
+
+            // Runs both checks on the current tree, printing their errors as warnings, and collects what failed.
+            function checkAgent() {
+              const names = runCheck('check-reconciled-names.sh', [stage, file('expected.txt'), file('output.txt')]);
+              const stale = runCheck('check-stale-markers.sh', [stage, file('stale.txt'), `ai/${stage}`]);
+              process.stdout.write(`${names.output}${stale.output}`.replace(/^::error::/gm, '::warning::'));
+              const failures = [];
+              if (!names.ok) {
+                for (const line of names.output.split('\n')) {
+                  const found = /^::error::❌ (.*)$/.exec(line) ?? /^✗ (.*)$/.exec(line);
+                  if (found !== null) {
+                    failures.push(found[1]);
+                  }
+                }
+              }
+              if (!stale.ok) {
+                failures.push('These lines still hold stale wording with no source in the instruction files:');
+                const staleLines = fs.existsSync(file('stale.txt')) ? trimEnd(fs.readFileSync(file('stale.txt'), 'utf8')) : '';
+                if (staleLines !== '') {
+                  failures.push(staleLines);
+                }
+              }
+              return { namesOk: names.ok, staleOk: stale.ok, failures: failures.join('\n') };
+            }
+
+            await runAgent(process.env.RECONCILE_PROMPT);
+            let check = checkAgent();
+            if (!check.namesOk || !check.staleOk) {
+              core.warning(`The ${stage} agent's first attempt failed its checks; retrying once`);
+              const expected = trimEnd(fs.readFileSync(file('expected.txt'), 'utf8'));
+              await runAgent(
+                `${process.env.RECONCILE_PROMPT}\n\n${process.env.RETRY_NOTE}\n${check.failures}\n\n` +
+                  `The ${stage} that existed when this run started, which the final block must list exactly, are:\n${expected}`,
+              );
+              check = checkAgent();
+            }
+            // Unexamined skills or agents fail the job; stale wording alone does not, so the ones this run did fix are still
+            // pushed, and the stale-check job fails the run afterwards.
+            if (!check.namesOk) {
+              core.setFailed(`The ${stage} agent did not report examining exactly the ${stage} in the checkout, even after a retry`);
+            } else if (!check.staleOk) {
+              core.warning(`Stale wording remains in ai/${stage} after the retry; the stale-check job will fail this run`);
+            }
 
       # Fixed prefixes and no renames, external diff drivers or textconv, so the patch has the one format the validator
       # accepts. An empty file means no changes. Ignored files are staged too, but only inside the allowed paths, so a
