@@ -79,6 +79,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: github-issue sub-issue status markers are now plain ASCII
 - Skills: pr-sync hand-off auto-merge wording now matches its sources
 ### Changed
+- Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
 - Coverage ratchet skill: Code Tester measures coverage, Orchestrator only compares and decides
