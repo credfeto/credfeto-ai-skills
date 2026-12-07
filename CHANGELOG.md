@@ -75,6 +75,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - credfeto-github-cli-pitfalls skill: added the never-squash-merge rule
 - credfeto-pr-sync skill: added the never-squash-merge rule
 - git-rebase skill CHANGELOG.md conflict rule reworded to match its source
+- Reconcile takes the RECONCILED block from any agent response, not only a late closing remark
 ### Changed
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
