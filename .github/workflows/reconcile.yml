@@ -84,7 +84,9 @@
 # Each apply job treats that artifact as untrusted data. It checks out the
 # branch afresh and uses two local actions loaded from that clean checkout
 # before the patch touches it: check-base-commit fails unless the branch is
-# still on the commit the patch was made from, and apply-reconcile-patch
+# still on the commit the patch was made from, or has only moved on through
+# commits that changed none of the patch's files (it must still descend from
+# that commit, and the patch must apply cleanly), and apply-reconcile-patch
 # rejects the patch unless every file it adds, changes or deletes is a regular
 # 100644 text file with a plain ASCII name, inside the job's allowed paths,
 # outside its protected paths and .github, and allowed to be deleted if it is
@@ -226,6 +228,7 @@ on:
       - ".github/actions/check-allowed-deletions/**"
       - ".github/actions/check-changed-scope/**"
       - ".github/actions/check-agents/**"
+      - ".github/scripts/check-base-commit.sh"
       - ".github/scripts/check-reconciled-names.sh"
       - ".github/scripts/check-stale-markers.sh"
       - "ai/agents/config.yaml"
@@ -551,18 +554,20 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      # The patch was made from this commit; any later push to the branch would make it apply to a different tree.
-      # Loaded, like the validator, from the clean checkout before the patch is downloaded.
-      - name: "Check base commit"
-        uses: ./.github/actions/check-base-commit
-        with:
-          expected-head: "${{needs.sync.outputs.head}}"
-
       - name: "Download patch"
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: "skills-patch"
           path: "${{runner.temp}}/patch"
+
+      # The patch was made from the expected commit. A later push to the branch is only accepted when it changed none of
+      # the patch's files and the patch still applies. Loaded, like the validator, from the clean checkout; the patch is
+      # only read, from RUNNER_TEMP.
+      - name: "Check base commit"
+        uses: ./.github/actions/check-base-commit
+        with:
+          expected-head: "${{needs.sync.outputs.head}}"
+          patch-directory: "${{runner.temp}}/patch"
 
       - name: "Validate and apply patch"
         id: patch
@@ -902,18 +907,20 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      # The patch was made from this commit; any later push to the branch would make it apply to a different tree.
-      # Loaded, like the validator, from the clean checkout before the patch is downloaded.
-      - name: "Check base commit"
-        uses: ./.github/actions/check-base-commit
-        with:
-          expected-head: "${{needs.skills-apply.outputs.head}}"
-
       - name: "Download patch"
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: "agents-patch"
           path: "${{runner.temp}}/patch"
+
+      # The patch was made from the expected commit. A later push to the branch is only accepted when it changed none of
+      # the patch's files and the patch still applies. Loaded, like the validator, from the clean checkout; the patch is
+      # only read, from RUNNER_TEMP.
+      - name: "Check base commit"
+        uses: ./.github/actions/check-base-commit
+        with:
+          expected-head: "${{needs.skills-apply.outputs.head}}"
+          patch-directory: "${{runner.temp}}/patch"
 
       - name: "Validate and apply patch"
         id: patch
