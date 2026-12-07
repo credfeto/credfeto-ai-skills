@@ -78,6 +78,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconcile takes the RECONCILED block from any agent response, not only a late closing remark
 - Skills: github-issue sub-issue status markers are now plain ASCII
 - Skills: pr-sync hand-off auto-merge wording now matches its sources
+- Reconcile apply jobs no longer fail when main moved on without touching the patch's files
 ### Changed
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
