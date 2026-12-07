@@ -46,13 +46,19 @@ Before searching for, adding or updating a package, check which registry is actu
 - Run `npm ci` and `npm install` with the tool's `run_in_background`, then wait for the harness's background-task completion notification and read their output. Judge pass or fail only by the exit code that notification reports (0 is a pass, anything else a failure), never by matching text the command prints, and never use the `Monitor` tool or a poll loop to wait for it, because a poll condition that can never be met loops for ever and blocks the session. Never stop such a command part-way: only the main session stops a command, and only once it has overrun the 30-minute deadline.
 - Run only one long-running command at a time (`git commit`, `pre-commit`, `pre-commit-check` or `npm test`, plus any other build, test or lint run started with `run_in_background`): wait for the first command's completion notification before starting the next, because two at once can use most of a small host's memory and get the whole session killed.
 - Never add a `cd`, a `--prefix` outside the allowed directories, a redirect to a file (`> $TMPDIR/npm.log`), a `;`/`&&` chain, or a pipe (such as `| tail`): a `cd`, chain, redirect or pipe makes the permission allow list reject the call, and a `--prefix` outside the allowed directories is blocked by the `enforce-allowed-dirs` hook, while the plain form is allowed.
+- When a `package.json` has no `package-lock.json` beside it, run no npm command for that folder; follow Missing Lockfile below instead.
 
 ## Installing Dependencies (MANDATORY)
 
-- This covers installing from an existing lockfile; regenerating or updating `package-lock.json` follows [Fixed Package Versions](#fixed-package-versions).
+- This covers installing from an existing lockfile; regenerating or updating `package-lock.json` follows [Fixed Package Versions](#fixed-package-versions), and a `package.json` with no lockfile follows [Missing Lockfile](#missing-lockfile-mandatory).
 - Install with exactly `npm ci --ignore-scripts`, plus `--prefix` where [Running npm Commands](#running-npm-commands-mandatory) requires it.
 - Never install without `--ignore-scripts`, and never run `npm rebuild`: CI installs without scripts too, so builds must not depend on them.
 - When `node_modules` is missing (it is absent at the start of every session), run `npm ci --ignore-scripts` before committing: the lint and test pre-commit hooks load packages from it and fail without it.
+
+## Missing Lockfile (MANDATORY)
+
+- When a `package.json` has no `package-lock.json` in the same folder (for example the first package in a new folder), do not run `npm install` or `npm ci`, do not create a lockfile with `--package-lock-only` or any other command, and do not run npm from the repo root as a workaround: `npm ci` needs an existing lockfile, a generated one would be unreviewed, and a root run leaves a stray `package.json`, `package-lock.json` or `node_modules` at the repo root.
+- Stop, post a comment naming the folder that lacks a lockfile, add the `Blocked` label as the Blocked Label workflow describes, and ask the human to create and commit the lockfile manually.
 
 ## General Package Rules
 
@@ -66,7 +72,7 @@ Before searching for, adding or updating a package, check which registry is actu
 - Always use **exact (pinned) version numbers** in `package.json`, no `^` or `~` prefixes.
 - New packages must be added with `npm install --save-exact --ignore-scripts` (or `npm install -E --ignore-scripts`) to avoid range specifiers.
 - Dev dependencies must also use exact versions: `npm install --save-dev --save-exact --ignore-scripts`.
-- Regenerate `package-lock.json` with `npm install --package-lock-only --ignore-scripts`.
+- When a `package-lock.json` already exists, regenerate it with `npm install --package-lock-only --ignore-scripts`.
 - Do not use `*`, `latest`, or any semver range expressions.
 - Updates to existing packages must be **explicit and intentional**: specify the target version directly rather than relying on range resolution.
 - When updating a package, update only that package (and its required peer dependencies); do not allow transitive upgrades to pull in unreviewed version changes.

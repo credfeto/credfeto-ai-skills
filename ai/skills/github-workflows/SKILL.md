@@ -221,6 +221,8 @@ Use this consistent field order, omitting fields not needed. `name:` is always f
 | Warning / skipped | `⚠️` | Skipped or needs attention |
 | Info / in-progress | `ℹ️` | Neutral informational output |
 
+These are required emoji: write them as the literal characters, never as shortcodes.
+
 Use `echo "::error::..."` (bash) or `core.setFailed(...)` (github-script) only for conditions that must fail the step.
 
 github-script:

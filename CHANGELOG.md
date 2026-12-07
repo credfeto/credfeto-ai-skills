@@ -79,6 +79,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: github-issue sub-issue status markers are now plain ASCII
 - Skills: pr-sync hand-off auto-merge wording now matches its sources
 - Reconcile apply jobs no longer fail when main moved on without touching the patch's files
+- Long-running-commands skill: include npm ci and npm install in background-only commands
 ### Changed
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
@@ -301,6 +302,13 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconcile long-running-commands skill allowlist logging and plain commands
 - Reconcile agent-routing skill CI Monitor hand-off with source
 - Reconcile pr-review-loop skill hand-off and auto-merge wording with source
+- dotnet-nuget-vulnerability-suppression skill description no longer names raw dotnet commands
+- github-workflows skill: required emoji are written as literal characters
+- npm-packages skill: add missing lockfile rule and conditional lockfile regeneration
+- Code Writer skill no longer requires citing knowledge-base notes, which its sources do not state
+- Code Fixer skill drops unsourced note citing and Blocked-on-missing-MCP rules
+- CI Debugger skill drops unsourced note citing and Blocked-on-missing-MCP rules
+- Reconcile claude-hooks skill hook table with current sources
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
