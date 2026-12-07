@@ -310,6 +310,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code Fixer skill drops unsourced note citing and Blocked-on-missing-MCP rules
 - CI Debugger skill drops unsourced note citing and Blocked-on-missing-MCP rules
 - Reconcile claude-hooks skill hook table with current sources
+- Skills: coverage-ratchet and git-branch now cover the dotnet and code-quality rules
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
