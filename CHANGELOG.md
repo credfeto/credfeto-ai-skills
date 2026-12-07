@@ -81,6 +81,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconcile apply jobs no longer fail when main moved on without touching the patch's files
 - Long-running-commands skill: include npm ci and npm install in background-only commands
 ### Changed
+- Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
 - Coverage ratchet skill: Code Tester measures coverage, Orchestrator only compares and decides
