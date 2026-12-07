@@ -286,8 +286,9 @@ COMMENT
 
 ### Issue tracking cadence
 
-- Each sub-issue must list files with status: `❌ Not started` / `🔄 In progress` / `✅ Done`, update after each commit + push.
-- The top-level issue tracks only component-level status (which sub-issues are open or closed by merged PRs, branches merged).
+- Each sub-issue must list files with status: `[ ] Not started` / `[~] In progress` / `[x] Done`, update after each commit + push. The markers are plain ASCII so the update can be posted through Bash.
+- Text posted through Bash (comment, issue and PR bodies, HEREDOC bodies included) must be plain ASCII only, because the `reject-obfuscated-commands` hook rejects any command containing non-ASCII bytes.
+- The top-level issue tracks only handler/app-level status (which sub-issues are open or closed by merged PRs, branches merged).
 - Update the sub-issue after each significant commit+push; update the top-level issue when overall status changes.
 - When resuming, update the issue with current state before continuing.
 

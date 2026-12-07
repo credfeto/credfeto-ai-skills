@@ -1,6 +1,6 @@
 ---
 name: credfeto-learnings-capture
-description: Record a human-readable note in the knowledge-base MCP (the `kb` server, tools `mcp__kb__*`) whenever a memory file (an AI instruction/rule file) is created or updated to record something learned during work, and search and record tooling fixes there. Use immediately alongside such a memory-file update, never as a replacement for it, and before blocking for a human on, or after working around, a build, SDK, analyzer or hook problem.
+description: Record a human-readable note in the knowledge-base MCP (the `kb` server, tools `mcp__kb__*`) whenever a memory file (an AI instruction/rule file) is created or updated to record something learned during work, and search and record tooling fixes there. Use immediately alongside such a memory-file update, never as a replacement for it, and whenever a build, test, analyzer, restore, lint or commit-hook step fails or such a failure has been fixed.
 ---
 
 # Learnings Capture
@@ -29,13 +29,13 @@ Title: learning: <short, human-readable description of what was learned>
 **Why it matters**: <impact; what it prevents or improves going forward>
 ```
 
-## Tooling Problems: Read Before Blocking, Write After Solving (MANDATORY)
+## Tooling Problems: Search First, Record Every Fix (MANDATORY)
 
-Tooling and build fixes are recorded in the knowledge-base MCP (the `kb` server, tools `mcp__kb__*`) so that every agent finds them without searching other repositories' code. A tooling problem is a build, SDK, analyzer, hook or similar problem that is not specific to one repository, not a genuine design question.
+Tooling and build fixes are recorded in the knowledge-base MCP (the `kb` server, tools `mcp__kb__*`) so that every agent finds them without searching other repositories' code. A tooling failure is any failing build, test, analyzer, restore, lint or commit-hook step, including an SDK incompatibility, an analyzer conflict or a hook quirk; a genuine design question is not one. The same errors recur across repositories, so a fix found once saves the next agent from working it out again.
 
-- **P1.** Before blocking for a human on a tooling problem, search the knowledge base for the error text, the project type and the setting involved. If a recorded fix applies, use it and cite the note in the PR, because a fix that already exists makes a human block needless.
-- **P2.** When you work around a tooling problem that is not specific to one repository (an SDK incompatibility, an analyzer conflict, a hook quirk), add a short knowledge-base note with the symptom, the exact fix and why it works, using the tooling note template below, after searching for an existing note on the same thing and updating that one instead if there is one, so the next agent finds the fix without looking at other repositories. If the server is not connected, put the note text in your hand-off or final report instead.
-- **P3.** Block only when no recorded fix applies, and list the searches made in the block comment, because the human can then see what was already tried.
+- **P1.** When a build, test, analyzer, restore, lint or commit-hook step fails, search the knowledge base before attempting a fix: for the error text (the diagnostic ID or message), the project type and the setting involved. If a recorded fix matches, apply it and cite the note in the PR or hand-off report, because working out a recorded fix again wastes the session and may reach a worse one.
+- **P2.** After fixing such a failure, add or update a knowledge-base note in the same phase, before handing off or ending the session; this is required, not optional. Search for an existing note on the same thing first and update that one instead of adding a duplicate. The note holds the symptom (the exact error text), the exact fix, why it works and where it was proven, using the tooling note template below. If the server is not connected, put the note text in your hand-off or final report instead, so it is not lost.
+- **P3.** As a final check before blocking for a human on a tooling failure, search the knowledge base again for anything P1 did not cover. Block only when no recorded fix applies, and list every search made in the block comment, because the human can then see what was already tried.
 
 ## Tooling Note Template
 

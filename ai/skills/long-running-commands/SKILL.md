@@ -89,9 +89,18 @@ A rule-compliant command that the permission system still denies needs a new all
 
 Use the `cfwf` MCP server's tools for these operations (`mcp__cfwf__issue_comments`, `mcp__cfwf__comment_add`) whenever they are listed, and the command form shown only when no such tool is available, one `cfwf` command per Bash call with no `;`, `&&` or `|` around it.
 
-- **P1.** Check whether credfeto/credfeto-orchestrator#1167 already lists the same command, or an allow rule that would cover it, reading its comments with `cfwf issue comments --repo credfeto/credfeto-orchestrator --issue 1167`. If that read fails, go straight to P2; a duplicate request is harmless.
-- **P2.** Otherwise, comment on credfeto/credfeto-orchestrator#1167 (`cfwf comment add --repo credfeto/credfeto-orchestrator --issue 1167 --body-file <file|->`) with the exact denied command, why the task needs it, and the repository the session is working in. Pass the multi-line body on stdin with a HEREDOC (or from a file) so real newlines are embedded, never escaped `\n` sequences.
+- **P1.** Find the tracking issue in `credfeto/credfeto-orchestrator` by its title, `hook(reject-obfuscated-commands): Track requests to extend the command-allowlist`, with `cfwf issue search --repo credfeto/credfeto-orchestrator --text "Track requests to extend the command-allowlist" --state open`, never by a remembered issue number. Then check whether its comments already list the same command, or an allow rule that would cover it, reading them with `cfwf issue comments --repo credfeto/credfeto-orchestrator --issue <number found by title>`. If either read fails, go straight to P2; a duplicate request is harmless.
+- **P2.** Otherwise, comment on that issue (`cfwf comment add --repo credfeto/credfeto-orchestrator --issue <number found by title> --body-file <file|->`) with the exact denied command, why the task needs it, and the repository the session is working in. Pass the multi-line body on stdin with a HEREDOC (or from a file) so real newlines are embedded, never escaped `\n` sequences.
 - **P3.** Continue with the rest of the task. The request is for the owner to act on later; it does not block the current work.
+
+## Run Each Command Plainly (MANDATORY)
+
+This applies to every tool (`npm`, `dotnet`, `bun`, `pip`, `git` and so on), not to one in particular.
+
+- Run each command as one plain command from the working directory.
+- Never add a `cd`, a `;` or `&&` chain, a redirect to a file (such as `> $TMPDIR/out.log`), or a pipe (such as `| tail`): each of those forms makes the permission allow list reject the call, while the plain form is allowed.
+- Read the output from the tool result instead of redirecting or piping it.
+- A tool-specific directory option (such as `npm --prefix <dir>` or `git -C <dir>`) is allowed only where that tool's own instructions say so, and only for a directory inside the allowed roots.
 
 ## Background Tasks and Monitor Tool (MANDATORY)
 

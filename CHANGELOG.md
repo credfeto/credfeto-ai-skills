@@ -76,6 +76,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - credfeto-pr-sync skill: added the never-squash-merge rule
 - git-rebase skill CHANGELOG.md conflict rule reworded to match its source
 - Reconcile takes the RECONCILED block from any agent response, not only a late closing remark
+- Skills: github-issue sub-issue status markers are now plain ASCII
+- Skills: pr-sync hand-off auto-merge wording now matches its sources
 ### Changed
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
 - Skill registry: pre-work-healthcheck now lists code-quality.instructions.md as a source
@@ -288,6 +290,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Made the CI Monitor agent self-contained by inlining the CI Debugger round-count rules
 - Pre-work health check skill now states its background wait and deadline rules itself
 - code-fixer and ci-debugger skills: build-dotnet MCP not connected means comment and Blocked
+- Reconcile codegraph skill: detect the index by calling codegraph_explore
+- Role skills now require a knowledge-base search before fixing tooling failures
+- Skills: git-branch local branch deletion now stops when the fetch fails
+- Skills: github-cli-pitfalls now requires plain ASCII text in Bash-posted bodies
+- Reconciled claude-hooks skill with current hook set and allowlist rules
+- Added plain-ASCII emoji scope rule to human-communication skill
+- Reconcile learnings-capture skill tooling-problem rules with source
+- Reconcile long-running-commands skill allowlist logging and plain commands
+- Reconcile agent-routing skill CI Monitor hand-off with source
+- Reconcile pr-review-loop skill hand-off and auto-merge wording with source
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

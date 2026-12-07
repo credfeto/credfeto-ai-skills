@@ -6,6 +6,7 @@ description: Diagnose a failing CI check by reading its full logs and finding th
 # CI Failure Debugging
 
 1. Read the failed steps' logs (`cfwf run log --repo <owner/repo> --run <run-id>`, taking the run id from the `cfwf pr checks` row; `cfwf run view` lists its jobs) and identify the root cause.
+   Before attempting a fix, search the knowledge base (the `kb` MCP server) for the failing step's error text, the project type and the setting involved, and apply and cite any matching note. After a code-related fix, add or update a note in the same phase and name it in the report.
 2. **Code-related cause**: fix it directly.
    - If the fix requires knowledge outside the instruction files, invoke Coding Researcher first; do not guess or fabricate. If Coding Researcher returns **Not possible**, escalate to the Orchestrator with the explanation.
    - Invoke Coding Researcher at most 3 times per work item. Before invoking, check the work item's issue/PR for an existing `### Coding Researcher` comment answering the same question and reuse it if found (reused findings do not count toward the cap). After it returns, record the question and outcome as a `### Coding Researcher` comment on the issue/PR so it can be reused. On reaching the cap, stop and escalate to the Orchestrator rather than continuing or guessing.

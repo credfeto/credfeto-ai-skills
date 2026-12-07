@@ -56,6 +56,8 @@ Second paragraph.
 COMMENT
 ```
 
+Text posted through Bash (comment, issue and PR bodies, HEREDOC bodies included) must be plain ASCII only, because the `reject-obfuscated-commands` hook rejects any command containing non-ASCII bytes. Use ASCII markers such as `[ ]`, `[~]` and `[x]` instead of emoji.
+
 ## Labels
 
 ```bash
