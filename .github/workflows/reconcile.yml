@@ -50,15 +50,20 @@
 # Each agent job also fails unless the agent examined every skill or agent.
 # The prompt requires its final response to end with the exact folder name of
 # every skill or agent between the lines RECONCILED-BEGIN and RECONCILED-END.
-# claude runs with --output-format json and its final response is extracted
-# with jq to a file under RUNNER_TEMP; every tool call the permission rules
+# claude runs with --output-format stream-json and
+# .github/scripts/extract-agent-response.sh takes from that stream the last of
+# the agent's own responses that holds the block (falling back to its final
+# response), so a closing remark the agent adds after a sub-agent reports late
+# does not hide the block it already wrote, and keeps the final result event,
+# all in files under RUNNER_TEMP; every tool call the permission rules
 # denied is also printed as a warning, so a run that stalls on a denial shows
 # what was refused. Those are the agent's own commands, which its response
 # could already put in the log, so printing them adds no exposure. In the
 # same step, before the agent runs, .github/scripts/check-reconciled-names.sh
 # and .github/scripts/check-stale-markers.sh are copied to RUNNER_TEMP and the
 # expected names are listed from the folders under ai/skills or ai/agents at
-# HEAD, so none of them comes from a tree the agent has edited. After the agent
+# HEAD, so none of them comes from a tree the agent has edited; the
+# extraction script is copied the same way. After the agent
 # finishes, the first copy checks the block, reporting each missing and
 # unknown name, and the second greps the stage's folder for stale-capability
 # wording (such as "not available yet" or "no cfwf command yet") that the
@@ -366,7 +371,8 @@ jobs:
              its skills in full, and report a verdict for each of its skills. Wait for every sub-agent to finish,
              and examine yourself any skill that no sub-agent reported on. Do not rely on git history to decide
              what changed: the clone is shallow and holds only the current commit.
-          9. Only your final response is captured. End it with a line containing exactly RECONCILED-BEGIN, then
+          9. Wait until every sub-agent has reported before your final response. End it with a line containing
+             exactly RECONCILED-BEGIN, then
              the exact folder name under ai/skills/ of every skill that existed when this run started, including
              any you deleted and excluding any you created, one per line with nothing else on the line, then a
              line containing exactly RECONCILED-END. This run fails if that block is missing or if any name in
@@ -388,7 +394,8 @@ jobs:
           # the checkout before the agent runs.
           dir="${RUNNER_TEMP}/reconcile"
           mkdir -p "${dir}"
-          cp .github/scripts/check-reconciled-names.sh .github/scripts/check-stale-markers.sh "${dir}/"
+          cp .github/scripts/check-reconciled-names.sh .github/scripts/check-stale-markers.sh \
+            .github/scripts/extract-agent-response.sh "${dir}/"
           git ls-tree -d --name-only HEAD -- ai/skills/ | sed 's|^ai/skills/||' > "${dir}/expected-skills.txt"
           # Permission model: see the header. dontAsk denies anything not
           # allowed here; reads stay in the checkout, edits match
@@ -427,15 +434,14 @@ jobs:
           run_agent() {
             local rc=0
             claude -p "$1" \
-              --output-format json \
+              --output-format stream-json --verbose \
               --permission-mode dontAsk \
               --setting-sources user \
               --settings '{"disableAllHooks": true, "permissions": {"blockReadsOutsideWorkingDirectories": true}}' \
               --allowedTools "${allowed[@]}" \
               --disallowedTools "${disallowed[@]}" \
-              > "${dir}/skills-result.json" || rc=$?
-            jq -r '.result // empty' "${dir}/skills-result.json" > "${dir}/skills-output.txt" 2>/dev/null \
-              || : > "${dir}/skills-output.txt"
+              > "${dir}/skills-stream.jsonl" || rc=$?
+            sh "${dir}/extract-agent-response.sh" "${dir}/skills-stream.jsonl" "${dir}/skills-result.json" "${dir}/skills-output.txt"
             cat "${dir}/skills-output.txt"
             jq -r '.permission_denials[]?
               | ((.tool_input.command // .tool_input.file_path // "") | gsub("[\r\n]+"; " ") | .[0:300]) as $what
@@ -720,7 +726,8 @@ jobs:
              each sub-agent must follow every rule of this prompt and read every source section of each of its
              agents in full; examine yourself any agent that no sub-agent reported on. Do not rely on git
              history to decide what changed: the clone is shallow and holds only the current commit.
-          10. Only your final response is captured. End it with a line containing exactly RECONCILED-BEGIN, then
+          10. Wait until every sub-agent has reported before your final response. End it with a line containing
+              exactly RECONCILED-BEGIN, then
               the exact folder name under ai/agents/ of every agent that existed when this run started,
               excluding any you created, one per line with nothing else on the line, then a line containing
               exactly RECONCILED-END. This run fails if that block is missing or if any name in it is missing
@@ -743,7 +750,8 @@ jobs:
           # the checkout before the agent runs.
           dir="${RUNNER_TEMP}/reconcile"
           mkdir -p "${dir}"
-          cp .github/scripts/check-reconciled-names.sh .github/scripts/check-stale-markers.sh "${dir}/"
+          cp .github/scripts/check-reconciled-names.sh .github/scripts/check-stale-markers.sh \
+            .github/scripts/extract-agent-response.sh "${dir}/"
           git ls-tree -d --name-only HEAD -- ai/agents/ | sed 's|^ai/agents/||' > "${dir}/expected-agents.txt"
           # Permission model: see the header. dontAsk denies anything not
           # allowed here; reads stay in the checkout, edits match
@@ -778,15 +786,14 @@ jobs:
           run_agent() {
             local rc=0
             claude -p "$1" \
-              --output-format json \
+              --output-format stream-json --verbose \
               --permission-mode dontAsk \
               --setting-sources user \
               --settings '{"disableAllHooks": true, "permissions": {"blockReadsOutsideWorkingDirectories": true}}' \
               --allowedTools "${allowed[@]}" \
               --disallowedTools "${disallowed[@]}" \
-              > "${dir}/agents-result.json" || rc=$?
-            jq -r '.result // empty' "${dir}/agents-result.json" > "${dir}/agents-output.txt" 2>/dev/null \
-              || : > "${dir}/agents-output.txt"
+              > "${dir}/agents-stream.jsonl" || rc=$?
+            sh "${dir}/extract-agent-response.sh" "${dir}/agents-stream.jsonl" "${dir}/agents-result.json" "${dir}/agents-output.txt"
             cat "${dir}/agents-output.txt"
             jq -r '.permission_denials[]?
               | ((.tool_input.command // .tool_input.file_path // "") | gsub("[\r\n]+"; " ") | .[0:300]) as $what
