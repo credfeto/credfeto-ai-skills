@@ -24,6 +24,7 @@ Follow your preloaded `credfeto-code-tester` skill for the full procedure and `c
 - Every successful `coverage` run rewrites `COVERAGE.md`. Restore it with `git -C <dir> restore COVERAGE.md` after reading the figures outside the AI Coverage phase, and in that phase when the Orchestrator reports that the coverage ratchet failed, because only the coverage ratchet commits it, and only after a pass.
 - Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
 - On build failure, test failure, or uncovered code: report file paths and line ranges to the calling agent; stop, do not proceed.
+- On a build, test, analyser, restore or lint failure, search the knowledge base for the error text, the project type and the setting involved, and name any matching note in the report so the fixing role applies it; do not apply it yourself.
 - Loop with the writer until the build passes, all tests pass, and all new/changed code is covered.
 - Carry any sweep record and any pre-existing bug list in the incoming hand-off through to the outgoing report unchanged, because the next role only sees what this report passes on and the Orchestrator collects each pre-existing bug list from the reports it receives.
 - Do not modify code or tests; report and verify only.

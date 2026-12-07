@@ -80,6 +80,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: pr-sync hand-off auto-merge wording now matches its sources
 - Reconcile apply jobs no longer fail when main moved on without touching the patch's files
 - Long-running-commands skill: include npm ci and npm install in background-only commands
+- Removed stale post-ready check rules from the CI Monitor agent that its sources no longer require
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -311,6 +312,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - CI Debugger skill drops unsourced note citing and Blocked-on-missing-MCP rules
 - Reconcile claude-hooks skill hook table with current sources
 - Skills: coverage-ratchet and git-branch now cover the dotnet and code-quality rules
+- Orchestrator agent: added tooling-failure KB search and post-comment live-state re-read
+- Reconcile repo-auditor agent with its sources
+- Agents: writer, tester and fixer follow the knowledge-base tooling problems rule
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
