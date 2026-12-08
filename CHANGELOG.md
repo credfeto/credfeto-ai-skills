@@ -319,6 +319,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dotnet-coding-conventions skill: test time providers and test date values per source
 - Skill issue-plan-approval: added live-state re-read and ask-the-human scope rules
 - Reconciled dotnet-analyzer-conflicts skill: cfwf MCP tool preference, lower-case prefix
+- Reconciled agent definitions against their instruction sources
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

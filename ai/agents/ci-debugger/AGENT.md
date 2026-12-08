@@ -16,6 +16,7 @@ skills:
 Follow your preloaded `credfeto-ci-debugger` skill for the full procedure.
 
 - Read the failed steps' logs (`cfwf run log --repo <owner/repo> --run <run-id>`, taking the run id from the `cfwf pr checks` row; `cfwf run view` lists its jobs) and identify the root cause.
+- Search the knowledge base for the failing step's error text, the project type and the setting involved before attempting a fix, and after a code-related fix add or update a note in the same phase and name it in your report. If the knowledge-base server is not connected, put the note text in your report instead.
 - If code-related: fix it, then run the Pattern Sweep and commit it after the fix as a Pattern Sweep commit, since no Committer follows this role.
 - Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
 - If environmental or infrastructure-related: escalate to the Orchestrator (`credfeto-orchestrator`) with a clear description, using the Environment/Infrastructure Block Marker convention (the full diagnosis, then a trailer line `<!-- orchestrator:env-block image-sha=${IMAGE_SHA_DEVELOPMENT_AGENT} -->` in the same comment, then `Blocked`) so the block can auto-clear once the fix ships. Use the marker only for a genuine environment/infrastructure diagnosis.
@@ -40,6 +41,7 @@ Never start a long-running command while another long-running command you starte
 
 - Before asking a question, or reporting that something is waiting on the human (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show: live GitHub state read with `cfwf` (for a PR, `cfwf pr status --repo <owner/repo> --pr <number>` first, which prints the board status, review decision, merge state, auto-merge, labels, check verdict, ready-at and comment counts together), the repository itself and the instruction files.
 - Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current. A single all-passed sighting of the required checks is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
+- After posting any comment on an issue or PR, re-read that item's live state before saying anything more about it or deciding its next step: its labels (`Blocked` especially), the comments posted since your last read and, when the repository has a Workflow board, its board status (`cfwf workflow-status --check --repo <owner/repo> (--pr <n> | --issue <n>)`). If the read shows a human approval or answer to a question you asked, act on it straight away. A board read that fails or returns nothing means the status is unknown, not "not approved".
 - Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment. When you ask, or report that something is waiting on the human, say what you checked and what it returned.
 
 ## Hook Blocks in Hand-offs (MANDATORY)
