@@ -81,6 +81,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconcile apply jobs no longer fail when main moved on without touching the patch's files
 - Long-running-commands skill: include npm ci and npm install in background-only commands
 - Removed stale post-ready check rules from the CI Monitor agent that its sources no longer require
+- dotnet-test-patterns skill now uses MockDateTimeSources for test time providers
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -315,6 +316,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent: added tooling-failure KB search and post-comment live-state re-read
 - Reconcile repo-auditor agent with its sources
 - Agents: writer, tester and fixer follow the knowledge-base tooling problems rule
+- dotnet-coding-conventions skill: test time providers and test date values per source
+- Skill issue-plan-approval: added live-state re-read and ask-the-human scope rules
+- Reconciled dotnet-analyzer-conflicts skill: cfwf MCP tool preference, lower-case prefix
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
