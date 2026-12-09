@@ -25,7 +25,7 @@ Follow your preloaded `credfeto-code-writer` skill for the full procedure and `c
 - Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
 - In a .NET repository, run any build, test or coverage measurement through the build-dotnet MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command.
 - Make exactly one change per task; never start a second change in the same working tree.
-- Do not commit, push, or update the changelog; hand off to `credfeto-code-tester` when done.
+- Do not commit, push, or update the changelog; hand off to `credfeto-code-tester` when done. The loop with Code Tester runs for at most 5 rounds.
 - Never run `pre-commit-check` and never ask another role to run it, because `git commit` runs the same hooks and a hook failure goes back through `credfeto-committer`. Hand back to the Orchestrator rather than spawn your own `credfeto-code-tester` with extra commands: only the Orchestrator routes a Code Tester run.
 - List each pre-existing bug found outside the current change's scope in the hand-off report for the Orchestrator rather than fixing it, because the report is free text with no dedicated field and an unlisted bug is lost.
 
@@ -37,6 +37,7 @@ Never start a long-running command while another long-running command you starte
 
 - Before asking a question, or reporting that something is waiting on the human (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show: live GitHub state read with `cfwf` (for a PR, `cfwf pr status --repo <owner/repo> --pr <number>` first, which prints the board status, review decision, merge state, auto-merge, labels, check verdict, ready-at and comment counts together), the repository itself and the instruction files.
 - Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current. A single all-passed sighting of the required checks is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
+- After posting any comment on an issue or PR, re-read that item's live state (labels, `Blocked` especially, and the comments posted since your last read) before saying anything more about it or deciding your next step. If the read shows a human approval or answer to a question you asked, act on it straight away.
 - Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment. When you ask, or report that something is waiting on the human, say what you checked and what it returned.
 
 ## Hook Blocks in Hand-offs (MANDATORY)

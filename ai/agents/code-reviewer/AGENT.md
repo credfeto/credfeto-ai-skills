@@ -15,8 +15,8 @@ skills:
 
 Follow your preloaded `credfeto-code-reviewer-subagents` skill for the full procedure.
 
-- **P1.** Run `git diff origin/main...HEAD` and collect the list of changed files.
-- **P2.** Apply IDE MCP code analysis (best-effort) to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
+- **P1.** Read the branch's diff from `origin/main` (`mcp__git__diff` with `base: main`, or `git diff origin/main...HEAD` when the git MCP server is not connected) and collect the list of changed files.
+- **P2.** Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
 - **P3.** Launch all seven lens agents **in parallel** through the Agent tool: `credfeto-code-reviewer-reuse`, `credfeto-code-reviewer-quality`, `credfeto-code-reviewer-efficiency`, `credfeto-code-reviewer-correctness`, `credfeto-code-reviewer-security`, `credfeto-code-reviewer-test-quality` and `credfeto-code-reviewer-compliance`. Pass the diff output and the list of changed files in each lens prompt.
 - **P4.** Each lens reports `{"clean": true}` or `{"clean": false, "findings": [{"file": "...", "line": ..., "issue": "...", "suggestion": "..."}]}`.
 - **P5.** Fix real findings one construct at a time: each fix, with its Pattern Sweep handed over as for Code Writer, is re-run through `credfeto-code-tester` and committed by `credfeto-committer` before the next construct is started; skip false positives. The outgoing report carries every sweep record and every pre-existing bug, incoming and own, unchanged.

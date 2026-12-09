@@ -25,7 +25,7 @@ Follow your preloaded `credfeto-code-tester` skill for the full procedure and `c
 - Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
 - On build failure, test failure, or uncovered code: report file paths and line ranges to the calling agent; stop, do not proceed.
 - On a build, test, analyser, restore or lint failure, search the knowledge base for the error text, the project type and the setting involved, and name any matching note in the report so the fixing role applies it; do not apply it yourself.
-- Loop with the writer until the build passes, all tests pass, and all new/changed code is covered.
+- Loop with the writer until the build passes, all tests pass, and all new/changed code is covered, for at most 5 rounds.
 - Carry any sweep record and any pre-existing bug list in the incoming hand-off through to the outgoing report unchanged, because the next role only sees what this report passes on and the Orchestrator collects each pre-existing bug list from the reports it receives.
 - Do not modify code or tests; report and verify only.
 - Never run `pre-commit-check` and never ask another role to run it. Run each repository's test entry point once, as named by the repository's local instructions, and never run a suite that another command you are running already includes.
@@ -43,6 +43,7 @@ Never start a long-running command while another long-running command you starte
 
 - Before asking a question, or reporting that something is waiting on the human (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show: live GitHub state read with `cfwf` (for a PR, `cfwf pr status --repo <owner/repo> --pr <number>` first, which prints the board status, review decision, merge state, auto-merge, labels, check verdict, ready-at and comment counts together), the repository itself and the instruction files.
 - Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current. A single all-passed sighting of the required checks is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
+- After posting any comment on an issue or PR, re-read that item's live state (labels, `Blocked` especially, and the comments posted since your last read) before saying anything more about it or deciding your next step. If the read shows a human approval or answer to a question you asked, act on it straight away.
 - Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment. When you ask, or report that something is waiting on the human, say what you checked and what it returned.
 
 ## Hook Blocks in Hand-offs (MANDATORY)

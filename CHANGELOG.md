@@ -335,6 +335,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconciled coverage-ratchet skill: git MCP fetch of origin/main and job wait rule
 - Reconciled git-commit skill: added git MCP read-only and file delete/rename rules
 - Reconciled github-issue skill: added live-state check and best-effort board updates
+- Reconcile code-reviewer agent: read the diff via the git MCP, with git fallback
+- Add loop cap and live-state re-read to Code Writer and Code Tester agents
+- Reconcile changelog, committer, pr-submitter, ci-monitor, dependency-updater agents
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
