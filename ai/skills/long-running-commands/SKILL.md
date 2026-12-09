@@ -24,9 +24,10 @@ Everything about waiting below covers a command that was **accepted** and is now
 Fixing and retrying means retrying **the same operation** in a form the hook accepts. It never means finding another way to get the same effect, because a hook that can be got round no longer enforces anything. Decide which of two cases applies:
 
 - **The block is correct.** The command broke a rule or took a shortcut the hook exists to stop. Change approach to the permitted way of doing the same thing; there is nothing to report. For example:
-  - `git grep` blocked by `enforce-git-dash-c`: use the Grep tool or plain `grep` instead.
+  - `git grep` blocked by `enforce-git-policy`: use the Grep tool or plain `grep` instead.
   - `cd <dir> && git <command>` blocked: use `git -C <dir> <command>`.
-  - A file edit written through a Bash heredoc blocked by `block-no-verify` (a false positive on the heredoc's text): make the edit with the Edit tool instead.
+  - `git rm` or `git mv` that deletes or moves the file, blocked by `enforce-git-policy`: use the plain `rm` or `mv` route its fix-and-retry message names. `git rm --cached`, a dry run and an unresolvable argument have no plain `rm`/`mv` route and are stopped outright.
+  - A file edit written through a Bash heredoc whose text contains a `HUSKY=0` assignment, blocked by `enforce-git-policy` (a false positive: that check reads the raw command text, heredoc included): make the edit with the Edit tool instead.
 - **The hook is too strict.** The operation is legitimate, and no form of it that the hook accepts exists. Do **not** get the same effect a different way. In particular, never:
   - write an inline or ad-hoc script (Python, shell or any other language) that does what the blocked command would have done;
   - use copy-and-swap tricks, such as copying files aside and swapping them back, to stand in for a blocked copy, compare or restore;

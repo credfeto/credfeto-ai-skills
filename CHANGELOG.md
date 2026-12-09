@@ -19,6 +19,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - IDE MCP analysis in review loop: DataGrip, Rider, WebStorm MCPs granted to agents and Orchestrator
 - Added the cloudformation skill generated from the CloudFormation instructions
 - Added credfeto-code-reviewer-test-quality lens agent and seven-lens wording
+- Skills: added deferred MCP tool loading rule to tool-preferences and claude-hooks
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -320,6 +321,20 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill issue-plan-approval: added live-state re-read and ask-the-human scope rules
 - Reconciled dotnet-analyzer-conflicts skill: cfwf MCP tool preference, lower-case prefix
 - Reconciled agent definitions against their instruction sources
+- github-workflows skill: aligned step string quoting rules with the instructions
+- Pre-work health check skill prefers the git MCP fetch and status tools over the CLI
+- Skills no longer name a specific knowledge base server that their sources do not state
+- Code reviewer and tester skills now read the diff through the git MCP tool when connected
+- Updated long-running-commands skill for the enforce-git-policy hook
+- Updated agent-routing skill with knowledge-base search and git MCP diff
+- Updated pr-review-loop skill with issue requests and git MCP use
+- Skills: updated claude-hooks for current hook policy and git MCP delete/rename rules
+- Reconciled credfeto-git-branch skill: added git MCP read-only tools and fetch via mcp__git__fetch
+- Reconciled credfeto-git-rebase skill: fetch via mcp__git__fetch when the git MCP server is connected
+- Reconciled credfeto-pr-sync skill: fetch via git MCP and re-read live state after posting a comment
+- Reconciled coverage-ratchet skill: git MCP fetch of origin/main and job wait rule
+- Reconciled git-commit skill: added git MCP read-only and file delete/rename rules
+- Reconciled github-issue skill: added live-state check and best-effort board updates
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

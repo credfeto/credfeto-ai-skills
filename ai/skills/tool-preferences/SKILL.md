@@ -1,6 +1,6 @@
 ---
 name: credfeto-tool-preferences
-description: Choose the right tool or command when more than one could technically do the job, before making the call, not after a hook denial. Use whenever about to list files by a name/path pattern inside the workspace, run a repository-wide search or directory listing that could read secret-bearing files, fetch content that lives on GitHub (a file, PR, issue, diff, commit, release, or repo metadata), or otherwise choose between a built-in agent tool and an equivalent shell command. Distinct from interpreting a hook denial after the fact, which the claude-hooks skill covers.
+description: Choose the right tool or command when more than one could technically do the job, before making the call, not after a hook denial. Use whenever about to list files by a name/path pattern inside the workspace, run a repository-wide search or directory listing that could read secret-bearing files, fetch content that lives on GitHub (a file, PR, issue, diff, commit, release, or repo metadata), call an MCP tool that is listed by name only for the first time in a session, or otherwise choose between a built-in agent tool and an equivalent shell command. Distinct from interpreting a hook denial after the fact, which the claude-hooks skill covers.
 ---
 
 # Tool Preferences
@@ -37,6 +37,17 @@ search read them, whether via a shell command or a built-in tool:
 
 The pre-execution deny hooks are the backstop for this rule, not the first line of defence: a
 denied search means the command was written wrongly, not that the hook is over-strict.
+
+## Load Deferred MCP Tools Before Their First Call (MANDATORY)
+
+Some sessions list MCP tools (`mcp__<server>__<tool>`) by name only and load a tool's parameters on
+request. A tool listed that way is available, not missing:
+
+- Before the first call to such a tool in a session, load its schema by its exact name through the
+  tool-search tool. One load covers the rest of the session; do not load it again.
+- Load every tool you expect to use from one server in a single search, not one at a time.
+- Never call an MCP tool with empty or guessed arguments to discover its parameters; load its schema
+  instead.
 
 ## Prefer `cfwf` or a Local Clone Over Fetching GitHub URLs (MANDATORY)
 

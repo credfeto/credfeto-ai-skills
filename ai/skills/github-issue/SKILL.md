@@ -5,7 +5,7 @@ description: Create and manage GitHub issues correctly with `cfwf`, covering dup
 
 # GitHub Issue Management
 
-Use `cfwf` to manage issues for every piece of work. Only update issues if `cfwf` is installed and authenticated (`cfwf auth status`); otherwise read code and git log for state. Always pass `--repo <owner>/<repo>` explicitly.
+Use `cfwf` to manage issues for every piece of work. Only update issues if `cfwf` is installed and authenticated (`cfwf auth status`); otherwise read code and the git log for state (`mcp__git__log` when the git MCP server is connected). Always pass `--repo <owner>/<repo>` explicitly.
 
 ## Authentication (MANDATORY)
 
@@ -38,6 +38,16 @@ GitHub's API is asynchronous: a change can take seconds, sometimes longer, to sh
 - A write whose call succeeded is done. Do not re-read it to confirm.
 - Never spam GitHub while waiting for a change to show. Do not repeat a write, or poll or loop on a read, because a read straight after a write has not caught up yet. (Waiting for a human to act is a different, sanctioned wait.)
 - A read that disagrees with a write you just made is lag, not a failure. If a later step reads it anyway, carry on and check again at a later step; repeat the write only if the value is still wrong then. There is no fixed wait.
+
+## Check Live State Before Asking or Reporting (MANDATORY)
+
+Before asking the human a question, or reporting that something is waiting on them (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show, because a question a command could have answered costs the human time and a stale report misleads them. Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment, and when you ask or report that something is waiting on the human, say what you checked and what it returned.
+
+After posting any comment on an issue (a plan, a question, a status comment or a reply), re-read its live state before saying anything more about it or deciding its next step, because a human may have acted on it while the comment was being written:
+
+- **P1.** Read its labels (`Blocked` especially), the comments posted since your last read, and, when the repository has a Workflow board, its board status with `cfwf workflow-status --check --repo <owner/repo> --issue <n>`. This read is for what others changed, not a check that your own comment landed, which GitHub State Lags Behind Writes above says never to do.
+- **P2.** If the read shows a human approval or a human answer to a question you asked, act on it straight away, rather than leaving it for the next scheduled check, because waiting leaves work idle that the human has already unblocked.
+- **P3.** A board read that fails or returns nothing is not "not approved": treat the status as unknown, decide from the labels and comments you could read, and read the board again at the next step rather than reporting or acting on a status you never saw.
 
 ## Before Starting Work
 
@@ -107,6 +117,8 @@ cfwf workflow-status --set --repo <owner>/<repo> --issue <number> --status "Not 
 ```
 
 `--set` overwrites the status of an item already on the board, so never re-run it on an existing issue to "make sure".
+
+Board updates are best-effort. If the board-setting tool or command is unavailable or denied in the session, skip that board update silently and carry on with the rest of the step. Never treat it as a blocker, never ask a question or add `Blocked` because of it, and never mention it in the final report, because the board only tracks the work and a missed move is corrected by the next step that sets it.
 
 ## Issue Creation Flow (MANDATORY when asked to create or update an issue)
 

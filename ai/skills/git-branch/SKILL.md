@@ -13,7 +13,7 @@ description: Create, name, and maintain git branches, covering branching rules, 
 - Before continuing work on an existing branch, check if `origin/main` has advanced; if so, rebase first.
 - Only one active branch or open PR per user per repository at a time; do not create another until the current one is merged and closed.
 - **Before blocking new work** because of an existing PR: always verify its current state with `cfwf pr view --repo <owner/repo> --pr <number> --field state --field merged-at`; never rely on conversation memory. A PR that was open earlier in the session may have since been merged.
-- Always use `git -C <dir> <command>`; never `cd <dir> && git <command>`.
+- Always use `git -C <dir> <command>`; never `cd <dir> && git <command>`. For the read-only operations in Read-Only Git via the git MCP below, use the git MCP tools instead when the server is connected; `git -C <dir>` is their fallback.
 - Memory file updates (the instruction files) must always be committed on a branch, never directly to `main`:
   - If the update is related to a code change, commit it on the same branch as that code change.
   - For purely administrative updates (for example reorganising or correcting existing instructions), create a dedicated branch.
@@ -26,7 +26,23 @@ description: Create, name, and maintain git branches, covering branching rules, 
 
 ## Destructive Commands (MANDATORY)
 
-Before any command that can discard uncommitted work (`git reset --hard`, `git checkout`/`restore` over tracked files, `git clean`), run `git status` first. If it shows uncommitted changes you did not just create and intend to discard, stash them (`git -C <dir> stash -u`, `-u` to include untracked files) or commit them before proceeding. Running the destructive command directly on the assumption the tree is clean, without checking, silently discards any uncommitted work that is there; the check costs one command and is never skippable "because it should be clean".
+Before any command that can discard uncommitted work (`git reset --hard`, `git checkout`/`restore` over tracked files, `git clean`), run `git status` first (with `mcp__git__status` when the git MCP server is connected). If it shows uncommitted changes you did not just create and intend to discard, stash them (`git -C <dir> stash -u`, `-u` to include untracked files) or commit them before proceeding. Running the destructive command directly on the assumption the tree is clean, without checking, silently discards any uncommitted work that is there; the check costs one command and is never skippable "because it should be clean".
+
+## Read-Only Git via the git MCP (MANDATORY when available)
+
+When the `git` MCP server is connected, run these read-only operations through its tools rather than the `git` command line. The tools work on the repository the server was started in and still run git against the real `github.com` remote, so they are not a route through the GitHub API.
+
+| Operation | git MCP tool | Replaces |
+| --- | --- | --- |
+| Branch, upstream ahead/behind, changed and untracked files, rebase or merge in progress | `mcp__git__status` | `git -C <dir> status` |
+| Diff summary plus the path of a full patch file: `base: main`, `staged`, `unstaged`, `head`, or `ref` with a `ref` | `mcp__git__diff` | `git -C <dir> diff origin/main...HEAD`, `git -C <dir> diff --cached`, `git -C <dir> diff` |
+| Recent commits from a ref, optionally only those not on `main`, touching a path, or with signature status | `mcp__git__log` | `git -C <dir> log` |
+| Fetch every branch of `origin`, pruning remote-tracking refs that are gone | `mcp__git__fetch` | `git -C <dir> fetch origin`, `git -C <dir> fetch origin <branch>` |
+
+- Use the tool whenever the server is connected. If it is listed but deferred, load it by name through tool search, then call it.
+- Fall back to `git -C <dir> <command>` only when the server is not connected in this session, or the operation needs an option the tool does not offer (for example `git -C <dir> fetch --all --prune` in Deleting Local Branches, which needs every remote, and `git -C <dir> fetch origin pull/<number>/head` in Reviewing a PR Locally, which needs a ref outside `origin`'s branches and the `FETCH_HEAD` it leaves). Say so in your report when you fall back because the server is not connected.
+- `mcp__git__fetch` has no ref parameter and always fetches every branch of `origin`, so it satisfies every rule that asks for `git -C <dir> fetch origin <branch>` (including `main`); it updates `origin/main` and `origin/<branch>` together. It does not fetch other refs such as `pull/<number>/head`.
+- This covers read-only operations only. Every operation that changes the repository (stage, commit, push, rebase, `git switch`, `git restore`) keeps the rules written for it.
 
 ## Avoid `git worktree`
 
@@ -38,7 +54,7 @@ Before any command that can discard uncommitted work (`git reset --hard`, `git c
 Check a PR out with git, because commit, push and fetch always go through the `git` CLI against the real `github.com` remote. Run each step as its own command:
 
 - For a review that makes no commits: `git -C <dir> fetch origin pull/<number>/head`, then `git -C <dir> switch --detach FETCH_HEAD`, run back to back so that no other fetch rewrites `FETCH_HEAD` in between. This checks out the PR head with no local branch, so nothing is left to delete, and it works for a fork PR too. When the review is done, switch back to the branch being worked on (`git -C <dir> switch <branch>`), so that later commits are not made on a detached HEAD.
-- To add commits to a same-repository PR: `git -C <dir> fetch origin <headRefName>`, then `git -C <dir> switch <headRefName>`, using the head branch name shown on the PR, then `git -C <dir> merge --ff-only origin/<headRefName>`. The merge is needed because a local branch that already exists can be behind the PR's current head; if it cannot fast-forward, stop and report it. Never create a separate review branch, because the head branch already exists and a copy only leaves a branch that later needs cleaning up.
+- To add commits to a same-repository PR: fetch the head branch (`mcp__git__fetch` when the git MCP server is connected, otherwise `git -C <dir> fetch origin <headRefName>`), then `git -C <dir> switch <headRefName>`, using the head branch name shown on the PR, then `git -C <dir> merge --ff-only origin/<headRefName>`. The merge is needed because a local branch that already exists can be behind the PR's current head; if it cannot fast-forward, stop and report it. Never create a separate review branch, because the head branch already exists and a copy only leaves a branch that later needs cleaning up.
 
 A fork PR's commits live on the fork, so it can be reviewed detached but commits cannot be pushed to it through `origin`.
 
@@ -81,7 +97,7 @@ Check for existing work (MANDATORY):
    ```
 
    - No match: branch fresh from `main` as normal.
-   - Match found: fetch it and compare against `main`:
+   - Match found: fetch it (`mcp__git__fetch` when the git MCP server is connected) and compare against `main`:
 
      ```bash
      git -C <dir> fetch origin <branch>
@@ -110,7 +126,7 @@ When resuming work after an interruption:
 
 If already on the correct, existing work branch for this task (i.e. resuming work rather than branching fresh from `main`), bring it up to date as three distinct, ordered steps:
 
-1. **Fetch**: `git -C <repodir> fetch origin main`; always fetch first, regardless of whether a rebase turns out to be needed.
+1. **Fetch**: `mcp__git__fetch` when the git MCP server is connected, otherwise `git -C <repodir> fetch origin main`; always fetch first, regardless of whether a rebase turns out to be needed.
 2. **Check**: `git -C <repodir> rev-list --count HEAD..origin/main`; a non-zero count means `origin/main` has advanced and a rebase is needed.
 3. **Rebase**: only if step 2 found new commits, rebase onto `origin/main` now, following [Resolving Version Conflicts When Merging or Rebasing](#resolving-version-conflicts-when-merging-or-rebasing) below and, when the branch has already been pushed, [Force-Pushing a Rebased Branch](#force-pushing-a-rebased-branch-mandatory) below, then run the After Every Rebase check below. If that procedure performed a rebase, it already ran `pre-commit-check` as its final step, and that satisfies the pre-work baseline gate too; do not run it again for that purpose.
 
@@ -142,7 +158,7 @@ A rebase pulls in unknown content from `origin/main` (other people's commits, pl
 Rebasing a pushed branch rewrites its history, so pushing it needs a force-push. That is allowed only for a pure rebase that passes every check below, because a force-push to a shared branch, or over commits someone else pushed, destroys their work. This applies to every role that rebases a pushed branch, including the Rebase Agent.
 
 1. Before rebasing, refuse `main`, `master`, `develop`, `release/*` and any other shared branch: only a personal feature or topic branch may be rebased and force-pushed.
-2. Before rebasing, fetch the branch (`git -C <repodir> fetch origin <branch>`) and confirm that local HEAD equals remote HEAD: `git -C <repodir> rev-parse refs/heads/<branch>` must print the same SHA as `git -C <repodir> rev-parse refs/remotes/origin/<branch>`, because a difference means the local branch is not what was pushed, so the force-push would not be a pure rebase of the remote branch and could drop commits pushed from elsewhere.
+2. Before rebasing, fetch the branch (`mcp__git__fetch` when the git MCP server is connected, otherwise `git -C <repodir> fetch origin <branch>`) and confirm that local HEAD equals remote HEAD: `git -C <repodir> rev-parse refs/heads/<branch>` must print the same SHA as `git -C <repodir> rev-parse refs/remotes/origin/<branch>`, because a difference means the local branch is not what was pushed, so the force-push would not be a pure rebase of the remote branch and could drop commits pushed from elsewhere.
 3. Push with `git -C <repodir> push --force-with-lease origin <branch>` only. Never use plain `--force` (or `-f`), because only the lease refuses to overwrite commits pushed since the fetch.
 4. If any check above fails, or the push is rejected, stop and ask the human, quoting the output verbatim as Command Failure Reporting below requires. Do not retry the push and do not fall back to plain `--force`.
 

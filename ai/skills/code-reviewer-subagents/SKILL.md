@@ -7,7 +7,7 @@ description: Review a diff for merge-readiness by launching seven parallel sub-a
 
 ## Orchestrating the Review
 
-1. Run `git -C <dir> diff origin/main...HEAD` to get the scope of changed code.
+1. Read the branch's diff from `origin/main` (`mcp__git__diff` with `base: main`, or `git -C <dir> diff origin/main...HEAD` when the git MCP server is not connected) to get the scope of changed code.
 2. Apply IDE MCP code analysis to the changed files.
 3. Launch all seven sub-agents below **in parallel** against that diff.
 4. Each sub-agent reports `{"clean": true}` or `{"clean": false, "findings": [{"file": "...", "line": ..., "issue": "...", "suggestion": "..."}]}`.
