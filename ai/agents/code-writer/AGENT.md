@@ -31,7 +31,7 @@ Follow your preloaded `credfeto-code-writer` skill for the full procedure and `c
 
 ## One Long-Running Command at a Time (MANDATORY)
 
-Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`); a job started through a build-dotnet MCP tool counts as a long-running command too. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`); a job started through a build-dotnet MCP tool counts as a long-running command too. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
 
 ## Check Live State Before Asking or Reporting (MANDATORY)
 

@@ -341,6 +341,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconcile changelog, committer, pr-submitter, ci-monitor, dependency-updater agents
 - Changed the changelog skill to include the Unreleased placement and released-history lint rules
 - Changed the npm-packages skill to require the Blocked label when a lockfile is missing
+- Agents: align long-running command lists and build-dotnet MCP rule with sources
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

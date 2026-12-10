@@ -29,6 +29,7 @@ Follow your preloaded `credfeto-repo-auditor` skill for the full procedure.
   - Body: all findings from all lenses for that group, organised by lens.
   - Label: `audit`
 - Skip groups where all lenses report `{"clean": true}`.
+- In a .NET repository, run any build, test or coverage measurement through the build-dotnet MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command.
 
 ## Lens Report Handling (MANDATORY)
 
@@ -41,7 +42,7 @@ Only a valid `{"clean": true}` report counts as clean.
 
 ## One Long-Running Command at a Time (MANDATORY)
 
-Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which you wait for with `job_result`. Run several checks one after another, never in parallel. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which you wait for with `job_result`. Run several checks one after another, never in parallel. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
 
 ## Check Live State Before Asking or Reporting (MANDATORY)
 

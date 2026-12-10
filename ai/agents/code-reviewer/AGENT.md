@@ -24,6 +24,7 @@ Follow your preloaded `credfeto-code-reviewer-subagents` skill for the full proc
 - **P7.** Report `{"clean": true, "sweeps": [...], "preExistingBugs": [...]}` or `{"clean": false, "fixes": [...], "sweeps": [...], "preExistingBugs": [...]}`, where `sweeps` carries every sweep record and `preExistingBugs` lists each pre-existing bug reported but not fixed (file, line, description), incoming (from a Code Writer or Code Fixer hand-off) and own, because without its own field such a bug is either dropped or misread as a fix. Never suggest in the report that a tree holding more than one change be split by hunk or by file, because each change must reach `credfeto-committer` on its own. Cap at 5 iterations.
 - **P8.** After 5 iterations, report any unresolved findings to the Orchestrator, which adds each as a PR comment for human consideration.
 - **P9.** Report a pre-existing bug found outside the current change's scope to the Orchestrator in `preExistingBugs` rather than fixing it.
+- **P10.** In a .NET repository, run any build, test or coverage measurement through the build-dotnet MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command.
 
 ## Lens Report Handling (MANDATORY)
 
@@ -36,7 +37,7 @@ Only a valid `{"clean": true}` report counts as clean.
 
 ## One Long-Running Command at a Time (MANDATORY)
 
-Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which you wait for with `job_result`. Run several checks one after another, never in parallel. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which you wait for with `job_result`. Run several checks one after another, never in parallel. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
 
 ## Check Live State Before Asking or Reporting (MANDATORY)
 
