@@ -106,13 +106,17 @@ block is correct and plain `grep` is the permitted form.
   the tool does not offer, and say so in your report when the server is not connected.
 - Do not use `git worktree` or the native `EnterWorktree` tool to create additional working trees.
   Switch branches in the existing working directory (`git -C <dir> switch <branch>`) instead.
-- Run each `cfwf` operation through its matching `cfwf` MCP tool whenever one is listed, and use the
-  command line only for an operation with no MCP tool or when the `cfwf` MCP server is not
-  connected, saying so in your report when falling back for that reason.
-- When using the `cfwf` command line, run one `cfwf` command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it.
+- Run every GitHub operation through the `cfwf` MCP tools (`mcp__cfwf__*`). The `cfwf` command line
+  is retired for agents: the only command-line forms still allowed are
+  `cfwf-task-wait --output <file> --timeout 570` (for background Bash commands only),
+  `cfwf workflow-status --set`/`--check`, `cfwf issue plan-status` and `cfwf pr finalise-dependency`;
+  every other `cfwf <group> <command>` is refused by the hooks. If the `cfwf` MCP server is not
+  connected, or no tool covers the operation, stop and report the gap rather than fall back to a
+  retired command-line form.
+- When running one of those remaining command-line forms, run one `cfwf` command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it.
   Read its exit code from the tool result. A compound command that contains `cfwf` is refused in
-  unattended runs and stalls the session. When you need several facts about a PR at once, run
-  `cfwf pr status` once instead of several commands. The hooks reject some shell shapes outright, such as
+  unattended runs and stalls the session. When you need several facts about a PR at once, call
+  `mcp__cfwf__pr_status` once instead of several tools. The hooks reject some shell shapes outright, such as
   `env`/`unset` wrappers, so run `cfwf` directly and scope it with its own flags (for example
   `--repo <owner>/<repo>`) rather than wrapping it to set or clear a variable.
 
@@ -258,16 +262,19 @@ the session ends:
 
 1. Find the tracking issue in `credfeto/credfeto-orchestrator` by its title,
    `hook(reject-obfuscated-commands): Track requests to extend the command-allowlist`, with
-   `cfwf issue search --repo credfeto/credfeto-orchestrator --text "Track requests to extend the command-allowlist" --state open`,
+   `mcp__cfwf__issue_search` with `repo` `credfeto/credfeto-orchestrator`, `text`
+   `Track requests to extend the command-allowlist` and `state` `open`,
    never by a remembered issue number. Then check whether its comments already list the same
    command, or an allow rule that would cover it, reading them with
-   `cfwf issue comments --repo credfeto/credfeto-orchestrator --issue <number found by title>`.
+   `mcp__cfwf__issue_comments` with `repo` `credfeto/credfeto-orchestrator` and `issue` set to the
+   number found by title.
    If either read fails, go straight to step 2; a duplicate request is harmless.
 2. Otherwise, comment on that issue
-   (`cfwf comment add --repo credfeto/credfeto-orchestrator --issue <number found by title> --body-file <file|->`)
+   (`mcp__cfwf__comment_add` with `repo` `credfeto/credfeto-orchestrator`, `issue` set to the number
+   found by title, and `body`)
    with the exact denied command, why the task needs it, and the repository the session is
-   working in. Build the body with a HEREDOC on stdin so real newline characters are embedded,
-   never escaped `\n` sequences, and keep it plain ASCII only.
+   working in. Put real line breaks in the body string, never escaped `\n` sequences, and keep
+   it plain ASCII only.
 3. Continue with the rest of the task. The request is for the owner to act on later; it
    does not block the current work.
 
@@ -290,8 +297,8 @@ refuses both before the command runs:
   `read` is not on `command-allowlist` either.
 
 Instead, write one flat command per call: name the paths directly, or pass the whole list in one
-call (for example `shellcheck a.sh b.sh`, or
-`cfwf pr view --repo <owner/repo> --pr <n> --field state --field labels`).
+call (for example `shellcheck a.sh b.sh`), or use a tool that takes the whole list (for example
+`mcp__cfwf__pr_view` with `fields` `["state", "labels"]`).
 
 Committed scripts and workflow steps do not pass through these hooks, so a fixed per-file command
 there may still use `xargs -0r`; see the shell-scripts skill.
@@ -334,8 +341,8 @@ URL (e.g. via `WebFetch`). Instead:
 
 - If the repo is already cloned locally, read the file directly (e.g. the `Read`/`Glob`/`Grep` tools)
   rather than going over the network at all.
-- Otherwise, use the `cfwf` MCP tool or `cfwf` command that covers it (`cfwf pr view`, `cfwf pr diff`,
-  `cfwf issue view`, `cfwf repo view`, `cfwf release view`, etc.).
+- Otherwise, use the `cfwf` MCP tool that covers it (`mcp__cfwf__pr_view`, `mcp__cfwf__pr_diff`,
+  `mcp__cfwf__issue_view`, `mcp__cfwf__repo_view`, `mcp__cfwf__release_view`, etc.).
 
 This keeps lookups authenticated, respects the configured API proxy, and avoids relying on
 public URL access the account may not actually have.

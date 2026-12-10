@@ -50,7 +50,7 @@ Never use `xargs` or a `while IFS= read` loop in an ad-hoc Bash tool call. `reje
 - `xargs` is on `command-blocklist`, which wins over `command-allowlist`, so any command containing it is rejected.
 - `IFS` is on `env-var-blocklist`, so an assignment to it is rejected, whether it is a standalone statement or a per-command prefix such as `IFS= read`. Dropping the prefix does not help, because `read` is not on `command-allowlist` either.
 
-Instead, write one flat command per call: name the paths directly, or pass the whole list in one call (for example `shellcheck a.sh b.sh`, or `cfwf pr view --repo <owner/repo> --pr <n> --field state --field labels`).
+Instead, write one flat command per call: name the paths directly, or pass the whole list in one call (for example `shellcheck a.sh b.sh`), or use a tool that takes the whole list (for example `mcp__cfwf__pr_view` with `fields` `["state", "labels"]`).
 
 Committed scripts and workflow steps do not pass through these hooks, so a fixed per-file command there may still use `xargs -0r`.
 
@@ -78,7 +78,7 @@ A `dontAsk` permission denial refuses only the one command it names. The message
 Never stop the session, report that "Bash is disabled", or treat the task as blocked because of a permission denial. It does not meet the environment-health stop bar, because nothing in the environment changed; only that command's shape was refused. Instead:
 
 - **P1.** Rewrite the command in its rule-compliant form and retry it at once, in the same turn. Each of these shapes escalates for the same reason as a search without its exclusions: the permission system cannot prove what the call will touch from its text alone.
-  - `git -C <dir> <command>`, not `cd <dir>; git <command>` or `cd <dir> && git <command>`.
+  - `git -C <dir> <command>`, not `cd <dir>; git <command>` or `cd <dir> && git <command>`. For a read-only status, diff, log or fetch, the git MCP tool avoids the shell form entirely.
   - Literal values, not `$VAR` or any other shell expansion, because an allow rule matches the text as written and cannot see what a variable expands to.
   - One simple command per call, not a `;` or `&&` chain, because every part of a chain must match an allow rule on its own and one unmatched part denies the whole call; make separate tool calls instead.
   - The mandated exclusions for secret-bearing files on every search.
@@ -88,10 +88,8 @@ Never stop the session, report that "Bash is disabled", or treat the task as blo
 
 A rule-compliant command that the permission system still denies needs a new allow rule, which only the owner can add. Record it where the owner collects these requests, so the need is not lost when the session ends:
 
-Use the `cfwf` MCP server's tools for these operations (`mcp__cfwf__issue_comments`, `mcp__cfwf__comment_add`) whenever they are listed, and the command form shown only when no such tool is available, one `cfwf` command per Bash call with no `;`, `&&` or `|` around it.
-
-- **P1.** Find the tracking issue in `credfeto/credfeto-orchestrator` by its title, `hook(reject-obfuscated-commands): Track requests to extend the command-allowlist`, with `cfwf issue search --repo credfeto/credfeto-orchestrator --text "Track requests to extend the command-allowlist" --state open`, never by a remembered issue number. Then check whether its comments already list the same command, or an allow rule that would cover it, reading them with `cfwf issue comments --repo credfeto/credfeto-orchestrator --issue <number found by title>`. If either read fails, go straight to P2; a duplicate request is harmless.
-- **P2.** Otherwise, comment on that issue (`cfwf comment add --repo credfeto/credfeto-orchestrator --issue <number found by title> --body-file <file|->`) with the exact denied command, why the task needs it, and the repository the session is working in. Pass the multi-line body on stdin with a HEREDOC (or from a file) so real newlines are embedded, never escaped `\n` sequences.
+- **P1.** Find the tracking issue in `credfeto/credfeto-orchestrator` by its title, `hook(reject-obfuscated-commands): Track requests to extend the command-allowlist`, with `mcp__cfwf__issue_search` with `repo` `credfeto/credfeto-orchestrator`, `text` `Track requests to extend the command-allowlist` and `state` `open`, never by a remembered issue number. Then check whether its comments already list the same command, or an allow rule that would cover it, reading them with `mcp__cfwf__issue_comments` with `repo` `credfeto/credfeto-orchestrator` and `issue` set to the number found by title. If either read fails, go straight to P2; a duplicate request is harmless.
+- **P2.** Otherwise, comment on that issue (`mcp__cfwf__comment_add` with `repo` `credfeto/credfeto-orchestrator`, `issue` set to the number found by title, and `body`) with the exact denied command, why the task needs it, and the repository the session is working in. Put real line breaks in the body, never escaped `\n` sequences, because GitHub renders those as literal backslash-n characters.
 - **P3.** Continue with the rest of the task. The request is for the owner to act on later; it does not block the current work.
 
 ## Run Each Command Plainly (MANDATORY)
@@ -110,6 +108,7 @@ A long command runs with `run_in_background: true`. The role then waits for the 
 ### Finishing Background Work Before Handing Back
 
 - **P1.** A role waits for the completion notification of each background command it started (a build, a test run, `pre-commit-check`, or a commit or push that runs hooks) and judges the command only by the exit code the notification reports: 0 is a pass and anything else is a failure. It never matches text the command prints, either to decide that the command has finished or that it succeeded, and never polls the command's output file for any text, including the harness's own `[exited with code N]` line, because test runners and hooks print whatever they like (`bats` prints TAP, for example), and waiting for a string the command never prints never ends. Reading the output once the notification has arrived, to find the cause of a failure, is fine.
+- **P1a.** When a role must wait for a background Bash command without ending its turn (for example the main session of an unattended run, as P2 describes), it waits with one blocking call instead of a poll loop: `cfwf-task-wait --output <file> --timeout 570`, where `<file>` is the output file named in the Bash command's `run_in_background` result, run in the foreground with the Bash tool's `timeout` set to 600000 and as its own Bash call, with nothing chained around it. Exit 0 means the command has finished and the end of its output is printed, not that the command passed: judge the command itself by its own exit code as P1 describes; exit 4 means it is still running, so run the same call again. `cfwf-task-wait` is only for background Bash commands: a sub-agent's result arrives on its own when it finishes, so it needs no wait, and `cfwf-task-wait` refuses a sub-agent's output file.
 - **P2.** A sub-agent may end its turn while a background command it started is still running, because the harness holds the sub-agent and wakes it once when the command finishes, with the command's exit code. It never reports or hands back while the command is still running, because its report would describe a result it has not seen. The main session of an unattended `-p` run must not end its turn while such a command is running, because ending its turn ends the run and can leave the command killed before it finishes, leaving the half-done state P3 describes.
 - **P3.** A role never stops a background command it started with `TaskStop`, except for the deadline use in P4, because the command must finish and clean up after itself, and killing it can leave a stale `.git/index.lock`, partial build output or a push in an unknown state. Nothing in the harness bounds how long a command runs, so the 30-minute deadline is enforced by the main session instead, as the rules for waiting below describe.
 - **P4.** `TaskStop` has only these uses:
@@ -127,35 +126,34 @@ A long command runs with `run_in_background: true`. The role then waits for the 
 - **A long stretch with no new output is normal and is not a hang.** Do not interpret silence as a failure and manually cancel or kill the command on that basis. Never stop waiting for the completion notification; only the main session stops a command, and only at the 30-minute deadline.
 - A foreground command that reaches the tool's timeout is moved to the background, not killed. Wait for its completion notification as for any other background command.
 - A killed run does not just fail; it skips the target process's own cleanup (a bash `EXIT` trap, .NET's `IDisposable` teardown, etc.), leaving orphaned temp directories, lock files, or half-applied state behind. Orphaned temp directories under a shared path can break other tools that walk the same path.
-- In a .NET repository, build and test through the build-dotnet MCP tools; the raw `dotnet build` and `dotnet test` commands are denied in the agent container. An MCP job is not a shell command: it is not started with `run_in_background` and not waited for with `cfwf task wait`; wait for it with `job_result`, never by polling `job_status`.
+- In a .NET repository, build and test through the build-dotnet MCP tools; the raw `dotnet build` and `dotnet test` commands are denied in the agent container. An MCP job is not a shell command: it is not started with `run_in_background` and not waited for with `cfwf-task-wait`; wait for it with `job_result`, never by polling `job_status`.
 - Other `dotnet` commands that stay available (`dotnet pack`, `dotnet publish`, `dotnet changelog` when it runs as the changelog MCP tools' fallback, etc.) are not covered by this section; they may run in the foreground, but **always with an explicit maximum timeout set on the tool call**, never the tool's built-in default (e.g. Claude Code's Bash tool defaults to 2 minutes when no `timeout` is given; use the maximum available, e.g. 600000ms/10 minutes, explicitly). If even that maximum is not enough, use `run_in_background` and wait for the completion notification instead of accepting a truncated run.
 
 ### One Long-Running Command at a Time (MANDATORY)
 
-- **P1.** A role never starts a long-running command while another long-running command it started is still running: it waits for the first command's completion notification before starting the next. "Long-running" means every command named in the Never Truncate These Commands section above (`git commit`/`pre-commit`/`pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`) plus any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which a role waits for with `job_result`. The CI Monitor role's `cfwf pr checks-wait` command is not a long-running command for this rule, because it only reads check status from GitHub and uses almost no memory. This is because each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+- **P1.** A role never starts a long-running command while another long-running command it started is still running: it waits for the first command's completion notification before starting the next. "Long-running" means every command named in the Never Truncate These Commands section above (`git commit`/`pre-commit`/`pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`) plus any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which a role waits for with `job_result`. The CI Monitor role's `mcp__cfwf__pr_checks_wait` call is not a long-running command for this rule, because it only reads check status from GitHub and uses almost no memory. This is because each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
 - **P2.** The rule applies across the whole session, not only within one role: the Orchestrator never has two roles running long-running commands at the same time, and never starts its own long-running command while a role it launched is running one.
 - **P3.** A role that must run several checks (for example `pre-commit-check` and then `bats test/`) runs them one after another, never in parallel, each waiting for the previous one's completion notification.
 - **P4.** Running two unbounded commands (build, test suite, `pre-commit-check`, commit) at the same time is never allowed; run them one after another.
 
 ## Rules for Waiting (MANDATORY)
 
-- **P1.** **Prefer foreground for quick, bounded commands** (`git status`, a single `grep`, `ls`, and similar). **Always background project build/test/commit tooling instead** (`git commit`/`pre-commit`/`pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`), regardless of how fast a specific run is expected to be, and run only one at a time. Use `run_in_background: true` for any other command that genuinely takes many minutes (e.g. a full integration-test run) and you have independent work to do while waiting.
+- **P1.** **Prefer foreground for quick, bounded commands** (`git status`, a single `grep`, `ls`, and similar; read-only git goes through the git MCP tools when connected). **Always background project build/test/commit tooling instead** (`git commit`/`pre-commit`/`pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`), regardless of how fast a specific run is expected to be, and run only one at a time. Use `run_in_background: true` for any other command that genuinely takes many minutes (e.g. a full integration-test run) and you have independent work to do while waiting.
 - **P2.** **Time-box every background command to 30 minutes.** Nothing in the harness bounds how long a command runs, so the main session enforces the deadline: when it starts a long command itself, or launches a role that will, it schedules a wake-up (`ScheduleWakeup`) for 30 minutes later. `ScheduleWakeup` is not available inside sub-agents, so a sub-agent never enforces the deadline itself. If the command, or the role, has not finished when the wake-up fires, the main session reports the overrun:
 
   - In an interactive session, tell the human which command is still running and for how long.
   - In an unattended run, post the same as a comment on the work item, without the `Blocked` label, because the work is still in progress rather than waiting on a human:
 
-    ```bash
-    cfwf comment add --repo <owner/repo> --issue <number> --body-file - <<'COMMENT'
-    Still running after 30 minutes: <what>; stopping it at the deadline.
-    COMMENT
+    ```text
+    mcp__cfwf__comment_add  repo: <owner/repo>  issue: <number>
+      body: Still running after 30 minutes: <what>; stopping it at the deadline.
     ```
 
-    Use `--pr <number>` instead of `--issue` if the work item is a PR. Post it through the `mcp__cfwf__comment_add` tool when it is listed, and with this command otherwise.
+    Use `pr` `<number>` instead of `issue` if the work item is a PR.
 
   Then the main session stops the overrunning command with `TaskStop`, never the role that started it. The role wakes with the command's non-zero exit code and reports that the command was stopped at the deadline, so the failure is handled like any other.
 
-  The CI Monitor role's `cfwf pr checks-wait` command needs no such wake-up and is never stopped, because it ends at its own `--timeout-minutes` limit and only reads.
+  The CI Monitor role's `mcp__cfwf__pr_checks_wait` call needs no such wake-up and is never stopped, because it ends at its own `timeoutMinutes` limit and only reads.
 
 ## Sandbox-Caused False Timeouts in Benchmark/Perf Tests (MANDATORY)
 

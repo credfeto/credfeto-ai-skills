@@ -23,11 +23,13 @@ description: Review a diff for merge-readiness by launching seven parallel sub-a
 
 ### Posting a Finding on a PR
 
-For every GitHub operation, call the `cfwf` MCP server's tool (`mcp__cfwf__*`, named after the command, with hyphens turned into underscores) whenever one covers it, never the matching `cfwf` command. Use the `cfwf` command line only for an operation with no MCP tool, or when the `cfwf` MCP server is not connected in the session, and say so in your report in that case. When you use the command line, run one `cfwf` command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it, and read its exit code from the tool result.
+Use the `cfwf` MCP server's tools (`mcp__cfwf__*`) for every GitHub operation, always passing `repo` (`<owner>/<repo>`) explicitly. The `cfwf` command line is retired for agents. If the `cfwf` MCP server is not connected, or no tool covers the operation, stop and report the gap rather than fall back to a command-line form.
 
-To start a new inline review comment on a file and line, use `cfwf pr review-comment --repo <owner/repo> --pr <number> --path <file> --line <n> [--start-line <n>] [--side RIGHT|LEFT] --body-file -` with the text on stdin as a HEREDOC (never escaped `\n` sequences). It reads the PR's head commit itself (never pass a commit SHA), prints the same `inline` and `url` lines as `cfwf pr reply`, and exits 1 with a clear message when the line is not part of the diff; post once and check `cfwf pr comments` before posting again.
+To start a new inline review comment on a file and line, use `mcp__cfwf__pr_review_comment` with `repo`, `pr`, `path`, `line`, `body` and, optionally, `startLine` and `side` (`RIGHT` or `LEFT`). It reads the PR's head commit itself (never pass a commit SHA), returns the new comment's inline id and URL, and refuses with a clear message when the line is not part of the diff; post once and check `mcp__cfwf__pr_comments` before posting again.
 
-To reply to an existing review comment thread, use `cfwf pr reply --repo <owner/repo> --pr <number> --comment-id <inline id> --body-file <file|->`, taking the `inline` id from `cfwf pr comments --repo <owner/repo> --pr <number>`.
+To reply to an existing review comment thread, use `mcp__cfwf__pr_reply` with `repo`, `pr`, `commentId` and `body`, taking the inline id from `mcp__cfwf__pr_comments` (`repo`, `pr`).
+
+Put real line breaks in a `body` string; never write escaped `\n` sequences into it, because GitHub renders them as literal backslash-n characters, not line breaks.
 
 Each sub-agent below reviews only the newly changed code in the diff. When dispatched as part of a full-repository audit rather than a PR review, the scope becomes the full file set for whatever group is being audited instead.
 

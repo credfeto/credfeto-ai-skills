@@ -114,7 +114,7 @@ When a session cannot save its work through a commit (a file-edit, commit or pus
 
 If the remote reports vulnerabilities:
 
-- Check for open Dependabot PRs covering them (`cfwf pr list --repo <owner/repo> --label dependencies`, which lists only the open PRs carrying the `dependencies` label), and for the advisories themselves (`cfwf repo advisories --repo <owner/repo>`).
+- Check for open Dependabot PRs covering them (`mcp__cfwf__pr_list` with `repo` and `labels` `["dependencies"]`, which lists only the open PRs carrying the `dependencies` label), and for the advisories themselves (`mcp__cfwf__repo_advisories` with `repo`).
 - If none exist, visit the repo's Dependabot page and for any manually fixable advisory create a GitHub issue labelled `Security` and `AI-Work`, naming the package, severity, and fix steps.
 
 ## 10. Committing Instruction File Changes
@@ -130,16 +130,19 @@ Before committing a change to an instruction file (`ai/global/**` or `ai/local/*
 When working outside `credfeto/cs-template` and a gap in the global template rules is found:
 
 1. Do not apply the change locally.
-2. Create an issue in `credfeto/cs-template` using the command below; a local title rule takes precedence where one exists.
+2. Create an issue in `credfeto/cs-template` using the call below; the title takes the form `<prefix>: <description>`, and a local title rule takes precedence where one exists.
 3. The issue must include: source repository, current behaviour/gap, proposed rule text, reason for template propagation.
 4. Note the issue URL in any relevant commit or PR description.
 5. Continue work without waiting for the template issue to be resolved.
 
-```bash
-cfwf issue create --repo credfeto/cs-template --priority Medium \
-  --title "<prefix>: <short description of the rule change>" \
-  --label "AI-Work" \
-  --body-file - <<'BODY'
+Call `mcp__cfwf__issue_create` with these arguments:
+
+```text
+repo: credfeto/cs-template
+priority: Medium
+title: <prefix>: <short description of the rule change>
+labels: ["AI-Work"]
+body:
 **Source repository**: <repo where need was discovered>
 
 **Current behaviour / gap**: <what is missing or inconsistent>
@@ -147,14 +150,13 @@ cfwf issue create --repo credfeto/cs-template --priority Medium \
 **Proposed rule text**: <concrete rule update or new instruction text>
 
 **Reason for template propagation**: <why this should apply across all repos>
-BODY
 ```
 
 ## Committer Agent Additional Rules (MANDATORY when acting in that role)
 
 When acting specifically as the dedicated Committer agent in a multi-agent workflow (split from Code Writer, PR Submitter, and other roles):
 
-- Use the `git` CLI only for commit and push; never `cfwf` or the GitHub API.
+- Use the `git` CLI only for commit and push; never a `cfwf` tool or the GitHub API.
 - For the placeholder step (no code exists yet): commit the placeholder artefact alone: `CHANGELOG.md`, or `.deleteme.now` (a short delete-before-merge comment as its content) for template-skip repos.
 - Otherwise: a hand-off holds exactly one change. Commit it as one **GPG-signed** commit (Conventional Commits). When the hand-off carries its sweep record, stage by whole file: everything except the sweep-only files is the fix commit, then build once, then commit the sweep-only files as the sweep commit per the Pattern Sweep Commits format above. When the hand-off is a sweep alone (a Phase A post-convergence sweep), there is only the sweep commit. Commit `CHANGELOG.md` as a separate GPG-signed commit whenever a changelog correction accompanies it.
 - If the working tree or the hand-off holds more than one change (for example more than one sweep record or `Construct:` line, or changes the hand-off does not describe), commit nothing: hand it back to the Orchestrator to route each change again on its own. Never split a mixed tree into commits by file or by hunk.
@@ -188,9 +190,19 @@ When the `git` MCP server is connected, run these read-only operations through i
 - Never fall back to plain `rm`/`mv` to get past either refusal, because the refusal is what stops uncommitted edits being lost or an existing file being overwritten.
 - When no git MCP server bound to the repository is connected, use plain commands, running the checks above before every one. Delete a tracked file with `rm <path>`, then stage the deletion with `git -C <dir> add -A <path>`. Rename or move a single tracked file with `mv <old> <new>`, then stage both paths with `git -C <dir> add -A <old> <new>`.
 - On the plain route, delete only tracked files and never run `rm -r` or `rm -rf` on a folder, because that also deletes the folder's untracked and ignored files, which git cannot recover. To delete a tracked folder, run the delete checks and `git -C <dir> status --ignored -uall -- <path>` (stop and ask if it lists any untracked or ignored file), list its tracked files with `git -C <dir> ls-files -z -- <path>`, `rm` them as literal operands (never through `xargs`, a loop or `$(...)`), stage with `git -C <dir> add -u -- <path>`, and remove folders left empty with `rm -d <folder>`, deepest first. To rename or move a tracked folder, run the rename checks and the folder status check, `mv <old> <new>`, stage with `git -C <dir> add -u -- <old>` then `git -C <dir> add -- <new>`, and run the folder status check on `<new>`.
-- Never use `git rm` or `git mv`, because the `enforce-git-policy` hook refuses them. The git MCP tools and the plain `rm`/`mv` route above are the sanctioned alternatives. The hook also stops `git rm --cached` (use `mcp__git__rm` with `cached: true` when a git MCP server bound to the repository is connected, otherwise stop and report the block verbatim, and never run plain `rm`, which deletes the file you meant to keep) and dry runs (needs no replacement; do not run one).
+- Never use `git rm` or `git mv`, because the `enforce-git-policy` hook refuses them. The git MCP tools and the plain `rm`/`mv` route above are the sanctioned alternatives. The hook also stops `git rm --cached` (use `mcp__git__rm` with `cached: true` when a git MCP server bound to the repository is connected, otherwise stop and report the block verbatim, and never run plain `rm`, which deletes the file you meant to keep) and dry runs (needs no replacement; do not run one). For an argument the hook cannot resolve (`$VAR`, `$(...)`, an escaped `$'...'` or an unquoted brace expansion), work out which form the command was (deleting or moving the file, or `--cached`) and follow that form's route, never assuming the plain `rm`/`mv` route.
 
 ## General Git Command Rules
 
 - Always use `git -C <dir> <command>`; never `cd <dir> && git <command>`. For the read-only operations in the table above, use the git MCP tools instead when the server is connected; `git -C <dir>` is their fallback.
-- When any git command fails, quote the exact stdout and stderr verbatim in any issue or PR comment before offering a diagnosis; never substitute a narrative for the actual error output. Run the failing command as its own call, then paste its output, unchanged, into the comment body as a separate call, quoting the heredoc delimiter (`'COMMENT'`) so the shell does not expand `$` or backticks in the pasted output.
+- When any git command fails, quote the exact stdout and stderr verbatim in any issue or PR comment before offering a diagnosis; never substitute a narrative for the actual error output. Run the failing command as its own call, then paste its output, unchanged, into the comment body of a separate `mcp__cfwf__comment_add` call:
+
+```text
+mcp__cfwf__comment_add  repo: OWNER/REPO  pr: NUMBER
+  body:
+  git push failed with:
+
+  <exact stdout and stderr of the failed command>
+```
+
+AI-generated diagnoses of command failures are frequently wrong; the verbatim output is always correct and the explanation is not.

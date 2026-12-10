@@ -36,13 +36,14 @@ Only where collection-expression arguments are unsupported, the `IDE0028` entry 
 When two diagnostics conflict and the pair, for that kind of code, is not in the table:
 
 - **P1.** Stop. Do not guess a resolution or suppress either diagnostic, because only the repo owner can grant permission to suppress.
-- **P2.** Raise an issue in `credfeto/cs-template` describing the conflict: both diagnostic IDs, the affected code, and the candidate resolutions. Give it the content that a template rule escalation asks for (source repository, current behaviour or gap, proposed rule text, and the reason for template propagation), titled `<prefix>: <description>` where the prefix is lower-case and is a Conventional Commits type that matches the work (`feat`, `fix`, `docs`, `chore`, etc.) unless the repository's local title rule says otherwise, which takes precedence, using this command:
+- **P2.** Raise an issue in `credfeto/cs-template` describing the conflict: both diagnostic IDs, the affected code, and the candidate resolutions. Give it the content that a template rule escalation asks for (source repository, current behaviour or gap, proposed rule text, and the reason for template propagation), titled `<prefix>: <description>` where the prefix is lower-case and is a Conventional Commits type that matches the work (`feat`, `fix`, `docs`, `chore`, etc.) unless the repository's local title rule says otherwise, which takes precedence, using a call to `mcp__cfwf__issue_create` with these arguments:
 
-  ```bash
-  cfwf issue create --repo credfeto/cs-template --priority Medium \
-    --title "<prefix>: <short description of the rule change>" \
-    --label "AI-Work" \
-    --body-file - <<'BODY'
+  ```text
+  repo: credfeto/cs-template
+  priority: Medium
+  title: <prefix>: <short description of the rule change>
+  labels: ["AI-Work"]
+  body:
   **Source repository**: <repo where need was discovered>
 
   **Current behaviour / gap**: <what is missing or inconsistent>
@@ -50,17 +51,16 @@ When two diagnostics conflict and the pair, for that kind of code, is not in the
   **Proposed rule text**: <concrete rule update or new instruction text>
 
   **Reason for template propagation**: <why this should apply across all repos>
-  BODY
   ```
 
   Note the issue URL in any relevant commit or PR description.
 
-- **P3.** In an interactive session, ask in chat first, in the NEEDS YOU block, and post the question and add `Blocked` only if it is still unanswered when the session would otherwise stop; an unattended run posts the question and adds `Blocked` straight away. Add `Blocked` to the affected issue or PR with the same command that posts the comment (`cfwf issue block --repo <owner/repo> --issue <number> --body-file <file|->` for an issue, `cfwf pr block --repo <owner/repo> --pr <number> --body-file <file|->` for a PR, each posting the comment, then adding `Blocked`) and wait for the repo owner's decision. Use only the `Blocked` label for this purpose. Do not continue working on the item until the label is removed. The accompanying comment must name the specific instruction that requires the stop (here, the unlisted pairs rule above). If a human answers in a live chat session rather than on GitHub, post the answer yourself as a comment, quoting the live instruction, before resuming work. In an interactive session, when the human answers in live chat every open question that caused a PR's `Blocked`, do not wait for them to remove the label: post that mirror comment on the PR quoting the answer, re-read the PR's live state (labels, comments, checks) and confirm no other open question, failed required check, environment-block marker (`<!-- orchestrator:env-block`) or round-cap `Blocked` remains (otherwise leave `Blocked` and tell the human what is still open), then remove the label with `cfwf label remove --repo <owner/repo> --pr <number> --label Blocked` and carry on straight away. That command removes `Blocked` only when the agent added it last; if it exits 8 (a human added it), leave it and tell the human it is theirs to remove. A partial answer, a question back or a qualified answer does not clear it; if in doubt, ask. An unattended run never applies this; `Blocked` there still waits for the human. Before adding `Blocked` for an analyzer problem, search the knowledge base for a recorded fix and list every search made (the error text, project type or setting searched for) in the block comment, because a fix recorded elsewhere may already apply; use `Blocked` only when no recorded fix applies. Unlike a normal template rule escalation, work on the affected code does not carry on meanwhile, because the code cannot build while one of the two diagnostics stands.
+- **P3.** In an interactive session, ask in chat first, in the NEEDS YOU block, and post the question and add `Blocked` only if it is still unanswered when the session would otherwise stop; an unattended run posts the question and adds `Blocked` straight away. Add `Blocked` to the affected issue or PR with the tool that posts the comment (`mcp__cfwf__issue_block` with `repo`, `issue` and `body` for an issue, `mcp__cfwf__pr_block` with `repo`, `pr` and `body` for a PR, each posting the comment, then adding `Blocked`) and wait for the repo owner's decision. Use only the `Blocked` label for this purpose. Do not continue working on the item until the label is removed. The accompanying comment must name the specific instruction that requires the stop (here, the unlisted pairs rule above). If a human answers in a live chat session rather than on GitHub, post the answer yourself as a comment, quoting the live instruction, before resuming work. In an interactive session, when the human answers in live chat every open question that caused a PR's `Blocked`, do not wait for them to remove the label: post that mirror comment on the PR quoting the answer, re-read the PR's live state (labels, comments, checks) and confirm no other open question, failed required check, environment-block marker (`<!-- orchestrator:env-block`) or round-cap `Blocked` remains (otherwise leave `Blocked` and tell the human what is still open), then remove the label with `mcp__cfwf__label_remove` (`repo`, `pr`, `labels` `["Blocked"]`) and carry on straight away. That tool removes `Blocked` only when the agent added it last; if it is refused (a human added it), leave it and tell the human it is theirs to remove. A partial answer, a question back or a qualified answer does not clear it; if in doubt, ask. An unattended run never applies this; `Blocked` there still waits for the human. Before adding `Blocked` for an analyzer problem, search the knowledge base for a recorded fix and list every search made (the error text, project type or setting searched for) in the block comment, because a fix recorded elsewhere may already apply; use `Blocked` only when no recorded fix applies. Unlike a normal template rule escalation, work on the affected code does not carry on meanwhile, because the code cannot build while one of the two diagnostics stands.
 - **P4.** Wherever the human is still the one who has to act (an approval, an answer, a manual step), raise it in the NEEDS YOU block at the top of the reply, not only at the end of each status update.
 
-## Running the cfwf Commands
+## Posting to GitHub
 
-Run each `cfwf` operation above through its matching `cfwf` MCP tool (for example `mcp__cfwf__issue_create`, `mcp__cfwf__issue_block`, `mcp__cfwf__pr_block` and `mcp__cfwf__label_remove`) whenever one is listed. Use the command line only for an operation that has no MCP tool, or when the `cfwf` MCP server is not connected, and say so in your report when falling back for that reason. When using the command line, run one `cfwf` command per Bash call, on its own, with no `;`, `&&` or `|` around it. Text posted through Bash must be plain ASCII only.
+Use the `cfwf` MCP tools for the GitHub operations above. If the `cfwf` MCP server is not connected, or no tool covers the operation, stop and report the gap rather than falling back to a retired command-line form. Pass text as a string parameter (`body`) with real line breaks, never escaped `\n` sequences. Text posted through Bash must be plain ASCII only.
 
 ## Adding an Entry
 

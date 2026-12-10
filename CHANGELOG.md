@@ -342,6 +342,13 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Changed the changelog skill to include the Unreleased placement and released-history lint rules
 - Changed the npm-packages skill to require the Blocked label when a lockfile is missing
 - Agents: align long-running command lists and build-dotnet MCP rule with sources
+- Skills: pre-work-healthcheck and dotnet-coverage use cfwf MCP tools and cfwf-task-wait
+- Skills: github-workflows and npm-packages use cfwf MCP tools
+- Skills: code-reviewer-subagents, code-tester, code-fixer, ci-debugger use cfwf MCP tools
+- Skills: analyzer-conflicts, claude-hooks, tool-preferences, human-communication use cfwf MCP
+- Skills: long-running-commands, issue-plan-approval, pr-review-loop use cfwf MCP tools
+- Skills: github-cli-pitfalls, pr-sync, github-issue use cfwf MCP tools
+- Skills: git-commit, git-branch, git-rebase use cfwf MCP tools
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

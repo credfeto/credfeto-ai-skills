@@ -12,7 +12,7 @@ description: Create, name, and maintain git branches, covering branching rules, 
 - Continue in the same branch until the task changes.
 - Before continuing work on an existing branch, check if `origin/main` has advanced; if so, rebase first.
 - Only one active branch or open PR per user per repository at a time; do not create another until the current one is merged and closed.
-- **Before blocking new work** because of an existing PR: always verify its current state with `cfwf pr view --repo <owner/repo> --pr <number> --field state --field merged-at`; never rely on conversation memory. A PR that was open earlier in the session may have since been merged.
+- **Before blocking new work** because of an existing PR: always verify its current state with `mcp__cfwf__pr_view` (`repo`, `pr`, `fields` `["state", "merged-at"]`); never rely on conversation memory. A PR that was open earlier in the session may have since been merged.
 - Always use `git -C <dir> <command>`; never `cd <dir> && git <command>`. For the read-only operations in Read-Only Git via the git MCP below, use the git MCP tools instead when the server is connected; `git -C <dir>` is their fallback.
 - Memory file updates (the instruction files) must always be committed on a branch, never directly to `main`:
   - If the update is related to a code change, commit it on the same branch as that code change.
@@ -86,9 +86,9 @@ For branches fixing multiple issues, reference each issue number in the individu
 
 Check for existing work (MANDATORY):
 
-1. Run `cfwf pr list --repo <owner/repo>`, which lists every open PR, whoever authored it.
+1. Call `mcp__cfwf__pr_list` with `repo`, which lists every open PR, whoever authored it.
 2. Check branch names in all open PRs, not just PR authors. If any open PR's head branch name contains the issue number, that is prior work; resume it instead of creating a new branch.
-3. For any PR authored by `app/github-actions` (github is configured to auto-create PRs from pushed branches; these appear bot-authored but the commits are yours), verify the commit authors before taking ownership: `cfwf pr view --repo <owner/repo> --pr <n> --field commit-authors`. If **all commits** are from your account, take ownership rather than duplicating work: update the title/body to match the proper format, add yourself as assignee, and treat it as your active PR. Never assign yourself to a dependency-update PR (branch `depends/…` or `dependabot/…`) and never change its assignees, even when it carries your commit: a maintainer adopts it by being its assignee, which already makes it yours to work. If commits are from multiple authors (e.g. you plus a human or Copilot), do **not** take over; leave the PR as-is.
+3. For any PR authored by `app/github-actions` (github is configured to auto-create PRs from pushed branches; these appear bot-authored but the commits are yours), verify the commit authors before taking ownership: `mcp__cfwf__pr_view` with `repo`, `pr` and `fields` `["commit-authors"]`. If **all commits** are from your account, take ownership rather than duplicating work: update the title/body to match the proper format, add yourself as assignee, and treat it as your active PR. Never assign yourself to a dependency-update PR (branch `depends/…` or `dependabot/…`) and never change its assignees, even when it carries your commit: a maintainer adopts it by being its assignee, which already makes it yours to work. If commits are from multiple authors (e.g. you plus a human or Copilot), do **not** take over; leave the PR as-is.
 4. Do **not** create a new branch or PR for the same issue; that would be duplicate work. If a duplicate pair already exists (a bot-created PR and one you authored yourself, for the same issue or branch): keep whichever has the more complete body and later review activity, and close the other with a comment explaining which PR supersedes it.
 5. This only catches work that already has an open PR. A branch may have been pushed and then abandoned before a PR was ever opened (e.g. a prior session died mid-task), so also check for a matching branch directly, using the `<type>/<issue-number>-<name>` naming convention above:
 
@@ -196,7 +196,7 @@ Only stop and ask when a conflict genuinely falls outside the algorithm, for exa
 - Rebase the named branch onto `origin/main`, only after the pre-rebase checks in Force-Pushing a Rebased Branch above pass: refuse `main`, `master`, `develop`, `release/*` and any other shared branch, and confirm `refs/heads/<branch>` equals `refs/remotes/origin/<branch>` after fetching. If either check fails, stop and ask; do not rebase.
 - `CHANGELOG.md` conflicts: keep the entries from both sides.
 - Report to the Orchestrator whether the PR's own diff changed across the rebase (compare the PR's own changes before and after, with `git range-diff <old-base>..<old-head> <new-base>..<new-head>` or by comparing `git diff <merge-base>..<head>` for the PR's files) and whether any conflicts were resolved, so it can decide between carrying the earlier review forward and re-running the review loop.
-- If the branch has an open PR, take it back before force-pushing with `cfwf pr take-back --repo <owner/repo> --pr <number> --body-file <file|->`, with a body saying why (the rebase about to be pushed), because a rebase changes the head, so the rebased commit is unreviewed and GitHub could otherwise merge it as soon as its checks pass, before the AI Review Loop reviews it. It turns auto-merge off first, then converts the PR to draft, moves the board to **Development** and posts the body as a comment. The order matters: converting to draft alone is not enough, because GitHub does not turn auto-merge off when a PR becomes a draft. Never do these steps separately.
+- If the branch has an open PR, take it back before force-pushing with `mcp__cfwf__pr_take_back` (`repo`, `pr`, `body`), with a body saying why (the rebase about to be pushed), because a rebase changes the head, so the rebased commit is unreviewed and GitHub could otherwise merge it as soon as its checks pass, before the AI Review Loop reviews it. It turns auto-merge off first, then converts the PR to draft, moves the board to **Development** and posts the body as a comment. The order matters: converting to draft alone is not enough, because GitHub does not turn auto-merge off when a PR becomes a draft. Never do these steps separately.
 - Force-push with `--force-with-lease` only, never plain `--force`, and only after all conflicts are resolved. If the push is rejected, stop and ask, with no retry and no fallback to plain `--force`.
 - When a hook blocks a command and no form of the same operation that the hook accepts exists, put the blocked command and the hook's message, both verbatim, in your hand-off report to the calling role. Never ask the caller to run the command, and never work around the block, including by creating or editing a settings, permission or hook file.
 - Never start a long-running command (such as a build or test run) while another one you started is still running; wait for the first command's completion notification before starting the next.
@@ -207,14 +207,14 @@ Only stop and ask when a conflict genuinely falls outside the algorithm, for exa
 
 When any git command fails (push, rebase, fetch, etc.), quote the exact stdout and stderr output verbatim in any issue or PR comment before posting any explanation or diagnosis.
 
-Run the failing command as its own call, then paste its output, unchanged, into the comment body as a separate call. Quote the heredoc delimiter (`'COMMENT'`) so the shell does not expand `$` or backticks that appear in the pasted output:
+Run the failing command as its own call, then paste its output, unchanged, into the comment body of a separate `mcp__cfwf__comment_add` call:
 
-```bash
-cfwf comment add --repo OWNER/REPO --pr NUMBER --body-file - <<'COMMENT'
-git push failed with:
+```text
+mcp__cfwf__comment_add  repo: OWNER/REPO  pr: NUMBER
+  body:
+  git push failed with:
 
-<exact stdout and stderr of the failed command>
-COMMENT
+  <exact stdout and stderr of the failed command>
 ```
 
 AI-generated diagnoses of command failures are frequently wrong; the verbatim output is always correct.

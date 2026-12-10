@@ -42,10 +42,10 @@ Before searching for, adding or updating a package, check which registry is actu
 
 ## Running npm Commands (MANDATORY)
 
-- Run every npm command as one plain command from the working directory. When `package-lock.json` is not at the repo root, add `--prefix <dir>`, where `<dir>` is the relative path inside the repo holding it (e.g. `src`).
+- Run every npm command as one plain command. When `package-lock.json` is not at the repo root, add `--prefix <dir>`, where `<dir>` is the relative path inside the repo holding it (e.g. `src`).
 - Run `npm ci` and `npm install` with the tool's `run_in_background`, then wait for the harness's background-task completion notification and read their output. Judge pass or fail only by the exit code that notification reports (0 is a pass, anything else a failure), never by matching text the command prints, and never use the `Monitor` tool or a poll loop to wait for it, because a poll condition that can never be met loops for ever and blocks the session. Never stop such a command part-way: only the main session stops a command, and only once it has overrun the 30-minute deadline.
 - Run only one long-running command at a time (`git commit`, `pre-commit`, `pre-commit-check` or `npm test`, plus any other build, test or lint run started with `run_in_background`): wait for the first command's completion notification before starting the next, because two at once can use most of a small host's memory and get the whole session killed.
-- Never add a `cd`, a `--prefix` outside the allowed directories, a redirect to a file (`> $TMPDIR/npm.log`), a `;`/`&&` chain, or a pipe (such as `| tail`): a `cd`, chain, redirect or pipe makes the permission allow list reject the call, and a `--prefix` outside the allowed directories is blocked by the `enforce-allowed-dirs` hook, while the plain form is allowed.
+- Never use a `--prefix` outside the allowed directories: the `enforce-allowed-dirs` hook blocks it.
 - When a `package.json` has no `package-lock.json` beside it, run no npm command for that folder; follow Missing Lockfile below instead.
 
 ## Installing Dependencies (MANDATORY)
@@ -58,7 +58,7 @@ Before searching for, adding or updating a package, check which registry is actu
 ## Missing Lockfile (MANDATORY)
 
 - When a `package.json` has no `package-lock.json` in the same folder (for example the first package in a new folder), do not run `npm install` or `npm ci`, do not create a lockfile with `--package-lock-only` or any other command, and do not run npm from the repo root as a workaround: `npm ci` needs an existing lockfile, a generated one would be unreviewed, and a root run leaves a stray `package.json`, `package-lock.json` or `node_modules` at the repo root.
-- Stop, post a comment naming the folder that lacks a lockfile, add the `Blocked` label with `cfwf issue block` or `cfwf pr block` as the Blocked Label workflow describes, and ask the human to create and commit the lockfile manually.
+- Stop, post a comment naming the folder that lacks a lockfile, add the `Blocked` label with `mcp__cfwf__issue_block` or `mcp__cfwf__pr_block` as the Blocked Label workflow describes, and ask the human to create and commit the lockfile manually.
 
 ## General Package Rules
 

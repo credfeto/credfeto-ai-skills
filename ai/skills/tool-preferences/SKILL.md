@@ -57,8 +57,8 @@ metadata - do not fetch a `github.com`, `raw.githubusercontent.com`, or other
 
 - If the repo is already cloned locally, read the file directly (e.g. a `Read`/`Glob`/`Grep`-style
   tool) rather than going over the network at all.
-- Otherwise, use the `cfwf` MCP tool or `cfwf` command that covers it (`cfwf pr view`,
-  `cfwf pr diff`, `cfwf issue view`, `cfwf repo view`, `cfwf release view`, etc.).
+- Otherwise, use the `cfwf` MCP tool that covers it (`mcp__cfwf__pr_view`, `mcp__cfwf__pr_diff`,
+  `mcp__cfwf__issue_view`, `mcp__cfwf__repo_view`, `mcp__cfwf__release_view`, etc.).
 
 This keeps lookups authenticated, respects the configured API proxy, and avoids relying on
 public URL access the account may not actually have.

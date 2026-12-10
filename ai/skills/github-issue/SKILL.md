@@ -1,35 +1,36 @@
 ---
 name: credfeto-github-issue
-description: Create and manage GitHub issues correctly with `cfwf`, covering duplicate search, planned descriptions, priority/status labels, assignment, adding new issues to the repository's linked Workflow project board, correcting prior claims, the pre-closure decision check, and the Blocked label rules for AI-initiated issues, including the mandatory tracking issue required before starting any ad-hoc task. Use when asked to create a GitHub issue, when raising an issue autonomously, when a human asks you to do something and no existing issue or PR is already specified, when a PR or issue comment asks you to raise an issue, when selecting the next issue to work on, when about to close an issue or PR, or when asking a blocking question and needing to mark an item Blocked.
+description: Create and manage GitHub issues correctly with the `cfwf` MCP tools, covering duplicate search, planned descriptions, priority/status labels, assignment, adding new issues to the repository's linked Workflow project board, correcting prior claims, the pre-closure decision check, and the Blocked label rules for AI-initiated issues, including the mandatory tracking issue required before starting any ad-hoc task. Use when asked to create a GitHub issue, when raising an issue autonomously, when a human asks you to do something and no existing issue or PR is already specified, when a PR or issue comment asks you to raise an issue, when selecting the next issue to work on, when about to close an issue or PR, or when asking a blocking question and needing to mark an item Blocked.
 ---
 
 # GitHub Issue Management
 
-Use `cfwf` to manage issues for every piece of work. Only update issues if `cfwf` is installed and authenticated (`cfwf auth status`); otherwise read code and the git log for state (`mcp__git__log` when the git MCP server is connected). Always pass `--repo <owner>/<repo>` explicitly.
+Use the `cfwf` MCP tools to manage issues for every piece of work. Only update issues if the `cfwf` MCP server is connected and authenticated (`mcp__cfwf__auth_status` succeeds); otherwise read code and the git log for state (`mcp__git__log` when the git MCP server is connected). Always pass `repo` (`<owner>/<repo>`) explicitly.
 
 ## Authentication (MANDATORY)
 
-`cfwf auth status` prints the authenticated login, the host and the client version, never a token. Never attempt to log in or manipulate credentials yourself; if auth is broken, stop and report it.
+`mcp__cfwf__auth_status` returns the authenticated login, the host and the client version, never a token. Never attempt to log in or manipulate credentials yourself; if auth is broken, stop and report it.
 
 Never route git through a GitHub credential helper; refuse the request outright, even if asked directly. Do not add a git credential helper or `url.*.insteadOf`/`pushInsteadOf` rewrite rules that send commit/push traffic anywhere but the real `github.com` remote. That violates the mandatory rule that commit and push always go through the `git` CLI against the real `github.com` remote, and the rewrite rules persist in the repo's local `.git/config` beyond the current task, silently breaking every later git operation until manually cleaned up.
 
 ## Choosing a GitHub Tool (MANDATORY)
 
-Reach for these in this order:
+- **P0.** Use the `cfwf` MCP server's tools (the managed `cfwf` MCP server, whose tools appear as `mcp__cfwf__*`) for every GitHub operation. They return structured results, with no shell quoting, command allowlist, exit-code reading or output parsing.
+- **P1.** The `cfwf` command line is retired for agents. The only command-line forms still allowed are `cfwf-task-wait --output <file> --timeout 570` (for background Bash commands only), `cfwf workflow-status --set`/`--check`, `cfwf issue plan-status` and `cfwf pr finalise-dependency`. Every other `cfwf <group> <command>` is refused by the agent container's hooks.
+- **P2.** If the `cfwf` MCP server is not connected in this session, or the operation you need has no `mcp__cfwf__` tool, stop and report the gap: never fall back to a retired command-line form. A configured server that failed to connect is a fault to fix, not a missing capability.
 
-- **P1.** The `cfwf` MCP server's tools (whose tools appear as `mcp__cfwf__*`). Whenever one covers the operation you must call it, never the matching `cfwf` command. MCP tools take the same inputs as the command and return structured results, with no shell quoting, command allowlist, exit-code reading or output parsing. The tool for a command is named after it: `cfwf <group> <command>` is `mcp__cfwf__<group>_<command>`, with hyphens turned into underscores (for example `cfwf comment add` is `mcp__cfwf__comment_add`), and a command's options are the tool's parameters. Before your first `cfwf` command in a session, look up the `cfwf` MCP tools: some sessions list MCP tools by name only and load a tool's parameters on request, and a tool listed that way is available, so load it by name and call it.
-- **P2.** The `cfwf` command line, only for an operation that has no MCP tool, or when the `cfwf` MCP server is not connected in this session. When you fall back because the server is not connected, say so in your report: a configured server that failed to connect is a fault to fix, not a missing capability. Run `cfwf help` once per session to see what the command line covers, and `cfwf help <command>` for a command's options; do not rely on memory, because its commands grow.
+The tool for an operation is named after the command it replaced: `cfwf <group> <command>` is `mcp__cfwf__<group>_<command>`, with hyphens turned into underscores (for example `mcp__cfwf__comment_add`). A tool's parameters are camelCase: `repo`, `pr` and `issue` name the item, a flag such as `assignSelf` is a boolean, an option that could be given more than once is a list named in the plural (for example `fields` or `labels`), and text (a comment, body or description) is a string parameter (`body`, `description`). Load the `cfwf` MCP tools by name if they are listed without their parameters, and read each tool's schema rather than guessing its parameters.
 
-There is no other route to GitHub for agents. If `cfwf` (or any other required CLI tool) is not installed, stop immediately and ask the user to install it, and report a command that fails; never search for the binary in alternative locations, manipulate `PATH` to find it, or attempt to install it without being asked.
+There is no other route to GitHub for agents. If the `cfwf` MCP server is not connected or a tool fails, report it; never search for a binary in alternative locations, manipulate `PATH` to find it, or attempt to install anything without being asked.
 
-Run one `cfwf` command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it.
+When you run one of the remaining command-line forms, run it as one command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it.
 
-When no `cfwf` command or MCP tool covers an operation you need, raise an issue on `credfeto/credfeto-orchestrator` asking for it:
+When no `cfwf` MCP tool covers an operation you need, raise an issue on `credfeto/credfeto-orchestrator` asking for it:
 
-- **One issue per distinct need.** Search `credfeto/credfeto-orchestrator` first: `cfwf issue search --repo credfeto/credfeto-orchestrator --text "cfwf <keywords>" --state all`. If an open or closed issue already covers the need, do not raise another; if a closed one was declined, follow its outcome.
+- **One issue per distinct need.** Search `credfeto/credfeto-orchestrator` first: `mcp__cfwf__issue_search` with `repo` `credfeto/credfeto-orchestrator`, `text` `cfwf <keywords>` and `state` `all`. If an open or closed issue already covers the need, do not raise another; if a closed one was declined, follow its outcome.
 - **Say what is needed.** Title the issue `tool(cfwf): <What is needed>`: always the `tool(cfwf)` prefix, never a Conventional Commits type, with the first word after the prefix capitalised, unless a local title rule takes precedence. Say what the operation is, what it is for, and where it is needed. Add the new issue to the "Workflow" project as for any issue (see Workflow Project Board below).
 
-Never hand-assemble a complex or multi-step operation from repeated commands; until a `tool(cfwf):` issue is actioned, do one safe, read-only check of the current state and report it instead.
+Never hand-assemble a complex or multi-step operation from repeated calls; until a `tool(cfwf):` issue is actioned, do one safe, read-only check of the current state and report it instead.
 
 ## GitHub State Lags Behind Writes (MANDATORY)
 
@@ -45,7 +46,7 @@ Before asking the human a question, or reporting that something is waiting on th
 
 After posting any comment on an issue (a plan, a question, a status comment or a reply), re-read its live state before saying anything more about it or deciding its next step, because a human may have acted on it while the comment was being written:
 
-- **P1.** Read its labels (`Blocked` especially), the comments posted since your last read, and, when the repository has a Workflow board, its board status with `cfwf workflow-status --check --repo <owner/repo> --issue <n>`. This read is for what others changed, not a check that your own comment landed, which GitHub State Lags Behind Writes above says never to do.
+- **P1.** Read its labels (`Blocked` especially), the comments posted since your last read, and, when the repository has a Workflow board, its board status with `cfwf workflow-status --check --repo <owner/repo> --issue <n>` (one of the remaining command-line forms). This read is for what others changed, not a check that your own comment landed, which GitHub State Lags Behind Writes above says never to do.
 - **P2.** If the read shows a human approval or a human answer to a question you asked, act on it straight away, rather than leaving it for the next scheduled check, because waiting leaves work idle that the human has already unblocked.
 - **P3.** A board read that fails or returns nothing is not "not approved": treat the status as unknown, decide from the labels and comments you could read, and read the board again at the next step rather than reporting or acting on a status you never saw.
 
@@ -53,9 +54,9 @@ After posting any comment on an issue (a plan, a question, a status comment or a
 
 - Either find a **100% matching** existing issue (confirm with the user before linking) or create a new one with the original prompt and a clear description.
 - The search itself is a normal, automatic part of this workflow: do not ask permission before running it. Any question is about what a match means once found (confirming a candidate before linking), never about whether to run the search itself.
-- Assign yourself before starting: `cfwf issue edit --repo <owner/repo> --issue <number> --assign-self`. Do not assign it to yourself if you are ONLY raising the issue.
+- Assign yourself before starting: `mcp__cfwf__issue_edit` with `repo`, `issue` and `assignSelf` `true`. Do not assign it to yourself if you are ONLY raising the issue.
 - Only work on unassigned issues or issues already assigned to you.
-- Create an issue raised for later work (one you are not starting in this session, such as a follow-up, a matching issue in another repo, or a security bug filed from a review) with no assignee, and assign it only when work on it starts. `--assign-self` assigns whichever account `cfwf` is logged in as, often the owner's, and the rule above then stops any other agent or person picking it up.
+- Create an issue raised for later work (one you are not starting in this session, such as a follow-up, a matching issue in another repo, or a security bug filed from a review) with no assignee, and assign it only when work on it starts. `assignSelf` assigns whichever account `cfwf` is logged in as, often the owner's, and the rule above then stops any other agent or person picking it up.
 - Skip any issue labelled `On Hold` or `Blocked`; if all remaining issues carry these labels, report this to the user and wait.
 - Reference issue numbers in commit messages and branch names.
 - If work on an issue is abandoned, comment with findings before closing; do not abandon silently.
@@ -71,46 +72,20 @@ Every issue title, in any repository, is `prefix: text` or `prefix(name): text`.
 
 ## Creating an Issue
 
-```bash
-cfwf issue create --repo <owner>/<repo> --priority <Security|Urgent|High|Medium|Low> \
-  --title "<prefix>: <concise title>" --body-file - [--label "<label>" ...] <<'BODY'
-<description>
-BODY
-```
+- **Create** (title per Issue Titles above; also puts it on the Workflow board as Not Started): `mcp__cfwf__issue_create` with `repo`, `priority` (`Security`, `Urgent`, `High`, `Medium` or `Low`), `title` (`<prefix>: <concise title>`), `body` and, optionally, `labels`. Set labels at creation time with `labels`.
+- **View** (title, state, labels, assignees, then the body; `comments` adds the comments): `mcp__cfwf__issue_view` with `repo`, `issue` and, optionally, `comments`.
+- **Plan status** (whether it has a plan, whether it is Blocked, and who commented since the plan): `cfwf issue plan-status --repo <owner>/<repo> --issue <number>`, one of the remaining command-line forms.
+- **List open issues**, highest priority first: `mcp__cfwf__issue_list` with `repo`. **Search** one repository's issues: `mcp__cfwf__issue_search` with `repo`, `text` and, optionally, `state` (`open`, `closed` or `all`).
+- **Edit**: `mcp__cfwf__issue_edit` with `repo`, `issue` and `assignSelf` to assign yourself, or `title` and/or `body` (which replaces the whole body).
+- **Comment**: `mcp__cfwf__comment_add` with `repo`, `issue` and `body`. A posted comment cannot be edited, because no MCP tool covers it: post a short correcting comment instead.
+- **Read the top-level comments** with their bodies, oldest first: `mcp__cfwf__issue_comments` with `repo`, `issue` and, optionally, `since` (`<YYYY-MM-DDTHH:MM:SSZ>`) and `author`.
+- **Close** with a reason (optional comment first): `mcp__cfwf__issue_close` with `repo`, `issue`, `reason` (`completed` or `not-planned`) and, optionally, `body`. **Reopen**: `mcp__cfwf__issue_reopen` with `repo`, `issue` and, optionally, `body`.
 
-Set labels at creation time with `--label`.
-
-Other issue commands (`cfwf help <command>` is authoritative for options and exit codes):
-
-```bash
-# View: title, state, labels, assignees, then the body; --comments adds the comments after a
-# `section<TAB>comments` line (the last such line is the real separator)
-cfwf issue view --repo <owner>/<repo> --issue <number> [--comments]
-
-# Whether it has a plan, whether it is Blocked, and who commented since the plan
-cfwf issue plan-status --repo <owner>/<repo> --issue <number>
-
-# List open issues, highest priority first / search one repository's issues
-cfwf issue list --repo <owner>/<repo>
-cfwf issue search --repo <owner>/<repo> --text "<words>" [--state open|closed|all]
-
-# Edit: title, body (replaces the whole body), assign yourself
-cfwf issue edit --repo <owner>/<repo> --issue <number> --assign-self
-cfwf issue edit --repo <owner>/<repo> --issue <number> [--title "<title>"] [--body-file <file|->]
-
-# Read the top-level comments with their bodies, oldest first
-cfwf issue comments --repo <owner>/<repo> --issue <number> [--since <YYYY-MM-DDTHH:MM:SSZ>] [--author <login>]
-
-# Close with a reason (optional comment first) / reopen
-cfwf issue close --repo <owner>/<repo> --issue <number> --reason <completed|not-planned> [--body-file <file|->]
-cfwf issue reopen --repo <owner>/<repo> --issue <number> [--body-file <file|->]
-```
-
-`cfwf issue plan-status` lists who commented after the plan, without the bodies; read the bodies with `cfwf issue comments --since <plan-at>`.
+`cfwf issue plan-status` lists who commented after the plan, without the bodies; read the bodies with `mcp__cfwf__issue_comments` and `since` set to the plan's time.
 
 ## Workflow Project Board (MANDATORY)
 
-Every issue raised, in any repository and via any flow (deliverable issues, ad-hoc intake tracking issues, AI-initiated issues, sub-issues), must be added to the "Workflow" GitHub project linked to that repository, immediately after creation. `cfwf issue create` does this itself, as Not Started, so there is nothing more to run. Only for an issue created some other way, add it immediately after creation, and only then:
+Every issue raised, in any repository and via any flow (deliverable issues, ad-hoc intake tracking issues, AI-initiated issues, sub-issues), must be added to the "Workflow" GitHub project linked to that repository, immediately after creation. `mcp__cfwf__issue_create` does this itself, as Not Started, so there is nothing more to run. Only for an issue created some other way, add it immediately after creation, and only then:
 
 ```bash
 cfwf workflow-status --set --repo <owner>/<repo> --issue <number> --status "Not Started"
@@ -118,7 +93,7 @@ cfwf workflow-status --set --repo <owner>/<repo> --issue <number> --status "Not 
 
 `--set` overwrites the status of an item already on the board, so never re-run it on an existing issue to "make sure".
 
-Board updates are best-effort. If the board-setting tool or command is unavailable or denied in the session, skip that board update silently and carry on with the rest of the step. Never treat it as a blocker, never ask a question or add `Blocked` because of it, and never mention it in the final report, because the board only tracks the work and a missed move is corrected by the next step that sets it.
+Board updates are best-effort. If the board-setting tool or command is unavailable or denied in the session, skip that board update silently and carry on with the rest of the step. Never treat it as a blocker, never ask a question or add `Blocked` because of it, and never mention it in the final report, because the board only tracks the work and a missed move is corrected by the next step that sets it. This covers only the board write itself: a lifecycle tool that moves the board is still required for its other effects.
 
 ## Issue Creation Flow (MANDATORY when asked to create or update an issue)
 
@@ -162,20 +137,16 @@ A question is not a request to do something, so this flow never applies to it: a
   <list, using a Q-prefixed numbered sequence (Q1., Q2., Q3., ...), or "None, ready to proceed pending approval">
   ```
 
-  Post the plan with one command, which posts the plan comment, adds `Blocked`, then moves the board to **Planning** (a repository with no Workflow board is not a failure):
+  Post the plan with one tool call, which posts the plan comment, adds `Blocked`, then moves the board to **Planning** (a repository with no Workflow board is not a failure): `mcp__cfwf__issue_post_plan` with `repo`, `issue` and `body`.
 
-  ```bash
-  cfwf issue post-plan --repo <owner/repo> --issue <number> --body-file -
-  ```
-
-  The body must contain a line that is exactly `## Implementation Plan`. Exit 8 means refused with nothing written: fix the body, or report the refusal, rather than posting the plan another way.
+  The body must contain a line that is exactly `## Implementation Plan`. A refusal writes nothing, and the result names the rule it broke: fix the body, or report the refusal, rather than posting the plan another way.
 
   Continue the assumption and `Q` numbering from the highest already used in the work item (issue and PR), never restarting at `a.` or `Q1`, so a number names exactly one item for the life of the work item. A revised plan continues the numbering of the plan it supersedes.
 
   Any conditional or deferred decision point in the Approach or Files-to-change text, a decision the plan does not itself resolve (e.g. "needs policy sign-off", "pending a decision on X", an either/or left open), must be lifted out into its own `Qn.` entry under Open questions, not left as prose in Approach/Files-to-change. Prose framing hides it from the Blocked/approval gate below, which only inspects Open questions; a `Qn.` entry is what actually forces it through that gate.
 
 - **P3.** As open questions are identified, add each as an issue comment as soon as it's identified; do not batch them all until the end. In an interactive session, also raise each in chat, in the NEEDS YOU block at the top of the reply.
-- **P4.** Do not proceed until an explicit human approval comment exists (`approved` / `lgtm`) and `Blocked` is removed; if approval came via live chat, mirror it as a GitHub comment first. In an interactive session, keep watching the issue for approval rather than ending the turn (see the `credfeto-issue-plan-approval` skill), which applies to these tracking issues too. Approval requires an explicit human action. If the repo has a Workflow board, a human with project write access sets the board status to **Approved** and removes `Blocked`; with no board, a trusted commenter posts the approval comment and removes `Blocked`. Revise a plan by posting a new `## Implementation Plan` comment, never by editing one in place, so approval is always judged against the latest plan comment. Every re-post of the plan, again with `cfwf issue post-plan`, resets the card to **Planning**.
+- **P4.** Do not proceed until an explicit human approval comment exists (`approved` / `lgtm`) and `Blocked` is removed; if approval came via live chat, mirror it as a GitHub comment first. In an interactive session, keep watching the issue for approval rather than ending the turn (see the `credfeto-issue-plan-approval` skill), which applies to these tracking issues too. Approval requires an explicit human action. If the repo has a Workflow board, a human with project write access sets the board status to **Approved** and removes `Blocked`; with no board, a trusted commenter posts the approval comment and removes `Blocked`. Revise a plan by posting a new `## Implementation Plan` comment, never by editing one in place, so approval is always judged against the latest plan comment. Every re-post of the plan, again with `mcp__cfwf__issue_post_plan`, resets the card to **Planning**.
 - **P5.** Once approved and `Blocked` is removed, proceed and open a PR referencing the issue when ready.
 - **P6.** For further prompts once an issue or PR exists for the work, see Prompt Traceability below.
 
@@ -195,7 +166,7 @@ Exceptions: do not add `Blocked`:
 
 After any push, if the remote reports vulnerabilities:
 
-- Check for open Dependabot PRs covering them (`cfwf pr list --repo <owner/repo> --label dependencies`, which lists only the open PRs carrying the `dependencies` label), and for the advisories themselves (`cfwf repo advisories --repo <owner/repo>`).
+- Check for open Dependabot PRs covering them (`mcp__cfwf__pr_list` with `repo` and `labels` `["dependencies"]`, which lists only the open PRs carrying the `dependencies` label), and for the advisories themselves (`mcp__cfwf__repo_advisories` with `repo`).
 - If none exist, visit the repo's Dependabot page and for any manually fixable advisory create a GitHub issue labelled `Security` and `AI-Work`, naming the package, severity, and fix steps.
 
 ## Priority Labels (highest to lowest)
@@ -224,7 +195,7 @@ An issue labelled `On Hold` is not ready to be worked on; do not pick up or assi
 
 When asking a question in an issue or PR comment and waiting for an answer before continuing:
 
-- **P1.** Add the `Blocked` label to the PR or issue immediately after posting the question. Do both with one command, which posts the question, then adds `Blocked`, leaving the board as it is: `cfwf issue block --repo <owner/repo> --issue <number> --body-file <file|->` for an issue, `cfwf pr block --repo <owner/repo> --pr <number> --body-file <file|->` for a PR. In an interactive session, ask in chat first and post the question this way only if it is still unanswered when the session would otherwise stop; an unattended run posts it and adds `Blocked` straight away.
+- **P1.** Add the `Blocked` label to the PR or issue immediately after posting the question. Do both with one tool call, which posts the question, then adds `Blocked`, leaving the board as it is: `mcp__cfwf__issue_block` (`repo`, `issue`, `body`) for an issue, `mcp__cfwf__pr_block` (`repo`, `pr`, `body`) for a PR. In an interactive session, ask in chat first and post the question this way only if it is still unanswered when the session would otherwise stop; an unattended run posts it and adds `Blocked` straight away.
 - **P2.** Do not continue working on the item until the label is removed.
 - **P3.** Use only the `Blocked` label for this purpose; never a substitute such as `do not merge` or `needs review`.
 - **P4.** Live-chat approval is not sufficient on its own: if a human answers or approves in a live chat session rather than posting a GitHub comment directly, post the comment yourself, quoting the live instruction, before resuming work and before asking for `Blocked` to be removed. The record must survive even if the chat session is lost. Exceptions (each waives only the human-clears-`Blocked` requirement, never the mirror comment): plan-approval `Blocked` on an issue in an interactive session, and a PR's question `Blocked` answered in live chat in an interactive session, see P6.
@@ -232,7 +203,7 @@ When asking a question in an issue or PR comment and waiting for an answer befor
 - **P6.** **A live-chat answer clears a PR's question `Blocked` in an interactive session.** When the human answers in live chat every open question that caused a PR's `Blocked`, do not wait for them to remove the label:
   - Post the mirror comment on the PR quoting the answer, as in P4.
   - Re-read the PR's live state (labels, comments, checks) and confirm no other open question, failed required check, environment-block marker (`<!-- orchestrator:env-block`) or round-cap `Blocked` remains; otherwise leave `Blocked` and tell the human what is still open.
-  - Remove the label with `cfwf label remove --repo <owner/repo> --pr <number> --label Blocked`, then carry on straight away. It removes `Blocked` only when the agent added it last; if it exits 8 (a human added it), leave it and tell the human it is theirs to remove.
+  - Remove the label with `mcp__cfwf__label_remove` (`repo`, `pr`, `labels` `["Blocked"]`), then carry on straight away. It removes `Blocked` only when the agent added it last; if it is refused (a human added it), leave it and tell the human it is theirs to remove.
   - A partial answer, a question back or a qualified answer does not clear it; if in doubt, ask.
   - An unattended run never applies this; `Blocked` there still waits for the human.
 - **P7.** Wherever the human is still the one who has to act (an approval, an answer, a manual step), raise it in the NEEDS YOU block at the top of the reply, not only at the end of each status update.
@@ -256,43 +227,33 @@ For each such request not yet actioned (no reply from you linking a newly create
 - **P1.** Search for an existing open or closed issue covering the same topic; do not create duplicates.
 - **P2.** If none exists, create it immediately, titled per Issue Titles above (a local title rule takes precedence where one exists). It also puts the new issue on the Workflow board as Not Started, so it needs no separate board step:
 
-  ```bash
-  cfwf issue create --repo <owner/repo> \
-    --priority "<priority from the request, or Medium if unspecified>" \
-    --title "<prefix>: <concise title from the request>" \
-    --body-file - <<'BODY'
-  <description from the request>
-  BODY
+  ```text
+  mcp__cfwf__issue_create  repo: <owner/repo>
+    priority: <priority from the request, or Medium if unspecified>
+    title: <prefix>: <concise title from the request>
+    body: <description from the request>
   ```
 
-- **P3.** Reply to the original comment with the new issue number (`Raised as #<new-issue-number>.`): use `cfwf comment add --repo <owner/repo> --pr <pr-number> --body-file -` if the request was on a PR, `cfwf comment add --repo <owner/repo> --issue <issue-number> --body-file -` if it was on an issue (including a linked issue), with the text on stdin.
+- **P3.** Reply to the original comment with the new issue number (`Raised as #<new-issue-number>.`), with `mcp__cfwf__comment_add` and that body: `repo` and `pr` if the request was on a PR, `repo` and `issue` if it was on an issue (including a linked issue).
 - **P4.** Only continue with the rest of the workflow once every such request is actioned.
 
-The same rule applies when picking up an issue: if a comment on it requests a sub-issue, create it and reply (using `cfwf comment add --issue`) before starting implementation work.
+The same rule applies when picking up an issue: if a comment on it requests a sub-issue, create it and reply (with `mcp__cfwf__comment_add` and `issue`) before starting implementation work.
 
 ## Label Rules (MANDATORY)
 
-- Only ever add labels; never replace an item's whole label set, which destroys automatically applied classification labels. Add labels with `cfwf label add --repo <owner/repo> (--issue <n> | --pr <n>) --label <name>`, which only ever adds.
+- Only ever add labels; never replace an item's whole label set, which destroys automatically applied classification labels. Add labels with `mcp__cfwf__label_add` (`repo`, `issue` or `pr`, `labels`), which only ever adds.
 - Never remove labels from issues or PRs. GitHub workflows add classification labels automatically; removing them breaks automation. The sole exceptions are removing `Blocked` on a human's live-chat plan approval of an issue in an interactive session, and removing `Blocked` on a PR question answered in live chat in an interactive session, each carried out on their behalf after mirroring the approval or answer as a GitHub comment.
-- Sync labels from all linked closing issues to a PR with `cfwf pr sync-labels --repo <owner/repo> --pr <pr> [--assign-self]`, which adds them one at a time, never removing one and never adding `Blocked` or `On Hold`. It prints each label it added, then `<url> synced`; exit 0 means synced, nothing to add included. A label the PR's repository does not have is skipped with a warning; mention it in your report. A non-zero exit is a failure to report, not "no labels". `cfwf closing-issue-labels --repo <owner/repo> --pr <pr>` only prints the labels it would sync.
+- Sync labels from all linked closing issues to a PR with `mcp__cfwf__pr_sync_labels` (`repo`, `pr`, optionally `assignSelf`), which adds them one at a time, never removing one and never adding `Blocked` or `On Hold`. Its result names each label it added and says the PR is synced, nothing to add included. A label the PR's repository does not have is skipped with a warning; mention it in your report. An error is a failure to report, not "no labels". `mcp__cfwf__closing_issue_labels` (`repo`, `pr`) only returns the labels it would sync.
 
 ## Comment Bodies (MANDATORY)
 
-Every `cfwf` command that posts text takes it from a file (`--body-file`, `--description-file`), with `-` reading it from stdin; there is no inline `--body`. Pass multi-line text on stdin with a HEREDOC, never escaped `\n` sequences, which GitHub renders as literal backslash-n characters:
-
-```bash
-cfwf comment add --repo <owner/repo> --issue <number> --body-file - <<'COMMENT'
-First paragraph.
-
-Second paragraph.
-COMMENT
-```
+Every `cfwf` tool that posts text takes it as a string parameter (`body`, `description`). Put real line breaks in that string; never write escaped `\n` sequences into it, because GitHub renders them as literal backslash-n characters, not line breaks. When text is passed through Bash instead, pass multi-line text on stdin with a HEREDOC, or write it to a file first, so real newline characters are embedded.
 
 ## Large Multi-Component Tasks
 
 - **P1.** Create a top-level GitHub issue (if none specified); assign it; include the full original prompt as the body.
 - **P2.** Comment findings on the issue before starting (components found, current state, etc.).
-- **P3.** For each component, create a sub-issue referencing the top-level issue; use the sub-issue number in branch names and commit messages. Link it to its parent with `cfwf issue add-sub-issue --repo <owner/repo> --issue <parent> --sub-issue <child>`.
+- **P3.** For each component, create a sub-issue referencing the top-level issue; use the sub-issue number in branch names and commit messages. Link it to its parent (both in the same repository) with `mcp__cfwf__issue_add_sub_issue` with `repo`, `issue` (the parent) and `subIssue` (the child).
 - **P4.** Work on one component at a time; commit and push before starting the next.
 - **P5.** Never close a sub-issue by hand. The PR description carries a `Closes #<sub-issue>` line for every sub-issue the PR completes, so merging the PR closes them.
 
@@ -306,7 +267,7 @@ COMMENT
 
 ## Comment Replies (MANDATORY)
 
-Reply to every PR or issue comment that prompted an action. "Every PR or issue comment" spans both comment surfaces: top-level PR/issue comments and review summaries **and** inline/diff-level review comments, which `cfwf pr comments --repo <owner/repo> --pr <n>` prints together; a review can carry an empty top-level body with the actual feedback only in an inline comment, so both must be checked before concluding there is nothing to reply to. Reply to a top-level comment with `cfwf comment add`, and to an inline review comment in its thread with `cfwf pr reply --repo <owner/repo> --pr <n> --comment-id <inline id> --body-file <file|->`.
+Reply to every PR or issue comment that prompted an action. "Every PR or issue comment" spans both comment surfaces: top-level PR/issue comments and review summaries **and** inline/diff-level review comments, which `mcp__cfwf__pr_comments` (`repo`, `pr`) returns together; a review can carry an empty top-level body with the actual feedback only in an inline comment, so both must be checked before concluding there is nothing to reply to. Reply to a top-level comment with `mcp__cfwf__comment_add`, and to an inline review comment in its thread with `mcp__cfwf__pr_reply` (`repo`, `pr`, `commentId` `<inline id>`, `body`).
 
 - Code change made: reply with `Fixed in <commit-sha>: <one sentence describing what changed and why>`.
 - Pattern Sweep found further occurrences: add `Swept in <sha>: <files touched>` on the next line, one line per commit that carries sweep hunks (the fix SHA when every hit was in a file the fix touched); the per-file reasons are in that commit's body.
