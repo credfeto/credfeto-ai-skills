@@ -14,6 +14,13 @@ Never edit `CHANGELOG.md` manually; change it only through the changelog tooling
 - **Never do one operation both ways.** Pick the MCP tool or the CLI for each operation, never run the same add, remove or other change through both, because the second run duplicates or undoes the first.
 - Invoke the CLI as `dotnet changelog`; never search for the tool binary, add it to `PATH`, or invoke it directly as `~/.dotnet/tools/toolname` or similar.
 
+**New entries go under `[Unreleased]`.** Never change a released section, except as described under Lint-Required Changes to Released History below.
+
+## Lint-Required Changes to Released History
+
+- When the changelog lint (the pre-commit hook or the CI check) requires changes to a released section, make exactly the changes the lint requires and nothing else.
+- A `change-log-entry-is-in-unreleased` failure caused only by those lint-required changes is expected. Do not block the PR, revert the lint fix or ask a human about it; carry on with the work.
+
 ## When to Skip
 
 Do **not** add an entry if:

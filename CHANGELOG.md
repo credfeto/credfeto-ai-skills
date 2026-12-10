@@ -83,6 +83,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Long-running-commands skill: include npm ci and npm install in background-only commands
 - Removed stale post-ready check rules from the CI Monitor agent that its sources no longer require
 - dotnet-test-patterns skill now uses MockDateTimeSources for test time providers
+- Fixed the git-branch skill to allow the git MCP tools for fetching a PR
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -338,6 +339,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconcile code-reviewer agent: read the diff via the git MCP, with git fallback
 - Add loop cap and live-state re-read to Code Writer and Code Tester agents
 - Reconcile changelog, committer, pr-submitter, ci-monitor, dependency-updater agents
+- Changed the changelog skill to include the Unreleased placement and released-history lint rules
+- Changed the npm-packages skill to require the Blocked label when a lockfile is missing
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

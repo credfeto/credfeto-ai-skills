@@ -58,7 +58,7 @@ Before searching for, adding or updating a package, check which registry is actu
 ## Missing Lockfile (MANDATORY)
 
 - When a `package.json` has no `package-lock.json` in the same folder (for example the first package in a new folder), do not run `npm install` or `npm ci`, do not create a lockfile with `--package-lock-only` or any other command, and do not run npm from the repo root as a workaround: `npm ci` needs an existing lockfile, a generated one would be unreviewed, and a root run leaves a stray `package.json`, `package-lock.json` or `node_modules` at the repo root.
-- Stop, post a comment naming the folder that lacks a lockfile, add the `Blocked` label as the Blocked Label workflow describes, and ask the human to create and commit the lockfile manually.
+- Stop, post a comment naming the folder that lacks a lockfile, add the `Blocked` label with `cfwf issue block` or `cfwf pr block` as the Blocked Label workflow describes, and ask the human to create and commit the lockfile manually.
 
 ## General Package Rules
 
