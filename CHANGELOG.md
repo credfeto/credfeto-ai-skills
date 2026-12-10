@@ -349,6 +349,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: long-running-commands, issue-plan-approval, pr-review-loop use cfwf MCP tools
 - Skills: github-cli-pitfalls, pr-sync, github-issue use cfwf MCP tools
 - Skills: git-commit, git-branch, git-rebase use cfwf MCP tools
+- Code reviewer agent reads PR state with mcp__cfwf__pr_status, not the cfwf CLI
+- Coding Researcher agent: refer to cfwf MCP tools instead of the cfwf CLI for live state
+- Code Writer agent: refer to cfwf MCP tools instead of the cfwf CLI for live state
+- Code Tester agent: use cfwf MCP tools for live state and the git MCP diff for coverage
+- Rebase Agent: use mcp__cfwf__pr_take_back and cfwf MCP tools instead of the cfwf CLI
+- Code Fixer agent: use cfwf MCP tools instead of the cfwf CLI for PR operations
+- Agents: use cfwf MCP tools in ci-debugger, changelog, committer, pr-submitter, dependency-updater
+- Orchestrator agent: replaced cfwf CLI commands with the mcp__cfwf__ tools and outcome-based verdicts
+- Repo Auditor agent: use mcp__cfwf__pr_status instead of the cfwf CLI for live PR state
+- CI Monitor agent: use mcp__cfwf__pr_checks_wait and its outcomes instead of CLI exit codes
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
