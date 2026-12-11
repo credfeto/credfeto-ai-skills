@@ -375,6 +375,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Align live-state re-read wording in code-reviewer, repo-auditor and code-fixer agents with source
 - Use UK spelling 'analyser' in the Orchestrator agent
 - code-cleanup-commits skill: added the list sort order comment rule to incidental file cleanup
+- code-fixer skill: wait for background command completion notifications
+- dependency-updater skill: new changelog entries go under Unreleased
+- github-workflows skill: removed unsourced shortcode wording
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
