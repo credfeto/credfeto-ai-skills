@@ -88,6 +88,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code Writer agent re-reads the board status after commenting; failed read is unknown
 - Code Tester agent re-reads the board status after commenting; failed read is unknown
 - Corrected the grammar of the code-style skill description so it reads cleanly
+- Aligned the CI Monitor agent's failed-check wording with its source instructions
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
