@@ -32,8 +32,3 @@ description: Configure Python projects with isolated virtual environments, targe
 - **P3.** When a list has no sort order comment, first look for an order the list already follows: a priority or precedence field on the entries, an order the consuming code relies on (execution or evaluation order, first match wins), or an order the surrounding code or documentation defines. If one exists, add a comment naming it and keep the list in that order; do not sort it alphabetically.
 - **P4.** Only when no defined order exists, add the default comment (alphabetical, ascending, case-insensitive) and sort the list to match.
 - **P5.** File formats that cannot hold comments, such as plain JSON, are exempt: keep whatever order the file already has.
-
-```python
-# Sort order: alphabetical, ascending, case-insensitive
-LABELS = ["bug", "Documentation", "enhancement"]
-```

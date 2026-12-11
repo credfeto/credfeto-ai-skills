@@ -368,6 +368,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Listed the sources the code-fixer and git-commit skills draw on in the skill registry
 - Committer agent no longer carries build-dotnet MCP instructions it has no tools or source for
 - Dependency Updater agent drops a build-dotnet rule with no source in its role sections
+- coverage-ratchet skill limited to rules stated in its source instruction files
+- pr-sync and github-issue skills drop tool-loading wording not in their sources
+- Removed unsourced code example from the python skill
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
