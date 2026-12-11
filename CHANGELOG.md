@@ -366,6 +366,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reworded the codegraph skill's deferred tool loading step to match its source instructions
 - Trimmed unsourced branch-resume wording from the issue-plan-approval skill
 - Listed the sources the code-fixer and git-commit skills draw on in the skill registry
+- Committer agent no longer carries build-dotnet MCP instructions it has no tools or source for
+- Dependency Updater agent drops a build-dotnet rule with no source in its role sections
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
