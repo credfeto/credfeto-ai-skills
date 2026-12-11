@@ -371,6 +371,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - coverage-ratchet skill limited to rules stated in its source instruction files
 - pr-sync and github-issue skills drop tool-loading wording not in their sources
 - Removed unsourced code example from the python skill
+- Align live-state re-read wording in code-reviewer, repo-auditor and code-fixer agents with source
+- Use UK spelling 'analyser' in the Orchestrator agent
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
