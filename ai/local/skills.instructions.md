@@ -48,7 +48,7 @@ Skills are self-contained, procedural extracts of the instruction files: `.ai-in
 | [dotnet-nuget-vulnerability-suppression](../skills/dotnet-nuget-vulnerability-suppression/SKILL.md) | `credfeto-dotnet-nuget-vulnerability-suppression` | `dotnet.instructions.md` |
 | [dotnet-exception-generation](../skills/dotnet-exception-generation/SKILL.md) | `credfeto-dotnet-exception-generation` | `dotnet.instructions.md`, `dotnet-owned-packages.instructions.md` |
 | [coverage-ratchet](../skills/coverage-ratchet/SKILL.md) | `credfeto-coverage-ratchet` | `coverage-ratchet.instructions.md`, `dotnet.instructions.md`, `agent-roles.instructions.md`, `task-workflow.instructions.md` |
-| [git-commit](../skills/git-commit/SKILL.md) | `credfeto-git-commit` | `git.instructions.md`, `git-commits.instructions.md`, `git.examples.md`, `language.instructions.md`, `task-workflow.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md` |
+| [git-commit](../skills/git-commit/SKILL.md) | `credfeto-git-commit` | `git.instructions.md`, `git-commits.instructions.md`, `git-rebasing.instructions.md`, `git.examples.md`, `language.instructions.md`, `task-workflow.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md` |
 | [git-branch](../skills/git-branch/SKILL.md) | `credfeto-git-branch` | `.ai-instructions`, `git.instructions.md`, `git-rebasing.instructions.md`, `task-workflow.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md` |
 | [git-rebase](../skills/git-rebase/SKILL.md) | `credfeto-git-rebase` | `.ai-instructions`, `git-rebasing.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md` |
 | [pr-sync](../skills/pr-sync/SKILL.md) | `credfeto-pr-sync` | `task-workflow.instructions.md`, `git.instructions.md`, `github-cli.instructions.md`, `agent-roles.instructions.md` |
@@ -81,7 +81,7 @@ Skills are self-contained, procedural extracts of the instruction files: `.ai-in
 | [code-reviewer-subagents](../skills/code-reviewer-subagents/SKILL.md) | `credfeto-code-reviewer-subagents` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md` |
 | [code-writer](../skills/code-writer/SKILL.md) | `credfeto-code-writer` | `agent-roles.instructions.md`, `task-workflow.instructions.md` |
 | [code-tester](../skills/code-tester/SKILL.md) | `credfeto-code-tester` | `agent-roles.instructions.md`, `task-workflow.instructions.md` |
-| [code-fixer](../skills/code-fixer/SKILL.md) | `credfeto-code-fixer` | `agent-roles.instructions.md`, `github-cli.instructions.md` |
+| [code-fixer](../skills/code-fixer/SKILL.md) | `credfeto-code-fixer` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md` |
 | [repo-auditor](../skills/repo-auditor/SKILL.md) | `credfeto-repo-auditor` | `agent-roles.instructions.md` |
 | [ci-debugger](../skills/ci-debugger/SKILL.md) | `credfeto-ci-debugger` | `agent-roles.instructions.md` |
 | [dependency-updater](../skills/dependency-updater/SKILL.md) | `credfeto-dependency-updater` | `agent-roles.instructions.md`, `ai/global/changelog.instructions.md` |

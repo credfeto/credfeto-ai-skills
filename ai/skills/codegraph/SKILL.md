@@ -15,7 +15,7 @@ This skill covers how to use CodeGraph, a code index, through the `codegraph_exp
   relevant symbols plus the call paths between them, including dynamic-dispatch hops that `grep`
   cannot follow.
 - Naming a file or symbol in the query returns its current, line-numbered source.
-- If the tool is listed but deferred, load it by name through tool search, then call it.
+- If `codegraph_explore` (`mcp__codegraph__codegraph_explore`) is listed by name only, load it before its first call, then call it.
 
 ## Detecting the Index
 

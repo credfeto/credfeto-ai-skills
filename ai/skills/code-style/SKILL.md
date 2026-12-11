@@ -1,6 +1,6 @@
 ---
 name: credfeto-code-style
-description: Write production code with well-chosen names instead of doc comments, only "why" inline comments, cyclomatic complexity kept below 20, cognitive complexity kept low, weak (static) connascence preferred over strong (dynamic) forms, and immutable objects preferred wherever possible, and a sort order comment above every list. Use whenever writing or reviewing production code in any language.
+description: Write production code with well-chosen names instead of doc comments, only "why" inline comments, cyclomatic complexity kept below 20, cognitive complexity kept low, weak (static) connascence preferred over strong (dynamic) forms, immutable objects preferred wherever possible, and a sort order comment above every list. Use whenever writing or reviewing production code in any language.
 ---
 
 # Code Style

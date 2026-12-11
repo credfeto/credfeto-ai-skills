@@ -87,6 +87,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Fixed the git-branch skill to allow the git MCP tools for fetching a PR
 - Code Writer agent re-reads the board status after commenting; failed read is unknown
 - Code Tester agent re-reads the board status after commenting; failed read is unknown
+- Corrected the grammar of the code-style skill description so it reads cleanly
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -362,6 +363,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent: replaced cfwf CLI commands with the mcp__cfwf__ tools and outcome-based verdicts
 - Repo Auditor agent: use mcp__cfwf__pr_status instead of the cfwf CLI for live PR state
 - CI Monitor agent: use mcp__cfwf__pr_checks_wait and its outcomes instead of CLI exit codes
+- Reworded the codegraph skill's deferred tool loading step to match its source instructions
+- Trimmed unsourced branch-resume wording from the issue-plan-approval skill
+- Listed the sources the code-fixer and git-commit skills draw on in the skill registry
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
