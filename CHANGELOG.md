@@ -373,6 +373,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Removed unsourced code example from the python skill
 - Align live-state re-read wording in code-reviewer, repo-auditor and code-fixer agents with source
 - Use UK spelling 'analyser' in the Orchestrator agent
+- code-cleanup-commits skill: added the list sort order comment rule to incidental file cleanup
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
