@@ -20,6 +20,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Added the cloudformation skill generated from the CloudFormation instructions
 - Added credfeto-code-reviewer-test-quality lens agent and seven-lens wording
 - Skills: added deferred MCP tool loading rule to tool-preferences and claude-hooks
+- Dependency Updater agent owns CI and merge for bot PRs and never assigns itself to them
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -84,6 +85,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Removed stale post-ready check rules from the CI Monitor agent that its sources no longer require
 - dotnet-test-patterns skill now uses MockDateTimeSources for test time providers
 - Fixed the git-branch skill to allow the git MCP tools for fetching a PR
+- Code Writer agent re-reads the board status after commenting; failed read is unknown
+- Code Tester agent re-reads the board status after commenting; failed read is unknown
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
