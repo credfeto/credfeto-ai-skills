@@ -34,21 +34,13 @@ runs:
         rsync -a --delete .cs-template/ai/global/ ai/global/
         rm -rf .cs-template
 
-    # The caller's checkout does not persist credentials, so the token reaches git only through this step's environment.
-    # The empty helper first clears any helper configured on the runner.
+    # push-token only takes effect because the caller's checkout does not persist credentials (persist-credentials: false).
     - name: "Commit synced AI instructions"
-      uses: stefanzweifel/git-auto-commit-action@4a55954c782fc1ea30b9056cd3e7a2b40ca8887d # v7.2.0
-      env:
-        GIT_CONFIG_COUNT: "2"
-        GIT_CONFIG_KEY_0: "credential.https://github.com.helper"
-        GIT_CONFIG_VALUE_0: ""
-        GIT_CONFIG_KEY_1: "credential.https://github.com.helper"
-        GIT_CONFIG_VALUE_1: "!f() { echo username=x-access-token; echo \"password=${PUSH_TOKEN}\"; }; f"
-        PUSH_TOKEN: "${{inputs.push-token}}"
+      uses: ./.github/actions/commit
       with:
-        commit_message: "chore: sync ai instructions from cs-template"
-        file_pattern: ".ai-instructions ai/global"
-        commit_user_name: "${{inputs.commit-user-name}}"
-        commit_user_email: "${{inputs.commit-user-email}}"
-        commit_author: "${{inputs.commit-user-name}} <${{inputs.commit-user-email}}>"
-        skip_dirty_check: false
+        commit-message: "chore: sync ai instructions from cs-template"
+        branch: "${{github.ref_name}}"
+        file-pattern: ".ai-instructions ai/global"
+        user-name: "${{inputs.commit-user-name}}"
+        user-email: "${{inputs.commit-user-email}}"
+        push-token: "${{inputs.push-token}}"

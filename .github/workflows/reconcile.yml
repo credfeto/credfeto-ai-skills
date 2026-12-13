@@ -219,6 +219,7 @@ on:
     paths:
       - ".github/workflows/reconcile.yml"
       - ".github/actions/check-required-secret/**"
+      - ".github/actions/commit/**"
       - ".github/actions/sync-ai-instructions/**"
       - ".github/actions/setup-ai-reconcile/**"
       - ".github/actions/dotnet-install/**"
