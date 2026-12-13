@@ -385,6 +385,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconciled the Committer agent to add the build-dotnet MCP rule
 - Reconciled the Dependency Updater agent to add the build-dotnet MCP rule
 - Orchestrator agent: added intake, traceability and resume rules from task workflow
+- Orchestrator agent: added Workflow board rules from the agent roles
+- Agents: CI Debugger now states that a Blocked comment must name the instruction requiring the stop
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
