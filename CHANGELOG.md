@@ -404,6 +404,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - PR review loop skill: excluded fuzz harnesses from coverage, added NuGet restore KB search
 - Coverage ratchet skill: never measure Fuzz projects, tidied the decision procedure heading
 - Git commit skill: state when pre-commit-check runs
+- Code Writer agent: added the fuzz testing rule from its role source
+- Code Tester agent: added the property-based test and coverage-guided fuzz rule from its role source
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
