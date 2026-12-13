@@ -406,6 +406,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Git commit skill: state when pre-commit-check runs
 - Code Writer agent: added the fuzz testing rule from its role source
 - Code Tester agent: added the property-based test and coverage-guided fuzz rule from its role source
+- dotnet-test-patterns skill: search whole repo for same construct after fuzz fix
+- git-commit skill: never offer squashing; restore MCP fallback reason
+- ci-debugger skill: add task-workflow source to registry
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

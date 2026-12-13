@@ -37,7 +37,7 @@ Known hook incompatibility: for `dotenv-linter`, use `entry: dotenv-linter check
 - **Never create an empty commit.** Verify the staged diff lists at least one file before running `git commit`: `mcp__git__diff` with `base: staged` when the git MCP server is connected, otherwise `git -C <dir> diff --cached --name-only`.
 - Never amend an existing commit; always create a new one.
   - **Exception:** for a commit that has not yet been pushed to `origin`, the commit message may be amended (e.g. to fix wording or apply the Commit Message Format below). The set of files in the commit and their content must never be changed by such an amend, only the message.
-- Never fold separate changes into one commit (by amend or otherwise) and never squash: no `squash`, `fixup` or `--autosquash` in an interactive rebase, no `git merge --squash`, and no `git reset --soft` followed by a single commit. Never squash-merge a PR and never propose it.
+- Never fold separate changes into one commit (by amend or otherwise) and never squash, and never propose or offer squashing for any reason, including reducing the number of rebase conflict stops: no `squash`, `fixup` or `--autosquash` in an interactive rebase, no `git merge --squash`, and no `git reset --soft` followed by a single commit. Never squash-merge a PR and never propose it.
 - One logical change per commit; do not batch unrelated changes. Each change is made, tested and committed before the next starts.
 - Refactoring and incidental file cleanup are each committed separately from feature/fix changes; tests must pass after every such commit. Cleanup of several distinct fix types in a file is one commit per fix type, per file.
 - Dead code removal is a separate commit from test changes, made after running tests on the entire handler or app, with one method or function per commit. Shared code is removed only after the entire codebase has 100% coverage, and each removal is its own commit.
@@ -177,7 +177,7 @@ When the `git` MCP server is connected, run these read-only operations through i
 | Fetch every branch of `origin`, pruning remote-tracking refs that are gone | `mcp__git__fetch` | `git -C <dir> fetch origin`, `git -C <dir> fetch origin <branch>` |
 
 - Use the tool whenever the server is connected. If it is listed but deferred, load it by name through tool search, then call it.
-- Fall back to `git -C <dir> <command>` only when the server is not connected in this session, or the operation needs an option the tool does not offer. Say so in your report when you fall back because the server is not connected.
+- Fall back to `git -C <dir> <command>` only when the server is not connected in this session, or the operation needs an option the tool does not offer. Say so in your report when you fall back because the server is not connected: a configured server that failed to connect is a fault to fix.
 - `mcp__git__fetch` has no ref parameter and always fetches every branch of `origin`, so it satisfies every rule that asks for `git -C <dir> fetch origin <branch>`; it does not fetch other refs such as `pull/<number>/head`.
 - This covers read-only operations only. Every operation that changes the repository (stage, commit, push, rebase, `git switch`, `git restore`) keeps the rules written for it.
 
