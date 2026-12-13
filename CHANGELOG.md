@@ -387,6 +387,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent: added intake, traceability and resume rules from task workflow
 - Orchestrator agent: added Workflow board rules from the agent roles
 - Agents: CI Debugger now states that a Blocked comment must name the instruction requiring the stop
+- sync-ai-instructions action uses the shared commit action instead of git-auto-commit-action - #102
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
