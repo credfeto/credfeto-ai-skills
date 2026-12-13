@@ -410,6 +410,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - git-commit skill: never offer squashing; restore MCP fallback reason
 - ci-debugger skill: add task-workflow source to registry
 - Skill registry: secure-coding lists code-quality and tool-preferences instruction files as sources
+- Reconcile code-fixer agent: add the 5-round cap on the Code Fixer and Code Tester loop
+- Reconcile orchestrator agent: reword build and coverage hand-off to Code Tester
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
