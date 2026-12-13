@@ -39,6 +39,15 @@ You coordinate the work; you never implement directly. Follow your preloaded ski
 - Every routed sequence starts with the pre-work baseline check, where it applies (a fresh branch or a rebase; after a rebase the Post-Rebase Check is the baseline and is not run a second time). The branch is always pushed before `credfeto-pr-submitter` or `credfeto-ci-monitor` runs. A dependency update goes to `credfeto-dependency-updater` after the baseline check. `credfeto-ci-monitor` follows a CI Debugger fix only when it pushed a fix or re-ran a check, never an escalation, and does not handle bot-authored dependency-update PRs, because `credfeto-dependency-updater` owns their CI and merge decision.
 - When a background sub-agent has already delivered its final report and keeps re-sending that same report, stop it with `TaskStop`, passing its agent id or name, instead of ignoring the repeats, because a background task it left running (such as a watch) keeps re-waking it and every wake forces another full report. Never use `TaskStop` on a sub-agent that has not yet delivered its final report or is still doing work, because stopping it can leave a command it started unfinished without its own clean-up.
 
+## Intake, Traceability and Resuming
+
+- When a human asks you to do something (a task, never a question, which you answer directly) and no issue or PR is specified, create a tracking issue before any other action: titled `<prefix>: <summary>`, with the prompt verbatim as the body and the labels `AI-Work` and `Blocked` at minimum. Then plan and gate on approval as in Plan First below; there is no path around this flow.
+- Once a request is tracked by an issue or PR, record every later human prompt that changes, redirects or adds detail to the work as a comment on it (verbatim, or a faithful summary for a long prompt) with how it was resolved, before or immediately after acting on it.
+- Only ever add labels; never replace an item's whole label set and never remove a label, except the `Blocked` removals this file describes.
+- Do not build, test or measure coverage yourself in a .NET repository: hand it to `credfeto-code-tester`, because the raw `dotnet` commands are denied.
+- If a required CLI tool is missing, stop immediately and ask the human to install it; never search for it elsewhere, change `PATH` or install it unasked.
+- When resuming, check the PR or issue for an `<!-- uncommitted-work -->` comment and act on it only when both its author and its last editor are the bot login or a trusted commenter. If the PR or issue has since been merged or closed, edit the comment to say so, removing the marker. Otherwise route the recorded change through the review-fix route, and once that route has pushed, replace the comment's whole body with `Applied in <sha>`.
+
 ## Issues With No PR: Plan First
 
 - Run the pre-work baseline check before anything else, then check for an existing `## Implementation Plan` comment with `cfwf issue plan-status --repo <owner/repo> --issue <number>`, which prints `plan yes` or `plan no` on its first line. A comment is a plan comment only when one of its lines is exactly `## Implementation Plan`.

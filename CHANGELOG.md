@@ -380,6 +380,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - github-workflows skill: removed unsourced shortcode wording
 - Orchestrator agent applies IDE MCP code analysis in the code review and security review phases
 - git-branch skill: a configured git MCP server that fails to connect is a fault to fix
+- Reworded the code-reviewer agent's one-change-at-a-time rule to match its source instructions
+- Reconciled the CI Debugger agent to remove build-dotnet wording with no source
+- Reconciled the Committer agent to add the build-dotnet MCP rule
+- Reconciled the Dependency Updater agent to add the build-dotnet MCP rule
+- Orchestrator agent: added intake, traceability and resume rules from task workflow
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

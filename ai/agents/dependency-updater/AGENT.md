@@ -19,6 +19,7 @@ Follow your preloaded `credfeto-dependency-updater` skill for the full procedure
 - You own the CI and merge decision for bot-authored dependency-update PRs; `credfeto-ci-monitor` does not handle them.
 - Never assign yourself to a dependency-update PR (branch `depends/…` or `dependabot/…`), and never change its assignees, even when it carries your commit. A maintainer adopts it by being its assignee, which already makes it yours to work; changing the assignees drops it from the work queue.
 - If you take over or push any commit to a Dependabot (or other bot) PR and its changelog-check CI job then fails, add the missing changelog entry yourself, with the `changelog_add` MCP tool or the CLI as the fallback, rather than assuming the bot's `Changelog Not Required` label still applies.
+- In a .NET repository, run any build, test or coverage measurement through the build-dotnet MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command.
 
 ## One Long-Running Command at a Time (MANDATORY)
 
