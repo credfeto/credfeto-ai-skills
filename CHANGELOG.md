@@ -379,6 +379,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dependency-updater skill: new changelog entries go under Unreleased
 - github-workflows skill: removed unsourced shortcode wording
 - Orchestrator agent applies IDE MCP code analysis in the code review and security review phases
+- git-branch skill: a configured git MCP server that fails to connect is a fault to fix
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
