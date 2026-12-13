@@ -22,7 +22,7 @@ description: Review a Dependabot or other bot-authored dependency-update PR, aut
   ```
 
   Valid types: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`, `Deployment Changes`.
-- Entries must describe what changed and why it matters, not how it was implemented. New entries go under `[Unreleased]`; never change a released section.
+- Entries must describe what changed and why it matters, not how it was implemented. New entries go under `[Unreleased]`; never change a released section, except as the changelog lint requires: when the lint (the pre-commit hook or the CI check) requires changes to a released section, make exactly the changes it requires and nothing else. A `change-log-entry-is-in-unreleased` failure caused only by those lint-required changes is expected; do not block the PR, revert the lint fix or ask a human about it, and carry on with the work.
 - Do not rely on the pre-existing `Changelog Not Required` label once you have pushed to the PR; verify the CI check actually passes.
 - Do not add a `CHANGELOG.md` entry if the repository name contains `-template`.
 - This is a workaround for the actor-detection gap, not a substitute for fixing it. If you have write access to the workflow, also consider fixing the underlying check to key off `github.event.pull_request.user.login` instead of `github.actor`.

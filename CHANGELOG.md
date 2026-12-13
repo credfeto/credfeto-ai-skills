@@ -21,6 +21,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Added credfeto-code-reviewer-test-quality lens agent and seven-lens wording
 - Skills: added deferred MCP tool loading rule to tool-preferences and claude-hooks
 - Dependency Updater agent owns CI and merge for bot PRs and never assigns itself to them
+- GitHub workflows skill: scheduled fuzz job rules and template
+- GitHub issue and PR sync skills: label history, PR diff, close, reopen and post-merge runs gap
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -388,6 +390,20 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent: added Workflow board rules from the agent roles
 - Agents: CI Debugger now states that a Blocked comment must name the instruction requiring the stop
 - sync-ai-instructions action uses the shared commit action instead of git-auto-commit-action - #102
+- credfeto-shell-scripts skill: add edge-case input tests section
+- Skills: secure-coding covers fuzz testing and fuzz findings on untrusted input
+- credfeto-npm-packages skill: add property-based and fuzz testing rules
+- dotnet-test-patterns skill now covers property-based tests and fuzz harnesses
+- dotnet-coverage skill now excludes fuzz harness projects from test and coverage targets
+- Reconciled the ci-debugger skill with its sources: removed the apply-any-matching-note requirement
+- Reconciled code-writer skill with its sources: added the fuzz testing rule
+- Reconciled code-tester skill with its sources: added property-based test and fuzz rules
+- Reconciled code-fixer skill with its sources: cfwf forms that remain, trimmed KB detail
+- Reconciled dependency-updater skill with its sources: lint-required released history changes
+- Python skill: added Hypothesis property-based tests and Atheris fuzzing guidance
+- PR review loop skill: excluded fuzz harnesses from coverage, added NuGet restore KB search
+- Coverage ratchet skill: never measure Fuzz projects, tidied the decision procedure heading
+- Git commit skill: state when pre-commit-check runs
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

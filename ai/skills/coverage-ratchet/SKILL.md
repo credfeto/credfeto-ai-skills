@@ -102,7 +102,7 @@ A project is a test project **only** if its assembly name ends in `.Tests` (unit
 - Do not rely on `OutputType` or the project SDK as a discriminator, because with Microsoft.Testing.Platform legitimate test projects also use `OutputType=Exe` and some use `Microsoft.NET.Sdk.Web`.
 - Always verify `IsTestingPlatformApplication` in the csproj, because that is the property `dotnet test` in .NET 10 uses for discovery, not `IsTestProject`; the naming convention and `IsTestingPlatformApplication` are the only reliable signals.
 - Never name a project as a test target if its csproj contains `<IsTestProject>false</IsTestProject>` or `<IsTestingPlatformApplication>false</IsTestingPlatformApplication>`; test support libraries (for example `*.Tests.Mocks`, `*.Tests.Common`) are not test projects.
-- Only unit test projects (`<AssemblyName>.Tests`) are measured. Never measure `.Integration.Tests` (integration tests inflate coverage numbers and test external dependencies, not isolated units) or `.Benchmark.Tests`. Never run the tests of a `*.Benchmark.Tests` project and never `dotnet run` one.
+- Only unit test projects (`<AssemblyName>.Tests`) are measured. Never measure `.Integration.Tests` (integration tests inflate coverage numbers and test external dependencies, not isolated units), `.Benchmark.Tests` or `<AssemblyName>.Fuzz` (a fuzz harness is a console application, not a test project, and its time-boxed runs reach different code on every run). Property-based tests live in the unit test project and are measured with it. Never run the tests of a `*.Benchmark.Tests` project and never `dotnet run` one.
 
 The raw coverage commands are denied in the agent container, so never measure another way. A role that has no build-dotnet tools because it is not granted them (the Orchestrator) hands the measurement to the role that has them (Code Tester). If no build-dotnet tools are available in a role that is granted them, the server failed to start or connect: stop the task, comment on the issue or PR that the build-dotnet MCP server is not connected, and add `Blocked`; never work around it with a raw command or a script that runs one. If the server is connected but does not list the `coverage` tool, the repository has nothing for it to run; say so in your report instead of composing a command.
 
@@ -193,7 +193,7 @@ This is an optimisation, not the only safety net: even without this skip, a bran
 
 ## AI Coverage Phase Decision Procedure (MANDATORY)
 
-Run this only when the Workflow board is at **AI Coverage**:
+Run this only when the Workflow board is at **AI Coverage**.
 
 Coverage reached only through unfalsifiable tests counts as uncovered: a test that passes whatever the production code does verifies nothing, so it cannot meet this gate. Every test added to close a gap, in the Development phase that P6 returns to, must fail for some change to the production code that the compiler would accept; the Code Reviewer's Test quality sub-agent flags any that do not.
 

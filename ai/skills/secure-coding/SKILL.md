@@ -1,6 +1,6 @@
 ---
 name: credfeto-secure-coding
-description: Handle secrets, validate untrusted input, sanitise output, model threats, and scan dependencies for vulnerabilities. Use whenever writing code that handles credentials, accepts external input (user input, API requests, file contents, env vars, message queues), produces output containing external data, exposes an endpoint, or introduces a new trust boundary.
+description: Handle secrets, validate untrusted input (including fuzz findings on it), sanitise output, model threats, and scan dependencies for vulnerabilities. Use whenever writing code that handles credentials, accepts external input (user input, API requests, file contents, env vars, message queues), produces output containing external data, exposes an endpoint, or introduces a new trust boundary.
 ---
 
 # Secure Coding Practices
@@ -21,6 +21,13 @@ description: Handle secrets, validate untrusted input, sanitise output, model th
 
 - Validate all external input (user input, API requests, file contents, env vars, message queues) at the entry boundary before use.
 - Reject input that does not conform to the expected shape, type, range, or format; never silently fix or guess malformed input.
+- Cover the code that parses or validates external input with property-based tests, and with a coverage-guided fuzz harness where the input is complex or binary.
+
+### Fuzz Findings on Untrusted Input
+
+- A crash, hang, unbounded memory use or unexpected exception that a property-based test or fuzz run finds in code reachable from untrusted input is a security bug, not only a correctness bug: it is at least a denial of service.
+- Every failure a property-based test or fuzz run finds becomes a deterministic regression test before it is fixed: reproduce it from its seed or crash input, write an example-based regression test using the shrunk or minimised input and check that it fails, then fix the code. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain.
+- When the finding is outside the current change, raise it as a public GitHub issue (see Reporting Security Bugs Found by Agents), with the minimised input and the seed or crash file name needed to reproduce it.
 
 ## Output Sanitisation
 

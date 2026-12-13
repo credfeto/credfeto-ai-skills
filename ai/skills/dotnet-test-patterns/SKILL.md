@@ -1,6 +1,6 @@
 ---
 name: credfeto-dotnet-test-patterns
-description: Write .NET unit tests using FunFair.Test.Common/FunFair.Test.Infrastructure base classes, mocking helpers, date sources, and xunit assertion patterns instead of hand-rolled equivalents. Use whenever writing or reviewing a .NET unit test (a *.Tests project).
+description: Write .NET unit tests using FunFair.Test.Common/FunFair.Test.Infrastructure base classes, mocking helpers, date sources, and xunit assertion patterns instead of hand-rolled equivalents, and write property-based tests and fuzz harnesses. Use whenever writing or reviewing a .NET unit test (a *.Tests project), a property-based test or a fuzz harness.
 ---
 
 # .NET Unit Test Patterns
@@ -71,6 +71,8 @@ A project is a test project **only** if its assembly name ends with one of these
 - **Never** name a project as a test target if its csproj contains `<IsTestProject>false</IsTestProject>` or `<IsTestingPlatformApplication>false</IsTestingPlatformApplication>`.
 - **Do not** rely on `OutputType` or the project SDK as a discriminator; with Microsoft.Testing.Platform, legitimate test projects also use `OutputType=Exe`, and some test projects use `Microsoft.NET.Sdk.Web`.
 - **Always** verify `IsTestingPlatformApplication` in the csproj: this is the property `dotnet test` in .NET 10 uses for discovery, not `IsTestProject`. The naming convention and `IsTestingPlatformApplication` are the only reliable signals.
+
+A fuzz harness project (`<AssemblyName>.Fuzz`) is a console application, **not** a test project: never name it as a test or coverage target.
 
 ### Test Assembly Naming
 
@@ -350,6 +352,101 @@ public void SerialisesAccountIdWithWireName()
     string json = JsonSerializer.Serialize(value: new AccountDto(AccountId: 42), jsonTypeInfo: AppJsonContext.Default.AccountDto);
 
     Assert.Equal(expected: "{\"accountId\":42}", actual: json);
+}
+```
+
+## Property-Based Tests
+
+Cover input-handling code with generated-input tests: code that accepts input from outside the process (parsers, deserialisers, decoders, validators, protocol and message handlers, file format readers, command-line argument handling) and pure functions with a rule that holds for every input (a round trip, an invariant, idempotence, or agreement with a simpler reference implementation). Code whose only behaviour is calling infrastructure is out of scope.
+
+- Use CsCheck in C#. Use FsCheck in F#, or where a project already uses it, with the FsCheck xunit integration package that matches the project's xunit version. Adding any of these packages needs human approval for third-party packages.
+- Put property tests in the `<AssemblyName>.Tests` project beside the example-based tests, deriving from `TestBase` like any other test, so the `test` and `coverage` tools of the `build-dotnet` MCP server run and measure them.
+- State each property as a rule checked against the result by an independent oracle: a round trip, an invariant, or a reference model. A property that works out its expected value with the code under test is a tautology, the same unfalsifiable test as an example-based one.
+- Generate the whole documented input domain, boundaries included: empty, `null` where the type allows it, minimum and maximum values, whitespace, non-ASCII text and maximum lengths. Test the rejection of invalid input with a generator of its own rather than leaving it out.
+- In CsCheck, build generators from `Gen` combinators (`Gen.Int[0, 100]`, `Gen.String`, `Gen.Select`, `.Array`, `.List`) and run them with `Sample`, passing either an assertion action or a predicate returning `bool`. Avoid filters that throw most generated values away; generate the valid shape directly instead. Keep the default iteration count or pass `iter:`; never pass `time:`, so the suite's duration does not vary between runs.
+- A CsCheck failure reports the shrunk input and its seed (`Set seed: "<seed>" or $env:CsCheck_Seed=<seed> to reproduce`). Never catch or rewrap the framework's failure. Pass the seed as `seed:` to `Sample` only while fixing, then pin the shrunk input in a `[Fact]` or `[Theory]` regression test and remove the seed. Never commit a fixed seed to make a property pass.
+- In FsCheck, write the property as a `[Property]` method; a failure reports the shrunk counterexample and a replay value to pass as the attribute's `Replay` while fixing, which is removed in the same way.
+- Every failure a property-based test or a fuzz run finds becomes a deterministic example-based regression test, using the shrunk or minimised input, before it is fixed; check that it fails, then fix the code. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
+
+```csharp
+// WRONG: the expected value is worked out with the code under test, so the property can never fail
+[Fact]
+public void TotalMatchesCalculator()
+{
+    Gen.Decimal[0m, 1000m].Array.Sample(prices => PriceCalculator.Total(prices) == PriceCalculator.Total(prices));
+}
+```
+
+```csharp
+// CORRECT: a round trip checked against the original input
+[Fact]
+public void ParseReversesFormat()
+{
+    Gen.Select(Gen.Int[0, 255], Gen.Int[0, 255], Gen.Int[0, 255], Gen.Int[0, 255], static (a, b, c, d) => new IpV4Address(a, b, c, d))
+       .Sample(static address => Assert.Equal(expected: address, actual: IpV4Address.Parse(address.ToString())));
+}
+
+// CORRECT: an invariant that holds for any input, including empty and non-ASCII strings
+[Fact]
+public void SlugNeverContainsWhitespace()
+{
+    Gen.String.Sample(static text => !Slug.Create(text).Any(char.IsWhiteSpace));
+}
+```
+
+```csharp
+// CORRECT: the shrunk input from a failure, pinned as a regression test once the seed has reproduced it
+[Fact]
+public void ParseRejectsLeadingZeroOctet()
+{
+    bool parsed = IpV4Address.TryParse(value: "01.2.3.4", out IpV4Address? address);
+
+    Assert.False(parsed, userMessage: "An octet with a leading zero should be rejected");
+    Assert.Null(address);
+}
+```
+
+```csharp
+// CORRECT: FsCheck generates the inputs from the parameter types
+[Property]
+public bool DecodeReversesEncode(byte[] data)
+{
+    return Base32.Decode(Base32.Encode(data)).SequenceEqual(data);
+}
+```
+
+## Fuzz Harness
+
+Add a coverage-guided fuzz harness where property-based tests cannot reach: code that reads complex structured or binary input, or code where a property-based finding suggests more remain.
+
+- Put each SharpFuzz harness in a separate `<AssemblyName>.Fuzz` console project that references the library under test. It is not a test project, so the `test` and `coverage` tools never run or measure it, and it needs no attribute or settings exclusion.
+- The harness's `Main` passes a delegate taking the input bytes to `Fuzzer.LibFuzzer.Run`, and catches only the exceptions the code under test documents for invalid input.
+- No `build-dotnet` MCP tool runs a fuzz harness. Run one only with an explicit local instruction or work item that asks for it: publish the harness with `dotnet publish`, instrument the library under test in the publish output with the `sharpfuzz` tool, then run it under `libfuzzer-dotnet` with `-max_total_time=60` and `-artifact_prefix=fuzz/artifacts/`. Time-box every run: at most 60 seconds per target locally. A fuzz run never gates merge.
+- Reproduce a crash by passing its file to the same `libfuzzer-dotnet` command in place of the corpus folder, then pin the input as a regression test in the `<AssemblyName>.Tests` project.
+- Commit a small seed corpus of valid inputs beside the harness. Never commit the corpus a run grows or its crash files; a crash input reaches the repository only inside the regression test written for it.
+
+```csharp
+// CORRECT: only the documented rejection is caught, so any other exception, hang or crash is a finding
+using System.Text;
+using SharpFuzz;
+
+namespace MyApp.Parsing.Fuzz;
+
+internal static class Program
+{
+    public static void Main()
+    {
+        Fuzzer.LibFuzzer.Run(static bytes =>
+                             {
+                                 try
+                                 {
+                                     ConfigParser.Parse(Encoding.UTF8.GetString(bytes));
+                                 }
+                                 catch (ConfigParseException)
+                                 {
+                                 }
+                             });
+    }
 }
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: credfeto-npm-packages
-description: Manage npm/JavaScript/TypeScript packages safely: require human approval after a security review for new third-party packages, pin package versions exactly, install with npm ci --ignore-scripts, run npm commands in the permitted plain form, and resolve version conflicts during a merge or rebase. Use whenever adding, updating, installing, or reviewing npm packages or entries in package.json, running npm commands, or resolving package-lock.json conflicts during a merge or rebase.
+description: Manage npm/JavaScript/TypeScript packages safely: require human approval after a security review for new third-party packages, pin package versions exactly, install with npm ci --ignore-scripts, run npm commands in the permitted plain form, write property-based tests with fast-check and fuzz harnesses with Jazzer.js, and resolve version conflicts during a merge or rebase. Use whenever adding, updating, installing, or reviewing npm packages or entries in package.json, running npm commands, writing fast-check or Jazzer.js tests, or resolving package-lock.json conflicts during a merge or rebase.
 ---
 
 # NPM Package Version Management
@@ -77,6 +77,50 @@ Before searching for, adding or updating a package, check which registry is actu
 - Updates to existing packages must be **explicit and intentional**: specify the target version directly rather than relying on range resolution.
 - When updating a package, update only that package (and its required peer dependencies); do not allow transitive upgrades to pull in unreviewed version changes.
 - To move a transitive dependency (one not listed in `package.json`, for example for a security fix) to a newer version, run exactly `npm update <package> --package-lock-only --ignore-scripts`, plus `--prefix` after the subcommand where the Running npm Commands rules require it, then check `package-lock.json` resolves the intended version. Never hand-edit `package-lock.json`: the integrity hash can only come from the registry.
+
+## Property-Based and Fuzz Testing (MANDATORY)
+
+This section gives the JavaScript and TypeScript tools for the fuzz testing policy, which sets what to cover, the time boxes, and how findings become regression tests. Adding either package as a dev dependency follows the New Package Approval rule above.
+
+### Property-Based Tests with fast-check
+
+- Write properties with `fc.assert(fc.property(<arbitraries>, <predicate>))` inside the normal test files, so the normal test run runs them.
+- Keep the default 100 runs or set an explicit `numRuns`; never a time-based limit.
+- A failure prints the shrunk counterexample and an object such as `{ seed: -1819918769, path: "0:1:3", endOnFailure: true }`. Pass that object as the second argument to `fc.assert` to replay the failure while fixing it, then remove it.
+- Pin the shrunk counterexample as an example-based regression test, or add it to the property's `examples` option, which runs the listed inputs on every run. Each entry in `examples` is the tuple of the property's arguments, so a one-argument property takes `[["input"]]`.
+
+```js
+import fc from "fast-check";
+import { test } from "vitest";
+
+test("decode reverses encode", () => {
+    fc.assert(fc.property(fc.string(), (text) => decode(encode(text)) === text));
+});
+```
+
+### Coverage-Guided Fuzzing with Jazzer.js
+
+- Put each harness in a `fuzz/` folder that the test runner's file pattern does not match, exporting `fuzz(data)` where `data` is a `Buffer`.
+- `@jazzer.js/core` ships prebuilt native binaries and needs no install script, so it installs with `npm ci --ignore-scripts` like every other package. Its binaries cover Linux, macOS and Windows on x64, and Linux and macOS on arm64; it does not run on other platforms.
+- Run a harness with its time box, keeping crash files out of the working directory: `npx jazzer fuzz/parser.fuzz.js fuzz/corpus/parser -- -max_total_time=60 -artifact_prefix=fuzz/artifacts/`. The CI job uses `-max_total_time=600`.
+- Reproduce a crash by passing its file in place of the corpus: `npx jazzer fuzz/parser.fuzz.js fuzz/artifacts/crash-<hash>`.
+- Add `fuzz/artifacts/` and any folder a run grows its corpus into to `.gitignore`.
+
+```js
+const { parse, ParseError } = require("../src/parser");
+
+module.exports.fuzz = function (data) {
+    try {
+        parse(data.toString("utf8"));
+    } catch (error) {
+        if (!(error instanceof ParseError)) {
+            throw error;
+        }
+    }
+};
+```
+
+Catch only the documented rejection (`ParseError` here); any other exception, a hang or a crash is a finding.
 
 ## Resolving Version Conflicts During Merge or Rebase
 

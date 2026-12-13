@@ -80,6 +80,7 @@ Every issue title, in any repository, is `prefix: text` or `prefix(name): text`.
 - **Comment**: `mcp__cfwf__comment_add` with `repo`, `issue` and `body`. A posted comment cannot be edited, because no MCP tool covers it: post a short correcting comment instead.
 - **Read the top-level comments** with their bodies, oldest first: `mcp__cfwf__issue_comments` with `repo`, `issue` and, optionally, `since` (`<YYYY-MM-DDTHH:MM:SSZ>`) and `author`.
 - **Close** with a reason (optional comment first): `mcp__cfwf__issue_close` with `repo`, `issue`, `reason` (`completed` or `not-planned`) and, optionally, `body`. **Reopen**: `mcp__cfwf__issue_reopen` with `repo`, `issue` and, optionally, `body`.
+- **Label history** (when each label was added or removed, and by whom): `mcp__cfwf__label_history` with `repo`, `issue` or `pr`, and, optionally, `label`.
 
 `cfwf issue plan-status` lists who commented after the plan, without the bodies; read the bodies with `mcp__cfwf__issue_comments` and `since` set to the plan's time.
 

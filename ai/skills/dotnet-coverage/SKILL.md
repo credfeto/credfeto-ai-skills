@@ -41,6 +41,8 @@ Rules that must never be broken:
 
 Test support libraries (e.g. `*.Tests.Mocks`, `*.Tests.Common`) exist to be referenced by test projects. They are **not** test projects themselves and must never be targeted for test runs.
 
+A fuzz harness project (`<AssemblyName>.Fuzz`) is a console application, **not** a test project: never name it as a test or coverage target.
+
 ### Setting Up a Test Support Library (MANDATORY)
 
 When a project is a test support library (provides mocks, helpers, or base types for test projects) but is **not** itself a test runner, it must have all four of the following properties set explicitly:
@@ -71,6 +73,7 @@ These projects keep `OutputType=Library`.
 
 - `<AssemblyName>.Integration.Tests`: integration tests inflate coverage numbers and test external dependencies, not isolated units.
 - `<AssemblyName>.Benchmark.Tests`: benchmarks are not functionality tests and must never be included in coverage runs.
+- `<AssemblyName>.Fuzz`: a fuzz harness is not a test project, and its time-boxed runs reach different code on every run. Property-based tests live in the unit test project and are measured with it.
 
 ## Coverage Extension Package
 
