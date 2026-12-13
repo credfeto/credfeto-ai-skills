@@ -409,6 +409,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dotnet-test-patterns skill: search whole repo for same construct after fuzz fix
 - git-commit skill: never offer squashing; restore MCP fallback reason
 - ci-debugger skill: add task-workflow source to registry
+- Skill registry: secure-coding lists code-quality and tool-preferences instruction files as sources
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
