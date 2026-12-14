@@ -232,6 +232,7 @@ Never use hardcoded literal dates (e.g. `new DateTime(2024, 1, 1)`) in tests. Us
 
 `MockDateTimeSources.AdvancingDateTimeUseWithCaution` auto-advances the clock by one day on each read (not wall-clock time); only use it when the test genuinely requires time to move on its own. Prefer `Past` or `Future` for all other cases.
 
+- Use `System.TimeProvider` (.NET 8+) for all time abstractions. Never use `Credfeto.Date.ICurrentTimeSource` or `FunFair.Common.Services.IDateTimeSource`; these are obsolete.
 - In tests, always obtain a time provider from `MockDateTimeSources` (`Past`, `Future`, `AdvancingDateTimeUseWithCaution`); each returns a `FakeTimeProvider`, so call `Advance()`/`SetUtcNow()` on it to move the clock. Never construct `FakeTimeProvider` directly and never roll a custom mock.
 - Do not add an explicit `Microsoft.Extensions.TimeProvider.Testing` PackageReference to test projects; it arrives transitively via `FunFair.Test.Infrastructure`.
 
@@ -297,11 +298,11 @@ public void ConstructorNormalisesToLowerCase()
 [Fact]
 public void TimeSourceReturnsConfiguredTime()
 {
-    ICurrentTimeSource timeSource = GetSubstitute<ICurrentTimeSource>();
-    timeSource.UtcNow()
-              .Returns(IssuedAt);
+    IClock clock = GetSubstitute<IClock>();
+    clock.UtcNow()
+         .Returns(IssuedAt);
 
-    Assert.Equal(expected: IssuedAt, actual: timeSource.UtcNow());
+    Assert.Equal(expected: IssuedAt, actual: clock.UtcNow());
 }
 ```
 
@@ -310,10 +311,10 @@ public void TimeSourceReturnsConfiguredTime()
 [Fact]
 public void TokenIsExpiredAfterItsLifetime()
 {
-    ICurrentTimeSource timeSource = GetSubstitute<ICurrentTimeSource>();
-    timeSource.UtcNow()
-              .Returns(IssuedAt.AddMinutes(16));
-    TokenValidator validator = new(timeSource: timeSource, lifetime: TimeSpan.FromMinutes(15));
+    IClock clock = GetSubstitute<IClock>();
+    clock.UtcNow()
+         .Returns(IssuedAt.AddMinutes(16));
+    TokenValidator validator = new(clock: clock, lifetime: TimeSpan.FromMinutes(15));
 
     Assert.True(validator.IsExpired(issuedAt: IssuedAt), userMessage: "Token older than its lifetime should be expired");
 }
@@ -421,7 +422,7 @@ Add a coverage-guided fuzz harness where property-based tests cannot reach: code
 
 - Put each SharpFuzz harness in a separate `<AssemblyName>.Fuzz` console project that references the library under test. It is not a test project, so the `test` and `coverage` tools never run or measure it, and it needs no attribute or settings exclusion.
 - The harness's `Main` passes a delegate taking the input bytes to `Fuzzer.LibFuzzer.Run`, and catches only the exceptions the code under test documents for invalid input.
-- No `build-dotnet` MCP tool runs a fuzz harness. Run one only with an explicit local instruction or work item that asks for it: publish the harness with `dotnet publish`, instrument the library under test in the publish output with the `sharpfuzz` tool, then run it under `libfuzzer-dotnet` with `-max_total_time=60` and `-artifact_prefix=fuzz/artifacts/`. Time-box every run: at most 60 seconds per target locally. A fuzz run never gates merge.
+- No `build-dotnet` MCP tool runs a fuzz harness. Run one only with an explicit local instruction or work item that asks for it: publish the harness with `dotnet publish`, instrument the library under test in the publish output with the `sharpfuzz` tool, then run it under `libfuzzer-dotnet` with `-max_total_time=60` and `-artifact_prefix=fuzz/artifacts/`. When the repository has no such instruction, the scheduled CI fuzz job is where the harness runs. Time-box every run: at most 60 seconds per target locally and at most 10 minutes per target in CI, and never start an unbounded run. A fuzz run never gates merge: it is never a required check, and its result never blocks a PR. Run a harness locally only when the work adds or changes it or the code it targets, or the work item asks for a run.
 - Reproduce a crash by passing its file to the same `libfuzzer-dotnet` command in place of the corpus folder, then pin the input as a regression test in the `<AssemblyName>.Tests` project.
 - Commit a small seed corpus of valid inputs beside the harness. Never commit the corpus a run grows or its crash files; a crash input reaches the repository only inside the regression test written for it.
 

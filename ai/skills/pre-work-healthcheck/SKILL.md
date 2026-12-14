@@ -145,11 +145,13 @@ Only when picking up a **new issue** by branching fresh from an up-to-date `main
      Captured at commit `<sha>` on <ISO-8601 date>.
      ```
 
-     `<sha>` is the commit the numbers were measured against. The file records only the coverage figures (the component rows, the Overall rows and the `<sha>` line); never record the command, tools, flags or runner used to measure them.
+     `<sha>` is the commit the numbers were measured against. The file records only the coverage and mutation figures (the component rows, the Overall rows, any Mutation rows and the `<sha>` line); never record the command, tools, flags or runner used to measure them.
   3. Create the work branch as normal and commit the resulting `COVERAGE.md` in **its own commit**, before starting the requested work. No separate branch or issue is needed for this bootstrap commit, as for the pre-commit auto-fix case above: only one branch/PR is allowed open per user per repository at a time, so there is no concurrent-bootstrap race to isolate against.
   4. `COVERAGE.md` will be overwritten again later in the same PR with the branch's live numbers once coverage is next measured; expect two commits touching the file over the branch's lifetime, that is not a conflict.
 
 ## 5. .NET Repository Health Check (MANDATORY when a `.csproj`, `.sln`, or `.slnx` file is present)
+
+This is how the baseline check in step 3 runs in a .NET repository, so it runs when that check does (a fresh branch from `main`, or as the final step after a rebase), never when resuming an existing branch that needed no rebase.
 
 1. Find the solution file (prefer `*.slnx` over `*.sln`; look in the repo root and `src/`).
 2. Run the `buildcheck` tool of the `build-dotnet` MCP server.

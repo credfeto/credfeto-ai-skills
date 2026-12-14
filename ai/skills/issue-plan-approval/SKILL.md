@@ -54,7 +54,7 @@ Continue the assumption and `Q` numbering from the highest already used in the w
 
 **Open questions vs. embedded conditional decisions:** any conditional or deferred decision point in the Approach or Files-to-change text that the plan does not itself resolve (e.g. "needs policy sign-off", "pending a decision on X", an either/or left open) must be lifted out into its own `Qn.` entry under Open questions, not left as prose in Approach/Files-to-change. Prose framing hides it from the Blocked/approval gate below, which only inspects Open questions; a `Qn.` entry is what actually forces it through that gate. A matching check applies when the issue is closed.
 
-Then mark the issue Blocked, update the workflow board to **Planning** if the repo has one (see [Updating a Workflow Board](#updating-a-workflow-board) below), and **stop**. Do all three with one command, which posts the plan, adds `Blocked`, then moves the board to **Planning** (a repository with no Workflow board is not a failure):
+Then mark the issue Blocked, update the workflow board to **Planning** if the repo has one, and **stop**. Do all three with one command, which posts the plan, adds `Blocked`, then moves the board to **Planning** (a repository with no Workflow board is not a failure), so run no separate `cfwf workflow-status --set` after it:
 
 ```text
 mcp__cfwf__issue_post_plan  repo: <owner/repo>  issue: <number>  body: <the plan>
@@ -143,7 +143,7 @@ Always use `cfwf` for the Workflow board; never hand-compose board queries or mu
 
 ```bash
 # Move the issue to a status (matched by display name, case-insensitive)
-cfwf workflow-status --set --repo <owner/repo> --issue <number> --status "Planning"
+cfwf workflow-status --set --repo <owner/repo> --issue <number> --status "<status>"
 
 # Read the current status
 cfwf workflow-status --check --repo <owner/repo> --issue <number>
@@ -151,6 +151,8 @@ cfwf workflow-status --check --repo <owner/repo> --issue <number>
 
 - `--set` adds the item to the board if it is not already there and sets the status, then prints confirmation; exit 0 means GitHub accepted the write (do not re-read it to confirm; GitHub's state lags behind writes). A non-zero exit means the write failed.
 - `--check` prints the current status and exits non-zero if the item is not on the board. The output starts with the status name (e.g. `Approved`): match the name exactly and ignore anything after it.
+
+`mcp__cfwf__issue_post_plan` already moves the board to **Planning** as part of what it does, so run no separate `--set` after it, because a second write only repeats or overwrites the move.
 
 If the repo's CLAUDE.md carries no Workflow board data, still attempt `cfwf`: only conclude there is no board if `cfwf` itself reports finding no "Workflow" project linked to the repo, in which case skip board updates silently for the rest of the session.
 

@@ -1,6 +1,6 @@
 ---
 name: credfeto-python
-description: Configure Python projects with isolated virtual environments, target only Python 3 (latest stable release), write idiomatic, modular, testable Python, comment the sort order of every list, and cover input-handling code with Hypothesis property-based tests and time-boxed Atheris fuzzing. Use whenever a pyproject.toml, requirements.txt, setup.py, setup.cfg, or .py file is present, or Python work is being done.
+description: Configure Python projects with isolated virtual environments, target only Python 3 (latest stable release), write idiomatic, modular, testable Python, comment the sort order of every list, and cover input-handling code with Hypothesis property-based tests and time-boxed Atheris fuzzing, and mutation test changed code with mutmut (or cosmic-ray where mutmut cannot run). Use whenever a pyproject.toml, requirements.txt, setup.py, setup.cfg, or .py file is present, or Python work is being done.
 ---
 
 # Python Conventions
@@ -115,3 +115,46 @@ Every failure a property-based test or a fuzz run finds becomes a deterministic 
 - **P4.** Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
 
 A crash or hang on untrusted input is a security bug.
+
+## Mutation Testing (MANDATORY)
+
+Line coverage shows that a test ran a line, not that any test would notice the line changing. A mutation testing tool makes small changes (mutants) to the production code, such as flipping a comparison, removing a call or replacing a return value, and runs the unit tests against each one. A mutant the tests detect is killed; a mutant every test still passes against has survived, and marks behaviour no test checks. mutmut and cosmic-ray are the tools to propose; they are not pre-approved, so adding either follows the rule that third-party packages require human approval. The commands and settings below are guidance: check them against the version the repository pins.
+
+### Scope and Time Box
+
+- Mutate production code only, never test code, generated code, fuzz harnesses or benchmarks, and run only the unit tests against each mutant: never integration, benchmark or fuzz tests.
+- On a work item, mutate only the files the branch changes against `origin/main`.
+- Time-box every run: at most 15 minutes locally; a run still going after that is stopped. A run is a long-running command: start it in the background, wait for its completion notification, judge it only by its exit code, and never start another long-running command while it runs. A run that reaches its limit before it finishes is incomplete: report any survivors it already reported as findings, but never record its score.
+- A run needs a passing unit test suite first; a failing test makes every mutant look killed, so the run is void until the tests pass.
+- A repository that does not yet reference its mutation tool is not run: say so in the report and propose the tool, rather than install it.
+
+### Surviving Mutants Are Findings
+
+Each surviving mutant in the change is a finding, handled by P1 or P2, under the rule in P3:
+
+- **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text, and never passes whatever the production code does.
+- **P2.** If no input can tell the mutant from the original, the mutated code is redundant or dead: remove or simplify it rather than writing a test for it.
+- **P3.** Never suppress, ignore or exclude a surviving mutant without a recorded reason: suppress a line that cannot be killed only with `# pragma: no mutate` followed by the reason (for example, an equivalent mutant that only changes logging text), and repeat the reason in the commit message.
+
+A surviving mutant in code the change did not touch, including unchanged lines of a changed file, is a pre-existing bug: list it in the hand-off report rather than fixing it.
+
+### Running mutmut and cosmic-ray
+
+- Use mutmut, configured in a `[tool.mutmut]` table in `pyproject.toml` and run with `mutmut run`. mutmut needs `fork`, so it does not run natively on Windows; there, or wherever mutmut cannot run the project's tests, use cosmic-ray instead.
+- Set `paths_to_mutate` to the production package only and `tests_dir` to the unit tests only, so `fuzz/` harnesses, integration tests and generated code are never mutated or run.
+- On a work item, mutate only the changed files: pass `mutmut run` the mutant name patterns for the modules `git diff --name-only origin/main...HEAD` lists (for example `mutmut run "mylib.parser.*"`). The scheduled full run passes no pattern.
+- List the surviving mutants with `mutmut results` and show each one's change with `mutmut show <mutant name>`; the mutation score is the killed mutants (timeouts included) divided by the killed and survived mutants.
+- Add the `mutants/` folder mutmut writes, and cosmic-ray's session database, to `.gitignore`.
+- With cosmic-ray, keep its configuration in a committed TOML file, create a session with `cosmic-ray init <config> <session>`, run it with `cosmic-ray exec <config> <session>`, and report it with `cr-report <session>`. List only the changed modules as `module-path` on a work item.
+
+```toml
+[tool.mutmut]
+# Sort order: alphabetical, ascending, case-insensitive
+paths_to_mutate = [
+    "src/mylib/",
+]
+# Sort order: alphabetical, ascending, case-insensitive
+tests_dir = [
+    "tests/unit/",
+]
+```

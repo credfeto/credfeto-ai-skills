@@ -23,6 +23,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependency Updater agent owns CI and merge for bot PRs and never assigns itself to them
 - GitHub workflows skill: scheduled fuzz job rules and template
 - GitHub issue and PR sync skills: label history, PR diff, close, reopen and post-merge runs gap
+- Added dotnet-mutation-testing skill and mutation testing rules to existing skills
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -416,6 +417,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Updated github-workflows skill to include the zizmor rules
 - Skills: credfeto-secure-coding now covers GitHub Actions workflow scanning with zizmor
 - Reconciled credfeto-code-reviewer-compliance agent scope wording with its source
+- Reconciled skills with their current instruction file sources
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
