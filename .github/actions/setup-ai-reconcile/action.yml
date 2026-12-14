@@ -41,7 +41,7 @@ runs:
     # Claude Code is installed unpinned so it always knows about current models.
     - name: "Install npm tools"
       shell: bash
-      run: |
+      run: | # zizmor: ignore[adhoc-packages] Claude Code is installed unpinned on purpose so it knows current models
         packages=("markdownlint-cli@0.49.1")
         if [ "${INSTALL_CLAUDE_CODE}" = "true" ]; then
           packages+=("@anthropic-ai/claude-code")
