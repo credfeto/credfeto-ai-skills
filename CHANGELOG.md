@@ -414,6 +414,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Reconcile orchestrator agent: reword build and coverage hand-off to Code Tester
 - Updated github-workflows skill to include the zizmor rules
 - Skills: credfeto-secure-coding now covers GitHub Actions workflow scanning with zizmor
+- Reconciled credfeto-code-reviewer-compliance agent scope wording with its source
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
