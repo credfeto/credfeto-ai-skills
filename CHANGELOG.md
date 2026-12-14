@@ -412,6 +412,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry: secure-coding lists code-quality and tool-preferences instruction files as sources
 - Reconcile code-fixer agent: add the 5-round cap on the Code Fixer and Code Tester loop
 - Reconcile orchestrator agent: reword build and coverage hand-off to Code Tester
+- Updated github-workflows skill to include the zizmor rules
+- Skills: credfeto-secure-coding now covers GitHub Actions workflow scanning with zizmor
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

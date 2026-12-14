@@ -42,3 +42,7 @@ description: Handle secrets, validate untrusted input (including fuzz findings o
 
 - Scan dependencies for known vulnerabilities in CI; assess and resolve promptly.
 - Refer to the current repository's own AI instructions for its project-specific scanning tool.
+
+## GitHub Actions Workflow Scanning
+
+- Scan GitHub Actions workflows and composite actions with zizmor in CI; a clean run is required, and any finding fails the check.
