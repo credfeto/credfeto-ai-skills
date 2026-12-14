@@ -418,6 +418,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: credfeto-secure-coding now covers GitHub Actions workflow scanning with zizmor
 - Reconciled credfeto-code-reviewer-compliance agent scope wording with its source
 - Reconciled skills with their current instruction file sources
+- Code Fixer agent: added surviving mutant handling and inline comment reply formats
+- Code Writer agent handles surviving mutants reported by Code Tester
+- Code Tester agent runs mutation testing and reports surviving mutants and mutation scores
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
