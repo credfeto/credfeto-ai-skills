@@ -158,7 +158,7 @@ It reads the required checks of the PR's base branch from its protection and rul
 - **no checks**: the head has no check runs or statuses at all. That is not a pass; treat it as pending, because it usually means the run for the head commit has not registered yet, or the repository's checks only start once the PR is marked ready.
 - **An error** (API or network): never a failed check.
 
-Then act immediately; do **not** wait for the checks to settle yourself, in any mode, because a blocking wait holds the session for the whole CI run. Only the CI Monitor role waits for checks, in the background, with `mcp__cfwf__pr_checks_wait` (`repo`, `pr`, optionally `timeoutMinutes`):
+Then act immediately; do **not** wait for the checks to settle yourself, in any mode, because a blocking wait holds the session for the whole CI run. Only the CI Monitor role waits for checks, in the background, with `mcp__cfwf__pr_checks_wait` (`repo`, `pr`, `timeout` `5`, the most it accepts), calling it again while the checks are still pending:
 
 - All required checks passed → accept it only if it is still true on the next check after it was first seen, because a fast required workflow can pass before a slower one has even been queued. In an unattended run, the `oneshot` gate's check before invoking the agent is the first sighting, so this check confirms it; proceed with the next step. In an interactive session this check is the first sighting, so hand the PR to CI Monitor, stating in the hand-off that the session is interactive, because its `mcp__cfwf__pr_checks_wait` call confirms the pass on two reads of its own.
 - Any required check failed, including a cancelled one → first count the `### CI Debugger:` status comments for that check on the PR (see below); if there are already 3, treat the PR as consistently failing (last bullet) instead of routing the check again, in every run mode, because only the PR's comment history persists between invocations. Otherwise route it to CI Debugger (the role that finds the cause and pushes a fix, or re-runs a cancelled check that needs no code change) rather than fixing it yourself, because the Orchestrator never implements directly, and post a status comment, even while other checks are still pending, because waiting for the slowest check would delay the fix by the whole CI run. Do not wait for the new run to complete. Then:
@@ -240,7 +240,7 @@ Before starting any work in a repository:
 **Checking for existing work before branching (MANDATORY):**
 
 - Check branch names in all open PRs, not just PR authors. If any open PR's `headRefName` contains the issue number, that is your work from a prior session; resume it instead of creating a new branch.
-- This only catches work that already has a PR open. A branch pushed but never turned into a PR (session died first) needs a separate check before creating a new branch: `git -C <dir> ls-remote --heads origin "*/<issue-number>-*"`. With no match, branch fresh from `main` as normal. With a match, fetch it (`mcp__git__fetch` when the git MCP server is connected, otherwise `git -C <dir> fetch origin <branch>`) and run `git -C <dir> rev-list --count origin/main..origin/<branch>`: `0` (not ahead of `main`) means branch fresh from `main`; more than `0` means check it out and continue from there instead of branching again, rebasing first if `origin/main` has advanced.
+- This only catches work that already has a PR open. A branch pushed but never turned into a PR (session died first) needs a separate check before creating a new branch: call `mcp__git__fetch`, then `mcp__git__branches` with `remote: true` and `issue` `<issue-number>`, which keeps only the branches named `<type>/<issue-number>-<name>`. With no match, check the local branches with `mcp__git__branches` and the same `issue`; if any match, stop and ask the human which, if any, to continue, and only when neither lists a match, branch fresh from `main` with `mcp__git__create_branch`. With a match, compare it against `main` with `mcp__git__compare` (`head` `origin/<branch>`, `base` `origin/main`): whether `ahead` is `0` or more, switch to it with `mcp__git__switch` instead of branching again (`mcp__git__create_branch` refuses a name that already exists locally or on `origin`), then `mcp__git__fast_forward` when `ahead` is `0`, rebasing first if `origin/main` has advanced.
 
 When you find a duplicate pair (a bot-created PR and one you authored yourself, for the same issue or branch):
 
@@ -253,14 +253,14 @@ Every `cfwf` tool that posts text takes it as a string parameter (`body`, `descr
 
 ## Command Failure Reporting (MANDATORY)
 
-When any git command fails (push, rebase, fetch, etc.), quote the exact stdout and stderr output verbatim in any issue or PR comment before posting any explanation or diagnosis. Never substitute a narrative about why a command might have failed for the actual error output. Run the failing command as its own call, then paste its output, unchanged, into the comment body of a separate `mcp__cfwf__comment_add` call:
+When any git operation fails or a git MCP tool refuses it (push, rebase, fetch, etc.), quote the exact output verbatim in any issue or PR comment before posting any explanation or diagnosis: the git output the tool returns, or the content of the output file whose path it returns. Never substitute a narrative about why an operation might have failed for the actual error output. Paste that output, unchanged, into the comment body of a separate `mcp__cfwf__comment_add` call:
 
 ```text
 mcp__cfwf__comment_add  repo: OWNER/REPO  pr: NUMBER
   body:
-  git push failed with:
+  mcp__git__push failed with:
 
-  <exact stdout and stderr of the failed command>
+  <exact git output the tool returned>
 ```
 
 AI-generated diagnoses of command failures are frequently wrong; the verbatim output is always correct and the explanation is not.
@@ -269,6 +269,6 @@ AI-generated diagnoses of command failures are frequently wrong; the verbatim ou
 
 GitHub API traffic from `cfwf` may go through an API proxy (the agent image sets it up):
 
-- **Commit and push never go through the proxy or the GitHub API, no exceptions.** Use the `git` CLI directly, always against the real `github.com` remote.
-- **Check a PR out with git**; there is no checkout command. For a review that makes no commits: `git -C <dir> fetch origin pull/<number>/head`, then `git -C <dir> switch --detach FETCH_HEAD`, run back to back so that no other fetch rewrites `FETCH_HEAD` in between. This checks out the PR head with no local branch, and works for a fork PR too. When the review is done, switch back to the branch being worked on (`git -C <dir> switch <branch>`). To add commits to a same-repository PR: fetch the head branch (`mcp__git__fetch` when the git MCP server is connected, otherwise `git -C <dir> fetch origin <headRefName>`), then `git -C <dir> switch <headRefName>`, then `git -C <dir> merge --ff-only origin/<headRefName>`; if it cannot fast-forward, stop and report it. Never create a separate review branch. A fork PR's commits live on the fork, so commits cannot be pushed to it through `origin`.
+- **Commit and push never go through the proxy or the GitHub API, no exceptions.** Use the git MCP tools (`mcp__git__commit`, `mcp__git__push`), which run git against the real `github.com` remote.
+- **Check a PR out with the git MCP tools**; there is no `cfwf` checkout tool. For a review that makes no commits: `mcp__git__switch_to_pr` with the PR `number`, which fetches the PR's head and checks it out with HEAD detached, so no local branch is left to delete, and it works for a fork PR too. When the review is done, switch back to the branch being worked on (`mcp__git__switch` with that `branch`). To add commits to a same-repository PR: `mcp__git__fetch`, then `mcp__git__switch` with the PR's `headRefName`, then `mcp__git__fast_forward`; if it refuses, the branch cannot fast-forward, so stop and report it. Never use `mcp__git__switch_to_pr` for this, because it leaves HEAD detached, and never create a separate review branch. A fork PR's commits live on the fork, so commits cannot be pushed to it through `origin`.
 - If a `cfwf` tool fails with what looks like a proxy error rather than a GitHub one, raise an issue on `credfeto/github-api-proxy` with the exact tool and arguments, the API method (if visible), and the full error message verbatim.
