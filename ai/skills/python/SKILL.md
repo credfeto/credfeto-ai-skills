@@ -142,7 +142,7 @@ A surviving mutant in code the change did not touch, including unchanged lines o
 
 - Use mutmut, configured in a `[tool.mutmut]` table in `pyproject.toml` and run with `mutmut run`. mutmut needs `fork`, so it does not run natively on Windows; there, or wherever mutmut cannot run the project's tests, use cosmic-ray instead.
 - Set `paths_to_mutate` to the production package only and `tests_dir` to the unit tests only, so `fuzz/` harnesses, integration tests and generated code are never mutated or run.
-- On a work item, mutate only the changed files: pass `mutmut run` the mutant name patterns for the modules `git diff --name-only origin/main...HEAD` lists (for example `mutmut run "mylib.parser.*"`). The scheduled full run passes no pattern.
+- On a work item, mutate only the changed files: pass `mutmut run` the mutant name patterns for the modules `mcp__git__diff` with `base: main` lists (for example `mutmut run "mylib.parser.*"`). The scheduled full run passes no pattern.
 - List the surviving mutants with `mutmut results` and show each one's change with `mutmut show <mutant name>`; the mutation score is the killed mutants (timeouts included) divided by the killed and survived mutants.
 - Add the `mutants/` folder mutmut writes, and cosmic-ray's session database, to `.gitignore`.
 - With cosmic-ray, keep its configuration in a committed TOML file, create a session with `cosmic-ray init <config> <session>`, run it with `cosmic-ray exec <config> <session>`, and report it with `cr-report <session>`. List only the changed modules as `module-path` on a work item.

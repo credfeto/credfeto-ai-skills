@@ -5,7 +5,7 @@ description: Create and manage GitHub issues correctly with the `cfwf` MCP tools
 
 # GitHub Issue Management
 
-Use the `cfwf` MCP tools to manage issues for every piece of work. Only update issues if the `cfwf` MCP server is connected and authenticated (`mcp__cfwf__auth_status` succeeds); otherwise read code and the git log for state (`mcp__git__log` when the git MCP server is connected). Always pass `repo` (`<owner>/<repo>`) explicitly.
+Use the `cfwf` MCP tools to manage issues for every piece of work. Only update issues if the `cfwf` MCP server is connected and authenticated (`mcp__cfwf__auth_status` succeeds); otherwise read code and the git log for state (`mcp__git__log`). Always pass `repo` (`<owner>/<repo>`) explicitly.
 
 ## Authentication (MANDATORY)
 
