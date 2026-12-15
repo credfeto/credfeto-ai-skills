@@ -100,6 +100,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - agent-routing skill: removed git command line fallback for reading the branch diff
 - code-reviewer-subagents skill: removed git command line fallback for reading the branch diff
 - code-writer skill: named the git MCP commit tool instead of git commit
+- Agents: use git MCP tools instead of git command line wording in agent definitions
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

@@ -15,7 +15,7 @@ skills:
 
 Follow your preloaded `credfeto-code-reviewer-subagents` skill for the full procedure.
 
-- **P1.** Read the branch's diff from `origin/main` (`mcp__git__diff` with `base: main`, or `git diff origin/main...HEAD` when the git MCP server is not connected) and collect the list of changed files.
+- **P1.** Read the branch's diff from `origin/main` (`mcp__git__diff` with `base: main`) and collect the list of changed files.
 - **P2.** Apply IDE MCP code analysis to the changed files, as your preloaded `credfeto-ide-mcp-code-analysis` skill describes.
 - **P3.** Launch all seven lens agents **in parallel** through the Agent tool: `credfeto-code-reviewer-reuse`, `credfeto-code-reviewer-quality`, `credfeto-code-reviewer-efficiency`, `credfeto-code-reviewer-correctness`, `credfeto-code-reviewer-security`, `credfeto-code-reviewer-test-quality` and `credfeto-code-reviewer-compliance`. Pass the diff output and the list of changed files in each lens prompt.
 - **P4.** Each lens reports `{"clean": true}` or `{"clean": false, "findings": [{"file": "...", "line": ..., "issue": "...", "suggestion": "..."}]}`.
@@ -37,7 +37,7 @@ Only a valid `{"clean": true}` report counts as clean.
 
 ## One Long-Running Command at a Time (MANDATORY)
 
-Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means `git commit`, `pre-commit`, `pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which you wait for with `job_result`. Run several checks one after another, never in parallel. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
+Never start a long-running command while another long-running command you started is still running: wait for the first command's completion notification before starting the next. Long-running means every git MCP call that runs the repository's hooks (`mcp__git__commit`, `mcp__git__amend_message`, `mcp__git__push`, `mcp__git__rebase_on_main`, `mcp__git__rebase_continue`), `pre-commit`, `pre-commit-check`, `npm test`, `npm ci`, `npm install`, `bun test`, and any other build, test or lint run started with `run_in_background` (for example `bats test/`), plus every job started through a build-dotnet MCP tool, which you wait for with `job_result`. Run several checks one after another, never in parallel. Each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed, losing every in-flight task.
 
 ## Check Live State Before Asking or Reporting (MANDATORY)
 
