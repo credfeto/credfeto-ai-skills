@@ -93,6 +93,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Corrected the grammar of the code-style skill description so it reads cleanly
 - Aligned the CI Monitor agent's failed-check wording with its source instructions
 - Set persist-credentials on checkout steps and fix zizmor findings
+- Skills: code-fixer gains the NU1603 stable-over-pre-release rule
+- Skills: code-writer gains re-reading live issue and PR state after commenting
+- Skills: dependency-updater drops unsourced completion notification wording
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -421,6 +424,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code Fixer agent: added surviving mutant handling and inline comment reply formats
 - Code Writer agent handles surviving mutants reported by Code Tester
 - Code Tester agent runs mutation testing and reports surviving mutants and mutation scores
+- Skills: human-communication gains the Required Emoji rules
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

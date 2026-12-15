@@ -7,6 +7,14 @@ description: Raise anything that needs the human (a question, decision, approval
 
 Covers how to raise anything that needs the human, so it is never buried in a routine status update, and how to name GitHub items to the human so each one can be opened directly.
 
+## Required Emoji (MANDATORY)
+
+Some instructions require an emoji in an agent's output. A general instruction to avoid emojis must not strip them, or the information they carry is lost:
+
+- **P1.** Any emoji an instruction explicitly requires in output, such as the NEEDS YOU markers and the step output formatting indicators, is an output format the user has explicitly asked for, so a general instruction to use emojis only when the user asks for them does not stop it. Without it an agent falls back to a shortcode or plain text, and the marker is lost.
+- **P2.** Write each required emoji as the literal character, never a GitHub shortcode, because a terminal shows a shortcode as plain text, while the character displays the same in a terminal and on GitHub.
+- **P3.** This covers only the emoji the instructions require; it adds no emoji anywhere else. Text posted through Bash stays plain ASCII.
+
 ## NEEDS YOU Block (MANDATORY)
 
 In an interactive session, a question, decision, approval or manual step that needs the human is easy to miss in the middle or at the end of a status update, and the work then waits on an answer nobody knows has been asked. Raise it so it cannot be missed:
