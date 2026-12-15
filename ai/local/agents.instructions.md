@@ -35,7 +35,7 @@ Agents are Claude Code custom agent definitions, one per named role in `ai/globa
 These rules govern how the generated agents work together. They apply in addition to `agent-roles.instructions.md`.
 
 - **Invocation by installed name.** An agent that invokes another role does so through the `Agent` tool using the installed name (`credfeto-<slug>`), e.g. Orchestrator invokes `credfeto-code-writer`, and Code Writer, Code Fixer, Code Reviewer and CI Debugger invoke `credfeto-coding-researcher`.
-- **Lens input.** Code Reviewer passes each lens agent the output of `git diff origin/main...HEAD` and the list of changed files in its prompt. Repo Auditor passes each lens agent the file list of the group being audited. Lens agents are read-only and review only what they were given, reading files for context as needed.
+- **Lens input.** Code Reviewer passes each lens agent the branch's patch from `mcp__git__diff` (`base` `main`) and the list of changed files in its prompt. Repo Auditor passes each lens agent the file list of the group being audited. Lens agents are read-only and review only what they were given, reading files for context as needed.
 - **Lens report failures.** Code Reviewer and Repo Auditor treat a lens report that is missing, a refusal, or not valid JSON in the documented shape as a failure, never as clean: re-run that lens once, and if it fails again escalate to Orchestrator naming the lens. Only a valid `{"clean": true}` report counts as clean.
 
 ## Update Rules
