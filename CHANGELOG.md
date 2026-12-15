@@ -425,7 +425,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code Writer agent handles surviving mutants reported by Code Tester
 - Code Tester agent runs mutation testing and reports surviving mutants and mutation scores
 - Skills: human-communication gains the Required Emoji rules
-- Agents and skills use the git MCP tools only; raw git CLI text removed - #107
+- Agents and skills run git only through the git MCP tools; raw git CLI text removed - #107
+- git commit dropped from long-running command lists; Changelog agent granted mcp__git__*
+- Security review reads the PR diff via mcp__git__diff and applies the security lens
+- CI Monitor calls pr_checks_wait with timeout 5
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
