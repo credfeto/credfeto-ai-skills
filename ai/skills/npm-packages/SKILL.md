@@ -44,7 +44,7 @@ Before searching for, adding or updating a package, check which registry is actu
 
 - Run every npm command as one plain command. When `package-lock.json` is not at the repo root, add `--prefix <dir>`, where `<dir>` is the relative path inside the repo holding it (e.g. `src`).
 - Run `npm ci` and `npm install` with the tool's `run_in_background`, then wait for the harness's background-task completion notification and read their output. Judge pass or fail only by the exit code that notification reports (0 is a pass, anything else a failure), never by matching text the command prints, and never use the `Monitor` tool or a poll loop to wait for it, because a poll condition that can never be met loops for ever and blocks the session. Never stop such a command part-way: only the main session stops a command, and only once it has overrun the 30-minute deadline.
-- Run only one long-running command at a time (`git commit`, `pre-commit`, `pre-commit-check` or `npm test`, plus any other build, test or lint run started with `run_in_background`): wait for the first command's completion notification before starting the next, because two at once can use most of a small host's memory and get the whole session killed.
+- Run only one long-running command at a time (`pre-commit`, `pre-commit-check` or `npm test`, plus any other build, test or lint run started with `run_in_background`, plus every git MCP call that runs the repository's hooks, such as `mcp__git__commit`): wait for the first command's completion notification before starting the next, because two at once can use most of a small host's memory and get the whole session killed.
 - Never use a `--prefix` outside the allowed directories: the `enforce-allowed-dirs` hook blocks it.
 - When a `package.json` has no `package-lock.json` beside it, run no npm command for that folder; follow Missing Lockfile below instead.
 
@@ -128,7 +128,7 @@ This section gives the JavaScript and TypeScript tool for the mutation testing p
 
 - Use StrykerJS, configured in a `stryker.config.mjs` at the package root and run with `npx stryker run`.
 - Set `mutate` to the production source only, excluding test files, `fuzz/` harnesses and generated code, so the policy's scope holds on every run.
-- On a work item, mutate only the changed files: pass the production files `git diff --name-only origin/main...HEAD` lists as a comma-separated `--mutate` argument. Keep `incremental: true` as well, so a rerun on the same branch reuses the results for mutants whose code and tests have not changed. The scheduled full run uses the configured `mutate` patterns.
+- On a work item, mutate only the changed files: pass the production files `mcp__git__diff` with `base: main` lists as a comma-separated `--mutate` argument. Keep `incremental: true` as well, so a rerun on the same branch reuses the results for mutants whose code and tests have not changed. The scheduled full run uses the configured `mutate` patterns.
 - Add the incremental file (`reports/stryker-incremental.json` by default) and the `reports/` folder the reporters write to `.gitignore`.
 - Read the mutation score and the surviving mutants from the JSON or HTML report; the console summary omits each survivor's replacement.
 - Suppress a mutant that cannot be killed only with a `// Stryker disable next-line <mutator>: <reason>` comment giving the reason, as the policy for surviving mutants requires.

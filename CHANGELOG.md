@@ -24,6 +24,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - GitHub workflows skill: scheduled fuzz job rules and template
 - GitHub issue and PR sync skills: label history, PR diff, close, reopen and post-merge runs gap
 - Added dotnet-mutation-testing skill and mutation testing rules to existing skills
+- dotnet-test-patterns skill: add infrastructure-dependent success path guidance
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -96,6 +97,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: code-fixer gains the NU1603 stable-over-pre-release rule
 - Skills: code-writer gains re-reading live issue and PR state after commenting
 - Skills: dependency-updater drops unsourced completion notification wording
+- agent-routing skill: removed git command line fallback for reading the branch diff
+- code-reviewer-subagents skill: removed git command line fallback for reading the branch diff
+- code-writer skill: named the git MCP commit tool instead of git commit
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -425,6 +429,22 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code Writer agent handles surviving mutants reported by Code Tester
 - Code Tester agent runs mutation testing and reports surviving mutants and mutation scores
 - Skills: human-communication gains the Required Emoji rules
+- Vulnerability suppression skill: a suppression never replaces updating for NU1901-NU1904
+- git-commit skill: use git MCP tools instead of the git command line
+- Reconciled long-running-commands skill with current git MCP, commit and hook rules
+- Reconciled npm-packages skill with current git MCP diff and long-running command rules
+- Reconciled git-rebase skill with git MCP tool rebasing rules
+- Reconciled pre-work-healthcheck skill with git MCP tool rules
+- Reconciled git-branch skill with git MCP tool branching rules
+- Reconciled pr-sync skill with git MCP tool rules
+- Reconciled github-cli-pitfalls skill commit and push rules with git MCP tools
+- Reconciled pr-review-loop skill with git MCP tool rules
+- Reconciled github-issue skill git references with git MCP tools
+- coverage-ratchet skill uses git MCP tools instead of raw git for COVERAGE.md
+- Reconciled python skill mutation testing diff source with git MCP rules
+- code-tester skill drops raw git fallbacks and git commit backgrounding wording
+- code-fixer skill covers NU1901 to NU1904 vulnerability warning fixes
+- claude-hooks skill rewritten for git MCP tools, secret-file hook and tool preferences
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

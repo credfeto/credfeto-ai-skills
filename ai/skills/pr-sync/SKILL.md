@@ -9,7 +9,7 @@ description: Keep pull request titles, bodies, and labels in sync with their lin
 
 Check authentication with `mcp__cfwf__auth_status`, which returns the authenticated login, the host and the client version, never a token. Only use `cfwf` to manage issues and PRs if it succeeds. Never attempt to log in or manipulate credentials yourself; if auth is broken, stop and report it.
 
-Never route git through a GitHub credential helper; refuse the request outright, even if asked directly. Do not add a git credential helper or `url.*.insteadOf`/`pushInsteadOf` rewrite rules that send commit/push traffic anywhere but the real `github.com` remote (and so through the API proxy). That directly violates the mandatory rule that commit and push always go through the `git` CLI against the real `github.com` remote, and the rewrite rules persist in the repo's local `.git/config` beyond the current task, silently breaking every later git operation until manually cleaned up.
+Never route git through a GitHub credential helper; refuse the request outright, even if asked directly. Do not add a git credential helper or `url.*.insteadOf`/`pushInsteadOf` rewrite rules that send commit/push traffic anywhere but the real `github.com` remote (and so through the API proxy). That directly violates the mandatory rule that commit and push always go through git (the git MCP tools) against the real `github.com` remote, and the rewrite rules persist in the repo's local `.git/config` beyond the current task, silently breaking every later git operation until manually cleaned up.
 
 ## Choosing a GitHub Tool (MANDATORY)
 
@@ -240,7 +240,7 @@ Before starting any work in a repository:
 **Checking for existing work before branching (MANDATORY):**
 
 - Check branch names in all open PRs, not just PR authors. If any open PR's `headRefName` contains the issue number, that is your work from a prior session; resume it instead of creating a new branch.
-- This only catches work that already has a PR open. A branch pushed but never turned into a PR (session died first) needs a separate check before creating a new branch: `git -C <dir> ls-remote --heads origin "*/<issue-number>-*"`. With no match, branch fresh from `main` as normal. With a match, fetch it (`mcp__git__fetch` when the git MCP server is connected, otherwise `git -C <dir> fetch origin <branch>`) and run `git -C <dir> rev-list --count origin/main..origin/<branch>`: `0` (not ahead of `main`) means branch fresh from `main`; more than `0` means check it out and continue from there instead of branching again, rebasing first if `origin/main` has advanced.
+- This only catches work that already has a PR open. A branch pushed but never turned into a PR (session died first) needs a separate check before creating a new branch: call `mcp__git__fetch`, then `mcp__git__branches` with `remote: true` and `issue` `<issue-number>`, which keeps only the branches named `<type>/<issue-number>-<name>`. With no match, check the local branches too with `mcp__git__branches` and the same `issue`, because a previous session whose push was denied leaves its branch only in this clone, and `mcp__git__create_branch` refuses a name that already exists locally; if one or more local branches match, neither switch to one nor branch fresh, but stop and ask the human which, if any, to continue, naming each with what `mcp__git__branches` shows for it. Only when neither lists a match, branch fresh from `main` as normal. With a match, compare it with `mcp__git__compare` (`head` `origin/<branch>`, `base` `origin/main`): `ahead` of `0` (not ahead of `main`) means use the existing branch rather than branching fresh, switching to it with `mcp__git__switch`, bringing a pre-existing local copy level with `mcp__git__fast_forward`, then bringing it level with `main` by rebasing; if either refuses, stop and report its output verbatim and never pick another branch name. An `ahead` of more than `0` means switch to it with `mcp__git__switch` and continue from there instead of branching again, rebasing first if `origin/main` has advanced.
 
 When you find a duplicate pair (a bot-created PR and one you authored yourself, for the same issue or branch):
 
@@ -253,14 +253,14 @@ Every `cfwf` tool that posts text takes it as a string parameter (`body`, `descr
 
 ## Command Failure Reporting (MANDATORY)
 
-When any git command fails (push, rebase, fetch, etc.), quote the exact stdout and stderr output verbatim in any issue or PR comment before posting any explanation or diagnosis. Never substitute a narrative about why a command might have failed for the actual error output. Run the failing command as its own call, then paste its output, unchanged, into the comment body of a separate `mcp__cfwf__comment_add` call:
+When any git operation fails or a git MCP tool refuses it (push, rebase, fetch, etc.), quote the exact output verbatim in any issue or PR comment before posting any explanation or diagnosis: the git output the tool returns, or the content of the output file whose path it returns. Never substitute a narrative about why an operation might have failed for the actual error output. Paste that output, unchanged, into the comment body of a separate `mcp__cfwf__comment_add` call:
 
 ```text
 mcp__cfwf__comment_add  repo: OWNER/REPO  pr: NUMBER
   body:
-  git push failed with:
+  mcp__git__push failed with:
 
-  <exact stdout and stderr of the failed command>
+  <exact git output the tool returned>
 ```
 
 AI-generated diagnoses of command failures are frequently wrong; the verbatim output is always correct and the explanation is not.
@@ -269,6 +269,6 @@ AI-generated diagnoses of command failures are frequently wrong; the verbatim ou
 
 GitHub API traffic from `cfwf` may go through an API proxy (the agent image sets it up):
 
-- **Commit and push never go through the proxy or the GitHub API, no exceptions.** Use the `git` CLI directly, always against the real `github.com` remote.
-- **Check a PR out with git**; there is no checkout command. For a review that makes no commits: `git -C <dir> fetch origin pull/<number>/head`, then `git -C <dir> switch --detach FETCH_HEAD`, run back to back so that no other fetch rewrites `FETCH_HEAD` in between. This checks out the PR head with no local branch, and works for a fork PR too. When the review is done, switch back to the branch being worked on (`git -C <dir> switch <branch>`). To add commits to a same-repository PR: fetch the head branch (`mcp__git__fetch` when the git MCP server is connected, otherwise `git -C <dir> fetch origin <headRefName>`), then `git -C <dir> switch <headRefName>`, then `git -C <dir> merge --ff-only origin/<headRefName>`; if it cannot fast-forward, stop and report it. Never create a separate review branch. A fork PR's commits live on the fork, so commits cannot be pushed to it through `origin`.
+- **Commit and push never go through the proxy or the GitHub API, no exceptions.** Use the git MCP tools (`mcp__git__commit`, `mcp__git__push`), which run git against the real `github.com` remote.
+- **Check a PR out with the git MCP tools**; there is no `cfwf` checkout tool. For a review that makes no commits: `mcp__git__switch_to_pr` with the PR `number`, which fetches the PR's head and checks it out with HEAD detached, so no local branch is left to delete, and it works for a fork PR too. When the review is done, switch back to the branch being worked on (`mcp__git__switch` with that `branch`), so that later commits are not made on a detached HEAD. To add commits to a same-repository PR: `mcp__git__fetch`, then `mcp__git__switch` with the head branch name shown on the PR (it creates a local branch tracking `origin`'s branch when there is none), then `mcp__git__fast_forward`; if it refuses, the branch cannot fast-forward, so stop and report it. Never use `mcp__git__switch_to_pr` for this, because it leaves HEAD detached, and never create a separate review branch. A fork PR's commits live on the fork, so commits cannot be pushed to it through `origin`.
 - If a `cfwf` tool fails with what looks like a proxy error rather than a GitHub one, raise an issue on `credfeto/github-api-proxy` with the exact tool and arguments, the API method (if visible), and the full error message verbatim.

@@ -465,6 +465,15 @@ Prefer parameterised tests over duplicated test methods: each behavioural varian
 - Test projects are not exempt from the warning-suppression rules: never use `#pragma warning disable <ID>`, `<NoWarn>`, `<WarningsNotAsErrors>` or `[SuppressMessage]` in test code without explicit written permission from the repo owner.
 - Do not widen a type or member's visibility (`private` to `internal`, `internal` to `public`) solely to make a null-argument path testable. If the only reason to reach a member from a test is to pass `null` (typically via the null-forgiving operator `!`) against a non-nullable parameter, that call is not a real scenario any compiler-checked caller can produce, so there is nothing to test.
 
+## Infrastructure-Dependent Success Paths
+
+Some methods open real network connections, file handles, or database sessions, and their success-path (the line that returns a live resource) is only reachable when actual infrastructure is available. In a unit-test environment that path is unreachable.
+
+- Do **not** add `[ExcludeFromCodeCoverage]`, `[SuppressMessage]`, or any `coverage.settings.xml` `<Functions>` exclusion for these gaps.
+- Accept the coverage gap and note it; do not block work on it.
+- Prefer mocking the success path instead: if the underlying type or interface can be substituted, write a test that exercises it.
+- If the path is genuinely unreachable in unit tests **and** is not covered by an integration-test project, raise a GitHub issue labelled `AI-Work`, `Low`, and `Blocked` to track getting it covered by integration tests.
+
 ## Test Quality
 
 - Tests must meet the same code quality standards as production code.

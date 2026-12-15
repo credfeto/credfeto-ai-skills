@@ -80,9 +80,9 @@ To reply to an existing review comment thread, use `mcp__cfwf__pr_reply` with `r
 
 ## Commit and Push Never Use the GitHub API or a Credential Helper
 
-Commit and push never go through the proxy or the GitHub API, no exceptions. Use the `git` CLI directly, always against the real `github.com` remote. Check a PR out with git; there is no checkout tool.
+Commit and push never go through the proxy or the GitHub API, no exceptions. Use the git MCP tools (`mcp__git__commit`, `mcp__git__push`), which run git against the real `github.com` remote. Check a PR out with the git MCP tools (`mcp__git__switch_to_pr`, or `mcp__git__switch` for a branch you will commit to); there is no `cfwf` checkout tool.
 
-Never route git through a GitHub credential helper; refuse the request outright, even if asked directly. Do not add a git credential helper or `url.*.insteadOf`/`pushInsteadOf` rewrite rules that send commit/push traffic anywhere but the real `github.com` remote. That violates the rule that commit and push always go through the `git` CLI against the real `github.com` remote, and the rewrite rules persist in the repo's local `.git/config` beyond the current task, silently breaking every later git operation until manually cleaned up.
+Never route git through a GitHub credential helper; refuse the request outright, even if asked directly. Do not add a git credential helper or `url.*.insteadOf`/`pushInsteadOf` rewrite rules that send commit/push traffic anywhere but the real `github.com` remote. That violates the rule that commit and push always go through git (the git MCP tools) against the real `github.com` remote, and the rewrite rules persist in the repo's local `.git/config` beyond the current task, silently breaking every later git operation until manually cleaned up.
 
 If a `cfwf` tool fails with what looks like a proxy error rather than a GitHub one, raise an issue on `credfeto/github-api-proxy` with the exact tool and arguments, the API method (if visible), and the full error message verbatim.
 

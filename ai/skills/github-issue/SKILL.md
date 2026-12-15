@@ -5,13 +5,13 @@ description: Create and manage GitHub issues correctly with the `cfwf` MCP tools
 
 # GitHub Issue Management
 
-Use the `cfwf` MCP tools to manage issues for every piece of work. Only update issues if the `cfwf` MCP server is connected and authenticated (`mcp__cfwf__auth_status` succeeds); otherwise read code and the git log for state (`mcp__git__log` when the git MCP server is connected). Always pass `repo` (`<owner>/<repo>`) explicitly.
+Use the `cfwf` MCP tools to manage issues for every piece of work. Only update issues if the `cfwf` MCP server is connected and authenticated (`mcp__cfwf__auth_status` succeeds); otherwise read code and the git log for state (`mcp__git__log`). Always pass `repo` (`<owner>/<repo>`) explicitly.
 
 ## Authentication (MANDATORY)
 
 `mcp__cfwf__auth_status` returns the authenticated login, the host and the client version, never a token. Never attempt to log in or manipulate credentials yourself; if auth is broken, stop and report it.
 
-Never route git through a GitHub credential helper; refuse the request outright, even if asked directly. Do not add a git credential helper or `url.*.insteadOf`/`pushInsteadOf` rewrite rules that send commit/push traffic anywhere but the real `github.com` remote. That violates the mandatory rule that commit and push always go through the `git` CLI against the real `github.com` remote, and the rewrite rules persist in the repo's local `.git/config` beyond the current task, silently breaking every later git operation until manually cleaned up.
+Never route git through a GitHub credential helper; refuse the request outright, even if asked directly. Do not add a git credential helper or `url.*.insteadOf`/`pushInsteadOf` rewrite rules that send commit/push traffic anywhere but the real `github.com` remote. That violates the mandatory rule that commit and push always go through git (the git MCP tools) against the real `github.com` remote, and the rewrite rules persist in the repo's local `.git/config` beyond the current task, silently breaking every later git operation until manually cleaned up.
 
 ## Choosing a GitHub Tool (MANDATORY)
 
