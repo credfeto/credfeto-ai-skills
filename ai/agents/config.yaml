@@ -12,11 +12,11 @@
 # the changelog, use git or research, so a sub-agent can use them as well as
 # the top-level session. The Orchestrator and every agent with a build MCP
 # grant hold all three build MCPs and the changelog MCP; the Changelog agent
-# holds the changelog MCP. Every agent holding mcp__kb__* preloads the
+# holds the changelog MCP and the git MCP. Every agent holding mcp__kb__* preloads the
 # credfeto-learnings-capture skill, which says when to use it, and every agent
 # holding any mcp__cfwf__ tool preloads credfeto-github-cli-pitfalls.
 # build-node and build-python are placeholders until those servers ship, and
-# changelog, git and kb are placeholders until those servers are registered.
+# changelog and kb are placeholders until those servers are registered.
 # Revisit these grants when the full workflow and build MCP servers ship:
 # narrow them per agent, and drop the matching Bash use where the MCP replaces
 # it.
@@ -355,7 +355,7 @@ ci-debugger:
 changelog:
   name: "Changelog"
   model: haiku
-  tools: [Bash, Read, "mcp__changelog__*", ToolSearch]
+  tools: [Bash, Read, "mcp__changelog__*", "mcp__git__*", ToolSearch]
   skills:
     - credfeto-changelog
 
