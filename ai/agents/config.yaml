@@ -40,9 +40,12 @@
 # (ai/global/code-quality.instructions.md), including the Orchestrator, which
 # applies it itself during the review loop. The grants are harmless where no
 # IDE server is connected. Code Writer and Code Tester, which hold no
-# mcp__cfwf__* grant, get only mcp__cfwf__comment_add, so they can comment on
-# the PR naming an unavailable IDE MCP, as credfeto-ide-mcp-code-analysis
-# requires, without the rest of the workflow MCP.
+# mcp__cfwf__* grant, get mcp__cfwf__comment_add, so they can comment on the
+# PR naming an unavailable IDE MCP, as credfeto-ide-mcp-code-analysis
+# requires, without the rest of the workflow MCP. Code Tester also gets
+# mcp__cfwf__issue_search and mcp__cfwf__issue_comments, because its preloaded
+# credfeto-long-running-commands skill has it find and read the allowlist
+# tracking issue before commenting on it.
 
 # The mechanical roles (changelog, committer, pr-submitter, ci-monitor and
 # code-tester) are not granted the Skill tool: their preloaded skills hold
@@ -143,6 +146,8 @@ code-tester:
     - "mcp__rider__*"
     - "mcp__webstorm__*"
     - "mcp__cfwf__comment_add"
+    - "mcp__cfwf__issue_search"
+    - "mcp__cfwf__issue_comments"
     - "mcp__build-dotnet__*"
     - "mcp__build-node__*"
     - "mcp__build-python__*"
