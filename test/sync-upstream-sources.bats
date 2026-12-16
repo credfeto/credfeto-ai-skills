@@ -403,6 +403,50 @@ fail_git_on() {
     assert_row_fails_with "a manifest cell is empty or holds a tab" "$(row owner/repo "${ONE}" "a	b.md" a.md)"
 }
 
+@test "a last row without a leading pipe fails and changes nothing" {
+    upstream_file owner/repo "${ONE}" a.md 'a'
+    write_manifest "$(row owner/repo "${ONE}" a.md a.md)" "\`owner/repo\` | \`${ONE}\` | \`a.md\` | \`b.md\` | MIT |"
+
+    assert_fails_unchanged "sources.md:8: a manifest row must start with |"
+    [ ! -s "${FAKE_GIT_LOG}" ]
+}
+
+@test "a middle row without a leading pipe fails and removes no vendored folder" {
+    upstream_file owner/repo "${ONE}" a.md 'a'
+    upstream_file other/repo "${ONE}" b.md 'b'
+    write_manifest "$(row owner/repo "${ONE}" a.md a.md)" \
+        "owner/repo | ${ONE} | a.md | c.md | MIT" \
+        "$(row other/repo "${ONE}" b.md b.md)"
+    mkdir -p "${DEST}/other-repo"
+    printf 'vendored' >"${DEST}/other-repo/b.md"
+
+    assert_fails_unchanged "sources.md:8: a manifest row must start with |"
+    [ "$(cat "${DEST}/other-repo/b.md")" = "vendored" ]
+    [ ! -s "${FAKE_GIT_LOG}" ]
+}
+
+@test "a block of rows after a blank line fails and removes no vendored folder" {
+    upstream_file owner/repo "${ONE}" a.md 'a'
+    upstream_file other/repo "${ONE}" b.md 'b'
+    write_manifest "$(row owner/repo "${ONE}" a.md a.md)" "" "$(row other/repo "${ONE}" b.md b.md)"
+    mkdir -p "${DEST}/other-repo"
+    printf 'vendored' >"${DEST}/other-repo/b.md"
+
+    assert_fails_unchanged "sources.md:9: a | row after the end of the manifest table"
+    [ "$(cat "${DEST}/other-repo/b.md")" = "vendored" ]
+    [ ! -s "${FAKE_GIT_LOG}" ]
+}
+
+@test "prose holding a pipe, but not starting with one, after the table is not taken for a row" {
+    one_file_manifest
+    printf 'Text with `a | b` inside.\n' >>"${MANIFEST}"
+
+    run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"
+
+    [ "${status}" -eq 0 ]
+    [ -f "${DEST}/owner-repo/a.md" ]
+}
+
 @test "a repository that is not owner/name fails" {
     local repository
     for repository in owner owner/repo/extra /repo owner/ -owner/repo owner/-repo .owner/repo owner/.repo "own er/repo" 'owner/repo;id' 'owner/rép'; do
