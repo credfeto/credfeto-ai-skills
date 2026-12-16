@@ -2,9 +2,10 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2016 # the backticks in the skill text are literal characters, not command substitution
 # Covers .github/scripts/check-no-shell-git.sh, which fails when a skill holds
-# a !`command` line (run as a shell command when the skill loads) or a
-# Bash(git rule in its allowed-tools frontmatter. Each case builds its skills
-# in a temporary folder, so the real ai/skills is only read by the last case.
+# a !`command` line or a code block fenced with ```! or ~~~! (each run as a
+# shell command when the skill loads) or a Bash(git rule in its allowed-tools
+# frontmatter. Each case builds its skills in a temporary folder, so the real
+# ai/skills is only read by the last two cases.
 
 bats_require_minimum_version 1.5.0
 
@@ -75,6 +76,69 @@ description: Runs a command on load.' '(!`whoami`)'
 @test "a ! written as inline code, such as the null-forgiving operator, passes" {
     write_skill nullable 'name: credfeto-nullable
 description: Mentions an operator.' 'the null-forgiving operator `!`) against a non-nullable parameter, then `private`'
+
+    assert_passes "${SKILLS}"
+}
+
+@test "a code block fenced with \`\`\`! fails" {
+    write_skill block 'name: credfeto-block
+description: Runs git on load.' '```!
+git status
+```'
+
+    assert_fails_with "SKILL.md:8: shell block run on load: \`\`\`!" "${SKILLS}"
+}
+
+@test "indented, longer, spaced and tilde ! fences fail" {
+    write_skill fences 'name: credfeto-fences
+description: Runs commands on load.' '   ```!
+id
+   ```
+
+````!
+id
+````
+
+``` !bash
+id
+```
+
+~~~!
+id
+~~~
+
+	~~~~ !
+id
+	~~~~'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"SKILL.md:8: shell block run on load:    \`\`\`!"* ]]
+    [[ "${output}" == *"SKILL.md:12: shell block run on load: \`\`\`\`!"* ]]
+    [[ "${output}" == *"SKILL.md:16: shell block run on load: \`\`\` !bash"* ]]
+    [[ "${output}" == *"SKILL.md:20: shell block run on load: ~~~!"* ]]
+    [[ "${output}" == *"SKILL.md:24: shell block run on load: "$'\t'"~~~~ !"* ]]
+    [[ "${output}" == *"Found 5 line(s)"* ]]
+}
+
+@test "a fence with no info string or another info string passes" {
+    write_skill fenced 'name: credfeto-fenced
+description: Shows examples.' '```
+plain
+```
+
+```bash
+echo hello
+```
+
+```markdown
+Text with a ! in it.
+```
+
+~~~text
+more
+~~~'
 
     assert_passes "${SKILLS}"
 }
@@ -228,4 +292,11 @@ description: Clean.' 'Body.'
     cd "${REPO_DIR}"
 
     assert_passes ai/skills
+}
+
+@test "the security-review skill, which holds a markdown fence, passes" {
+    cd "${REPO_DIR}"
+    grep -q '^```markdown$' ai/skills/security-review/SKILL.md
+
+    assert_passes ai/skills/security-review
 }
