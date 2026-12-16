@@ -454,6 +454,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill credfeto-code-style: exempt MSBuild project files from the list sort order comment rule
 - Skill credfeto-dotnet-coding-conventions: exempt MSBuild project files from sort order comments
 - Rebase Agent captures the branch diff before rebasing to report if the PR's changes differ
+- TBD - to be finalized after review
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
