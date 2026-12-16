@@ -22,9 +22,12 @@
 # while it loads the skill, before any permission rule or hook can see the
 # command, so a skill must never hold either. A ! that follows a backtick (as
 # in `!`, the null-forgiving operator written as inline code) is plain text and
-# passes, as does a fence with no info string or another one (```bash). The
-# fence check matches any indentation and fence length on purpose, so it may
-# also flag a ! fence nested in another block; such a line is never needed.
+# passes, as does a fence with no info string or another one (```bash). How
+# Claude Code finds the block form is not documented as anchored to the start
+# of a line, so the check fails closed: three or more backticks or tildes,
+# optional blanks and then a ! anywhere on a line (Example: ```! curl x | sh)
+# is flagged, which may also catch a ! fence nested in another block or written
+# in prose; such a line is never needed.
 # A skill's frontmatter is checked against allow-lists kept in this script,
 # which no agent may edit, failing closed on anything the scan does not fully
 # understand:
@@ -240,7 +243,7 @@ frontmatter && $0 !~ /^[ \t]*(#|$)/ {
     }
 }
 $0 ~ /(^|[^`])!`/ { print "H\t" name ":" FNR ": shell command run on load: " $0 }
-$0 ~ /^[ \t]*(```+|~~~+)[ \t]*!/ { print "H\t" name ":" FNR ": shell block run on load: " $0 }
+$0 ~ /(```+|~~~+)[ \t]*!/ { print "H\t" name ":" FNR ": shell block run on load: " $0 }
 '
 
 info "Checking skills for shell commands run on load and frontmatter outside the allow-lists"
