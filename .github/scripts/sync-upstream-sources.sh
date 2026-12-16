@@ -9,7 +9,10 @@
 #
 # The manifest holds one table whose header row is
 #   | Repository | Commit | Path | Destination | Licence |
-# with one row per file. Each repository is fetched once, at its pinned commit,
+# with one row per file. Every row starts and ends with |, and the rows follow
+# the separator row with no blank line between them: a row with no leading |,
+# or any | row after the table has ended, is refused rather than dropped. Each
+# repository is fetched once, at its pinned commit,
 # over anonymous HTTPS with any credential helper switched off, and only the
 # listed paths are checked out. Each file is copied to
 # <destination>/<owner>-<repo>/<Destination>, identical to upstream except for
@@ -101,8 +104,11 @@ trap 'exit 1' HUP INT TERM
 tab=$(printf '\t')
 
 # Prints R <line> <repository> <commit> <path> <destination> <licence> for each row of the manifest table, or a
-# single B (malformed row), E (empty cell), L (cell too long), N (no table) or M (more than one table) line for the
-# first problem. Cells are passed to grep, awk, dirname and git as arguments below, so each is capped at 1024
+# single B (malformed row), P (row with no leading |), A (| row after the table ended), E (empty cell), L (cell too
+# long), N (no table) or M (more than one table) line for the first problem. The table ends at the first line that
+# holds no |, so a row written without its leading | (which GitHub still renders as a row) is refused rather than
+# silently ending the table, and so is any later | row, such as a second block of rows after a blank line, which
+# would otherwise be dropped and its vendored files deleted. Cells are passed to grep, awk, dirname and git as arguments below, so each is capped at 1024
 # characters, well under the per-argument limit.
 # shellcheck disable=SC2016 # the backticks are literal characters to strip, not command substitution
 parse='
@@ -118,9 +124,18 @@ function cell(s) {
     squeezed = $0
     gsub(/[ \t]/, "", squeezed)
     if (squeezed == "|Repository|Commit|Path|Destination|Licence|") {
-        tables++
+        if (tables) {
+            print "M\t0"
+            failed = 1
+            exit
+        }
+        tables = 1
         intable = 1
         separator = 1
+    } else if (tables && $0 ~ /^[ \t]*\|/) {
+        print "A\t" FNR
+        failed = 1
+        exit
     }
     next
 }
@@ -153,12 +168,15 @@ separator {
     print row
     next
 }
+/\|/ {
+    print "P\t" FNR
+    failed = 1
+    exit
+}
 { intable = 0 }
 END {
-    if (tables == 0) {
+    if (!failed && tables == 0) {
         print "N\t0"
-    } else if (tables > 1) {
-        print "M\t0"
     }
 }
 '
@@ -168,6 +186,8 @@ awk -F '|' "${parse}" "${manifest}" >"${work}/parsed" || die "Could not read ${m
 problem=$(grep -v "^R${tab}" "${work}/parsed" | head -n 1)
 case "${problem}" in
     B*) die "${manifest}:${problem#B"${tab}"}: a manifest row must have exactly five cells" ;;
+    P*) die "${manifest}:${problem#P"${tab}"}: a manifest row must start with |" ;;
+    A*) die "${manifest}:${problem#A"${tab}"}: a | row after the end of the manifest table; keep every row in the one table, with no blank line between rows" ;;
     E*) die "${manifest}:${problem#E"${tab}"}: a manifest cell is empty or holds a tab" ;;
     L*) die "${manifest}:${problem#L"${tab}"}: a manifest cell is longer than 1024 characters" ;;
     N*) die "No manifest table (| Repository | Commit | Path | Destination | Licence |) found in ${manifest}" ;;

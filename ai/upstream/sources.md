@@ -16,6 +16,8 @@ trailing-whitespace and end-of-file-fixer commit hooks would do, so a commit aft
 
 - A pin moves only through a reviewed change to this file, so every upstream text change is visible in that pull
   request before a skill can use it.
+- Every row starts and ends with `|`, and the rows follow one another with no blank line between them. A row with no
+  leading `|`, or any `|` row after the table ends, is refused rather than silently dropped.
 - One row per file; a folder or a symbolic link is refused. Every row for the same repository gives the same commit.
 - The commit is a full 40-character lower-case hex SHA.
 - Path is the file's path in the upstream repository. Destination is where it lands inside that repository's folder.
