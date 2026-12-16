@@ -230,6 +230,49 @@ description: Clean.' 'Body.'
     assert_fails_with "${odd}/skill/SKILL.md:4: shell command run on load" "${odd}"
 }
 
+@test "a newline in a folder name is escaped, so each problem stays one whole annotation" {
+    local odd="${BATS_TEST_TMPDIR}/sk"$'\n'"ills"
+    mkdir -p "${odd}/skill"
+    printf -- '---\nname: credfeto-newline\n---\n!`id`\n' > "${odd}/skill/SKILL.md"
+
+    run sh "${SCRIPT}" "${odd}"
+
+    [ "${status}" -ne 0 ]
+    local expected="::error::❌ ${BATS_TEST_TMPDIR}/sk\\nills/skill/SKILL.md:4: shell command run on load: !\`id\`"
+    local line found=0
+    for line in "${lines[@]}"; do
+        [ "${line}" = "${expected}" ] && found=1
+    done
+    [ "${found}" -eq 1 ]
+    [[ "${output}" == *"Found 1 line(s)"* ]]
+}
+
+@test "a clean line of about 200 KB is scanned and passes" {
+    mkdir -p "${SKILLS}/large"
+    {
+        printf -- '---\nname: credfeto-large\n---\n'
+        head -c 200000 /dev/zero | tr '\0' a
+        printf '\n'
+    } > "${SKILLS}/large/SKILL.md"
+
+    assert_passes "${SKILLS}"
+}
+
+@test "a !\`command\` at the end of a line of about 200 KB fails" {
+    mkdir -p "${SKILLS}/large"
+    {
+        printf -- '---\nname: credfeto-large\n---\n'
+        head -c 200000 /dev/zero | tr '\0' a
+        printf '!`id`\n'
+    } > "${SKILLS}/large/SKILL.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"large/SKILL.md:4: shell command run on load: aaaa"*"a!\`id\`"* ]]
+    [[ "${output}" == *"Found 1 line(s)"* ]]
+}
+
 @test "a folder name with a leading - is read as a folder, not an option" {
     mkdir -p "${BATS_TEST_TMPDIR}/-name/skill"
     printf -- '---\nname: credfeto-dash\n---\n!`id`\n' > "${BATS_TEST_TMPDIR}/-name/skill/SKILL.md"
