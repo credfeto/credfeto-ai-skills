@@ -223,7 +223,7 @@ while IFS="${tab}" read -r kind line repository commit path target licence; do
         if grep -q -F -x -e "${folder}" "${work}/folders"; then
             die "${where}: ${repository} would share the folder ${folder} with another repository"
         fi
-        printf '%s %s\n' "${repository}" "${commit}" >>"${work}/pins"
+        printf '%s %s %s\n' "${repository}" "${commit}" "${folder}" >>"${work}/pins"
         printf '%s\n' "${folder}" >>"${work}/folders"
     elif [ "${pinned}" != "${commit}" ]; then
         die "${where}: ${repository} is pinned to ${pinned} on an earlier row, not ${commit}"
@@ -300,8 +300,7 @@ copy_rows() {
 info "Syncing upstream sources listed in ${manifest} into ${destination}"
 
 # The functions read rows into repository, commit, path and target, so this loop uses names of its own.
-while read -r source source_commit; do
-    source_folder="${source%%/*}-${source#*/}"
+while read -r source source_commit source_folder; do
     fetch_repository "${source}" "${source_commit}" "${source_folder}"
     copy_rows "${source}" "${source_folder}"
 done <"${work}/pins"
