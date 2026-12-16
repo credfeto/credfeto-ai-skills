@@ -14,10 +14,11 @@
 # grant hold all three build MCPs and the changelog MCP; the Changelog agent
 # holds the changelog MCP, only mcp__git__diff, the one git operation its
 # role text names, because it never commits, and only mcp__cfwf__pr_status,
-# the one workflow tool its live-state check names. Every agent holding
-# mcp__kb__* preloads the credfeto-learnings-capture skill, which says when to
-# use it, and every agent holding any mcp__cfwf__ tool preloads
-# credfeto-github-cli-pitfalls.
+# the one workflow tool its live-state check names. The Committer likewise
+# holds only mcp__cfwf__pr_status, the one workflow tool its live-state check
+# names. Every agent holding mcp__kb__* preloads the
+# credfeto-learnings-capture skill, which says when to use it, and every agent
+# holding any mcp__cfwf__ tool preloads credfeto-github-cli-pitfalls.
 # All of these servers are registered in the managed MCP configuration.
 # The grants are still broad: narrow them per agent, and drop the matching
 # Bash use where the MCP replaces it.
@@ -44,7 +45,10 @@
 # requires, without the rest of the workflow MCP. Code Tester also gets
 # mcp__cfwf__issue_search and mcp__cfwf__issue_comments, because its preloaded
 # credfeto-long-running-commands skill has it find and read the allowlist
-# tracking issue before commenting on it. Code Writer also gets
+# tracking issue before commenting on it, and mcp__cfwf__issue_view and
+# mcp__cfwf__pr_status, because its live-state check has it re-read the
+# labels of the issue or PR it commented on (mcp__cfwf__issue_comments
+# already reads the comments of either). Code Writer also gets
 # mcp__cfwf__issue_view, mcp__cfwf__issue_comments, mcp__cfwf__pr_view,
 # mcp__cfwf__pr_comments and mcp__cfwf__repo_file, because it reads the issue
 # and plan it implements, checks the issue or PR for a ### Coding Researcher
@@ -158,6 +162,8 @@ code-tester:
     - "mcp__cfwf__comment_add"
     - "mcp__cfwf__issue_search"
     - "mcp__cfwf__issue_comments"
+    - "mcp__cfwf__issue_view"
+    - "mcp__cfwf__pr_status"
     - "mcp__build-dotnet__*"
     - "mcp__build-node__*"
     - "mcp__build-python__*"
@@ -386,9 +392,10 @@ changelog:
 committer:
   name: "Committer"
   model: haiku
-  tools: [Bash, "mcp__git__*", ToolSearch]
+  tools: [Bash, "mcp__cfwf__pr_status", "mcp__git__*", ToolSearch]
   skills:
     - credfeto-git-commit
+    - credfeto-github-cli-pitfalls
 
 pr-submitter:
   name: "PR Submitter"
