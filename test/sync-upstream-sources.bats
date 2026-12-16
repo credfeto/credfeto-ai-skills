@@ -433,22 +433,46 @@ fail_git_on() {
     done
 }
 
-@test "a destination with a .claude or .git segment fails, in any letter case" {
+@test "a destination with a .claude segment or a segment starting with .git fails, in any letter case" {
     local bad
-    for bad in .claude/commands/a.md commands/.claude/a.md .Claude/a.md .claude .git/hooks/pre-commit a/.GIT/config; do
-        assert_row_fails_with "destination must not have a .claude or .git segment: ${bad}" "$(row owner/repo "${ONE}" a.md "${bad}")"
+    for bad in .claude/commands/a.md commands/.claude/a.md .Claude/a.md .claude .git/hooks/pre-commit a/.GIT/config .github/a.md; do
+        assert_row_fails_with "destination must not have a .claude segment or a segment starting with .git: ${bad}" "$(row owner/repo "${ONE}" a.md "${bad}")"
     done
 }
 
-@test "a destination that only starts with .claude or .git as part of a name is allowed" {
+@test "a destination that is git configuration fails and leaves the destination unchanged" {
+    local bad
+    for bad in .gitignore .gitattributes sub/.gitmodules .GitIgnore; do
+        one_file_manifest "${bad}"
+        assert_fails_unchanged "destination must not have a .claude segment or a segment starting with .git: ${bad}"
+    done
+}
+
+@test "a destination that is a CLAUDE.md or CLAUDE.local.md file or folder fails and leaves the destination unchanged" {
+    local bad
+    for bad in CLAUDE.md sub/claude.md CLAUDE.local.md sub/Claude.Local.md claude.md/a.md; do
+        one_file_manifest "${bad}"
+        assert_fails_unchanged "destination must not have a CLAUDE.md or CLAUDE.local.md segment: ${bad}"
+    done
+}
+
+@test "a destination whose name only contains .claude, .git or CLAUDE.md as part of a name is allowed" {
     upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md .claudex/a.md)" "$(row owner/repo "${ONE}" a.md .gitignore)"
+    write_manifest "$(row owner/repo "${ONE}" a.md .claudex/a.md)" \
+        "$(row owner/repo "${ONE}" a.md claude-notes.md)" \
+        "$(row owner/repo "${ONE}" a.md gitlab.md)" \
+        "$(row owner/repo "${ONE}" a.md x.gitignore)" \
+        "$(row owner/repo "${ONE}" a.md xclaude.md)" \
+        "$(row owner/repo "${ONE}" a.md claude.mdx)" \
+        "$(row owner/repo "${ONE}" a.md CLAUDE.local.md.txt)"
 
     run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"
 
     [ "${status}" -eq 0 ]
-    [ -f "${DEST}/owner-repo/.claudex/a.md" ]
-    [ -f "${DEST}/owner-repo/.gitignore" ]
+    local name
+    for name in .claudex/a.md claude-notes.md gitlab.md x.gitignore xclaude.md claude.mdx CLAUDE.local.md.txt; do
+        [ -f "${DEST}/owner-repo/${name}" ]
+    done
 }
 
 @test "a licence that is not an SPDX identifier fails" {
