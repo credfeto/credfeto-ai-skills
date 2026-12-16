@@ -25,7 +25,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - GitHub issue and PR sync skills: label history, PR diff, close, reopen and post-merge runs gap
 - Added dotnet-mutation-testing skill and mutation testing rules to existing skills
 - dotnet-test-patterns skill: add infrastructure-dependent success path guidance
-- TBD - to be finalized after review
+- credfeto-security-review skill with Cloudflare and OWASP guidance, using the git MCP tools
+- Pinned upstream security sources under ai/upstream/, synced by a script the reconcile workflow runs
+- CI guard fails any skill that runs shell on load or allows raw git permissions in Bash
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -456,6 +458,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill credfeto-code-style: exempt MSBuild project files from the list sort order comment rule
 - Skill credfeto-dotnet-coding-conventions: exempt MSBuild project files from sort order comments
 - Rebase Agent captures the branch diff before rebasing to report if the PR's changes differ
+- Code Writer, Code Tester and Committer agents gained the cfwf read tools they need (#112, #113)
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
