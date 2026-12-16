@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks that no skill runs shell commands or raw git when it is loaded.
+# Checks that no skill runs shell commands when it is loaded or grants Bash.
 #
 # Usage: check-no-shell-git.sh <directory>...
 #
@@ -13,13 +13,12 @@
 # passes, as does a fence with no info string or another one (```bash). The
 # fence check matches any indentation and fence length on purpose, so it may
 # also flag a ! fence nested in another block; such a line is never needed.
-# A Bash grant in a skill's allowed-tools frontmatter (the key may be quoted)
-# that could pre-approve raw git for the skill is refused, because agents run
-# git only through the git MCP tools: a bare Bash, a Bash() whose specifier is
-# empty or starts with a wildcard (Bash(*), Bash(:*)), a Bash() whose
-# specifier names git as a word or as a path ending /git (Bash(git status:*),
-# Bash(env git:*), Bash(/usr/bin/git:*)), and a Bash( that is never closed. A
-# narrow grant for another command, such as Bash(npm test:*), passes.
+# A skill grants no Bash at all: any Bash entry in its allowed-tools
+# frontmatter (a bare Bash or any Bash(...), under a quoted or unquoted key,
+# inline or as a list item) is refused. Even a narrow grant can reach raw git
+# through a prefix wildcard (Bash(g*)) or a wrapper (Bash(env:*),
+# Bash(sh -c:*), Bash(xargs:*), Bash(make:*)), and no list of such forms can be
+# complete; agents run git only through the git MCP tools.
 # Fails, annotating every offending line, if either is found or if no
 # SKILL.md file is found at all.
 
@@ -73,23 +72,6 @@ trap 'exit 1' HUP INT TERM
 # shows the normalised line.
 # shellcheck disable=SC2016 # the backticks are literal characters to match, not command substitution
 scan='
-# raw_git <text>: whether text holds a Bash grant that could allow raw git. Each Bash(...) is checked and cut out in
-# turn; a Bash word left over afterwards is a bare or unclosed grant.
-function raw_git(text,    spec, command) {
-    while (match(text, /Bash[ \t]*\([^)]*\)/)) {
-        spec = substr(text, RSTART, RLENGTH)
-        sub(/^Bash[ \t]*\(/, "", spec)
-        sub(/\)$/, "", spec)
-        sub(/^[ \t]+/, "", spec)
-        command = spec
-        sub(/:.*/, "", command)
-        if (command ~ /^[ \t]*$/ || command ~ /^[*?]/ || spec ~ /(^|[^A-Za-z0-9_])git([^A-Za-z0-9_]|$)/) {
-            return 1
-        }
-        text = substr(text, 1, RSTART - 1) " " substr(text, RSTART + RLENGTH)
-    }
-    return text ~ /(^|[^A-Za-z0-9_])Bash([^A-Za-z0-9_]|$)/
-}
 BEGIN {
     bom = "\357\273\277"
     quote = "\047"
@@ -115,15 +97,15 @@ frontmatter {
     } else if ($0 ~ /^[^ \t-]/) {
         tools = 0
     }
-    if (tools && raw_git($0)) {
-        print "H\t" name ":" FNR ": Bash grant that allows raw git in allowed-tools: " $0
+    if (tools && $0 ~ /(^|[^A-Za-z0-9_])Bash([^A-Za-z0-9_]|$)/) {
+        print "H\t" name ":" FNR ": Bash grant in allowed-tools: " $0
     }
 }
 $0 ~ /(^|[^`])!`/ { print "H\t" name ":" FNR ": shell command run on load: " $0 }
 $0 ~ /^[ \t]*(```+|~~~+)[ \t]*!/ { print "H\t" name ":" FNR ": shell block run on load: " $0 }
 '
 
-info "Checking skills for shell commands run on load and raw git in allowed-tools"
+info "Checking skills for shell commands run on load and Bash grants in allowed-tools"
 
 for dir in "$@"; do
     # find reads a leading - as an option, so such a folder is passed as a path.
@@ -138,7 +120,7 @@ grep -q '^S	' "${results}" || die "No SKILL.md found in: $*"
 hits=$(grep '^H	' "${results}" | cut -f 2- | LC_ALL=C sort -u)
 
 [ -n "${hits}" ] || {
-    success "No skill runs a shell command on load or allows raw git"
+    success "No skill runs a shell command on load or grants Bash"
     exit 0
 }
 
@@ -146,4 +128,4 @@ printf '%s\n' "${hits}" | while IFS= read -r hit; do
     annotate_error "❌ ${hit}"
 done
 
-die "Found $(printf '%s\n' "${hits}" | wc -l | tr -d ' ') line(s) that run a shell command on load or allow raw git; use the git MCP tools (mcp__git__*) instead"
+die "Found $(printf '%s\n' "${hits}" | wc -l | tr -d ' ') line(s) that run a shell command on load or grant Bash; use the git MCP tools (mcp__git__*) instead"
