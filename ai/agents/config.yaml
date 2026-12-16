@@ -12,14 +12,15 @@
 # the changelog, use git or research, so a sub-agent can use them as well as
 # the top-level session. The Orchestrator and every agent with a build MCP
 # grant hold all three build MCPs and the changelog MCP; the Changelog agent
-# holds the changelog MCP. Every agent holding mcp__kb__* preloads the
-# credfeto-learnings-capture skill, which says when to use it, and every agent
-# holding any mcp__cfwf__ tool preloads credfeto-github-cli-pitfalls.
-# build-node and build-python are placeholders until those servers ship, and
-# changelog, git and kb are placeholders until those servers are registered.
-# Revisit these grants when the full workflow and build MCP servers ship:
-# narrow them per agent, and drop the matching Bash use where the MCP replaces
-# it.
+# holds the changelog MCP, only mcp__git__diff, the one git operation its
+# role text names, because it never commits, and only mcp__cfwf__pr_status,
+# the one workflow tool its live-state check names. Every agent holding
+# mcp__kb__* preloads the credfeto-learnings-capture skill, which says when to
+# use it, and every agent holding any mcp__cfwf__ tool preloads
+# credfeto-github-cli-pitfalls.
+# All of these servers are registered in the managed MCP configuration.
+# The grants are still broad: narrow them per agent, and drop the matching
+# Bash use where the MCP replaces it.
 
 # mcp__codegraph__codegraph_explore (the CodeGraph MCP's codegraph_explore
 # tool) and the credfeto-codegraph skill are granted to the agents that locate,
@@ -38,9 +39,12 @@
 # (ai/global/code-quality.instructions.md), including the Orchestrator, which
 # applies it itself during the review loop. The grants are harmless where no
 # IDE server is connected. Code Writer and Code Tester, which hold no
-# mcp__cfwf__* grant, get only mcp__cfwf__comment_add, so they can comment on
-# the PR naming an unavailable IDE MCP, as credfeto-ide-mcp-code-analysis
-# requires, without the rest of the workflow MCP.
+# mcp__cfwf__* grant, get mcp__cfwf__comment_add, so they can comment on the
+# PR naming an unavailable IDE MCP, as credfeto-ide-mcp-code-analysis
+# requires, without the rest of the workflow MCP. Code Tester also gets
+# mcp__cfwf__issue_search and mcp__cfwf__issue_comments, because its preloaded
+# credfeto-long-running-commands skill has it find and read the allowlist
+# tracking issue before commenting on it.
 
 # The mechanical roles (changelog, committer, pr-submitter, ci-monitor and
 # code-tester) are not granted the Skill tool: their preloaded skills hold
@@ -141,6 +145,8 @@ code-tester:
     - "mcp__rider__*"
     - "mcp__webstorm__*"
     - "mcp__cfwf__comment_add"
+    - "mcp__cfwf__issue_search"
+    - "mcp__cfwf__issue_comments"
     - "mcp__build-dotnet__*"
     - "mcp__build-node__*"
     - "mcp__build-python__*"
@@ -355,9 +361,16 @@ ci-debugger:
 changelog:
   name: "Changelog"
   model: haiku
-  tools: [Bash, Read, "mcp__changelog__*", ToolSearch]
+  tools:
+    - Bash
+    - Read
+    - "mcp__cfwf__pr_status"
+    - "mcp__changelog__*"
+    - "mcp__git__diff"
+    - ToolSearch
   skills:
     - credfeto-changelog
+    - credfeto-github-cli-pitfalls
 
 committer:
   name: "Committer"
