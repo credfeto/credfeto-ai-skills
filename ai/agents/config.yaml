@@ -14,9 +14,9 @@
 # grant hold all three build MCPs and the changelog MCP; the Changelog agent
 # holds the changelog MCP and only mcp__git__diff, the one git operation its
 # role text names, because it never commits. Every agent holding mcp__kb__*
-# preloads the
-# credfeto-learnings-capture skill, which says when to use it, and every agent
-# holding any mcp__cfwf__ tool preloads credfeto-github-cli-pitfalls.
+# preloads the credfeto-learnings-capture skill, which says when to use it,
+# and every agent holding any mcp__cfwf__ tool preloads
+# credfeto-github-cli-pitfalls.
 # build-node and build-python are placeholders until those servers ship, and
 # changelog, git and kb are placeholders until those servers are registered.
 # Revisit these grants when the full workflow and build MCP servers ship:
