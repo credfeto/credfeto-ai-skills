@@ -3,8 +3,8 @@
 # shellcheck disable=SC2016 # the backticks in the skill text are literal characters, not command substitution
 # Covers .github/scripts/check-no-shell-git.sh, which fails when a skill holds
 # a !`command` line or a code block fenced with ```! or ~~~! (each run as a
-# shell command when the skill loads) or a Bash(git rule in its allowed-tools
-# frontmatter. Each case builds its skills in a temporary folder, so the real
+# shell command when the skill loads) or a Bash grant in its allowed-tools
+# frontmatter that could allow raw git. Each case builds its skills in a temporary folder, so the real
 # ai/skills is only read by the last two cases.
 
 bats_require_minimum_version 1.5.0
@@ -148,7 +148,7 @@ more
 description: Allows raw git.
 allowed-tools: Read, Bash(git status:*)' 'Body.'
 
-    assert_fails_with "SKILL.md:4: Bash(git in allowed-tools: allowed-tools: Read, Bash(git status:*)" "${SKILLS}"
+    assert_fails_with "SKILL.md:4: Bash grant that allows raw git in allowed-tools: allowed-tools: Read, Bash(git status:*)" "${SKILLS}"
 }
 
 @test "Bash(git in an allowed-tools list item fails" {
@@ -158,7 +158,95 @@ allowed-tools:
   - Read
   - Bash( git diff:*)' 'Body.'
 
-    assert_fails_with "SKILL.md:6: Bash(git in allowed-tools:   - Bash( git diff:*)" "${SKILLS}"
+    assert_fails_with "SKILL.md:6: Bash grant that allows raw git in allowed-tools:   - Bash( git diff:*)" "${SKILLS}"
+}
+
+@test "a bare Bash grant fails, inline or as a list item" {
+    write_skill bare 'name: credfeto-bare
+description: Allows any command.
+allowed-tools: Read, Bash' 'Body.'
+    write_skill barelist 'name: credfeto-barelist
+description: Allows any command.
+allowed-tools:
+  - Read
+  - Bash' 'Body.'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"bare/SKILL.md:4: Bash grant that allows raw git in allowed-tools: allowed-tools: Read, Bash"$'\n'* ]]
+    [[ "${output}" == *"barelist/SKILL.md:6: Bash grant that allows raw git in allowed-tools:   - Bash"$'\n'* ]]
+    [[ "${output}" == *"Found 2 line(s)"* ]]
+}
+
+@test "a wildcard or empty Bash grant fails" {
+    local grant
+    for grant in 'Bash(*)' 'Bash(:*)' 'Bash( * )' 'Bash()' 'Bash(?:*)'; do
+        write_skill wild 'name: credfeto-wild
+description: Allows any command.
+allowed-tools: Read, '"${grant}" 'Body.'
+
+        assert_fails_with "SKILL.md:4: Bash grant that allows raw git in allowed-tools: allowed-tools: Read, ${grant}" "${SKILLS}"
+    done
+}
+
+@test "a Bash grant whose command mentions git fails" {
+    local grant
+    for grant in 'Bash(env git:*)' 'Bash(/usr/bin/git:*)' 'Bash(sudo git push)' 'Bash(git)' 'Bash(npm test:*) Bash(env git:*)'; do
+        write_skill wrapped 'name: credfeto-wrapped
+description: Allows raw git.
+allowed-tools: '"${grant}" 'Body.'
+
+        assert_fails_with "SKILL.md:4: Bash grant that allows raw git in allowed-tools: allowed-tools: ${grant}" "${SKILLS}"
+    done
+}
+
+@test "an unclosed Bash( grant fails" {
+    write_skill unclosed 'name: credfeto-unclosed
+description: Allows raw git.
+allowed-tools: Read, Bash(git status' 'Body.'
+
+    assert_fails_with "SKILL.md:4: Bash grant that allows raw git in allowed-tools: allowed-tools: Read, Bash(git status" "${SKILLS}"
+}
+
+@test "a Bash(git grant under a quoted allowed-tools key fails" {
+    write_skill double 'name: credfeto-double
+description: Allows raw git.
+"allowed-tools": Bash(git status:*)' 'Body.'
+    write_skill single "name: credfeto-single
+description: Allows raw git.
+'allowed-tools':
+  - Bash(git push:*)" 'Body.'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"double/SKILL.md:4: Bash grant that allows raw git in allowed-tools: \"allowed-tools\": Bash(git status:*)"* ]]
+    [[ "${output}" == *"single/SKILL.md:5: Bash grant that allows raw git in allowed-tools:   - Bash(git push:*)"* ]]
+    [[ "${output}" == *"Found 2 line(s)"* ]]
+}
+
+@test "a narrow Bash grant for another command passes" {
+    write_skill narrow 'name: credfeto-narrow
+description: Runs the tests.
+allowed-tools: Read, Bash(npm test:*), Bash(echo legit:*), mcp__git__status
+argument-hint: Bash is not granted here' 'Body.'
+    write_skill narrowlist 'name: credfeto-narrowlist
+description: Runs the tests.
+"allowed-tools":
+  - Read
+  - Bash(npm test:*)
+  - mcp__git__diff' 'Body.'
+
+    assert_passes "${SKILLS}"
+}
+
+@test "a skill with no Bash entry passes" {
+    write_skill nobash 'name: credfeto-nobash
+description: Reads files.
+allowed-tools: Read, Grep, Glob, mcp__git__log' 'Body.'
+
+    assert_passes "${SKILLS}"
 }
 
 @test "Bash(git outside allowed-tools, in another key or the body, passes" {
@@ -175,21 +263,21 @@ argument-hint: Bash(git is not allowed' 'Never add Bash(git rules.'
     mkdir -p "${SKILLS}/crlf"
     printf -- '---\r\nname: credfeto-crlf\r\nallowed-tools: Bash(git push:*)\r\n---\r\n\r\nBody.\r\n' > "${SKILLS}/crlf/SKILL.md"
 
-    assert_fails_with "crlf/SKILL.md:3: Bash(git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
+    assert_fails_with "crlf/SKILL.md:3: Bash grant that allows raw git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
 }
 
 @test "Bash(git in frontmatter after a UTF-8 byte order mark fails" {
     mkdir -p "${SKILLS}/bom"
     printf -- '\357\273\277---\nname: credfeto-bom\nallowed-tools: Bash(git push:*)\n---\n\nBody.\n' > "${SKILLS}/bom/SKILL.md"
 
-    assert_fails_with "bom/SKILL.md:3: Bash(git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
+    assert_fails_with "bom/SKILL.md:3: Bash grant that allows raw git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
 }
 
 @test "Bash(git in frontmatter whose fences end in blanks fails" {
     mkdir -p "${SKILLS}/blanks"
     printf -- '---  \nname: credfeto-blanks\nallowed-tools: Bash(git push:*)\n--- \t\n\nBody.\n' > "${SKILLS}/blanks/SKILL.md"
 
-    assert_fails_with "blanks/SKILL.md:3: Bash(git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
+    assert_fails_with "blanks/SKILL.md:3: Bash grant that allows raw git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
 }
 
 @test "a closing fence that ends in blanks ends the frontmatter, so allowed-tools text in the body passes" {
@@ -235,7 +323,7 @@ description: Two.' '!`git status`'
     run sh "${SCRIPT}" "${SKILLS}"
 
     [ "${status}" -ne 0 ]
-    [[ "${output}" == *"one/SKILL.md:4: Bash(git in allowed-tools"* ]]
+    [[ "${output}" == *"one/SKILL.md:4: Bash grant that allows raw git in allowed-tools"* ]]
     [[ "${output}" == *"one/SKILL.md:9: shell command run on load"* ]]
     [[ "${output}" == *"two/SKILL.md:8: shell command run on load"* ]]
     [[ "${output}" == *"Found 3 line(s)"* ]]
