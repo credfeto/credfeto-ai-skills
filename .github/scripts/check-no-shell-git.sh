@@ -86,7 +86,7 @@ trap 'exit 1' HUP INT TERM
 frontmatter_keys="name description allowed-tools"
 # The only tools a skill's allowed-tools may list: the read-only git MCP tools and the read, search and sub-task tools
 # that the security-review skill needs.
-allowed_tools="mcp__git__status mcp__git__compare mcp__git__diff mcp__git__log mcp__git__show_file Read Glob Grep LS Task"
+allowed_tools="mcp__git__status mcp__git__compare mcp__git__diff mcp__git__log mcp__git__show_file mcp__git__ls_files Read Glob Grep LS Task"
 
 # Each scanned file is reported as an S line and each problem as an H line, so an empty scan is told apart from a clean one.
 # A newline in a file's path is written as \n, so every S and H record, and so every annotation, stays on one line. The
