@@ -11,6 +11,7 @@ Skills are self-contained, procedural extracts of the instruction files: `.ai-in
 ## Layout and Naming
 
 - Each skill lives in `ai/skills/<skill>/SKILL.md`, named in exactly that case: `.github/scripts/check-no-shell-git.sh` refuses `Skill.md`, `skill.md` and any other casing, which a case-insensitive file system would still load.
+- Nothing under `ai/skills` may be a symbolic link, neither a `SKILL.md` nor a skill folder nor any other file: `.github/scripts/check-no-shell-git.sh` refuses every link without following it, because the installer and Claude Code follow it and would load content the check never read.
 - `SKILL.md` must start with YAML frontmatter containing exactly:
   - `name: credfeto-<skill>` — must match the installed folder name (lowercase letters, numbers, and hyphens only).
   - `description:` — imperative or third person, one paragraph, stating **what the skill does** and **when to use it** (the trigger conditions). This is the only text the model sees when deciding whether to load the skill, so triggers matter more than detail.
