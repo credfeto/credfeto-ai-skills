@@ -5,10 +5,14 @@
 #
 #   directory  a folder to search for SKILL.md files, for example ai/skills
 #
-# Claude Code runs every !`command` in a skill as a shell command while it
-# loads the skill, before any permission rule or hook can see the command, so
-# a skill must never hold one. A ! that follows a backtick (as in `!`, the
-# null-forgiving operator written as inline code) is plain text and passes.
+# Claude Code runs every !`command` in a skill, and every fenced code block
+# whose info string starts with ! (a ```! or ~~~! fence), as a shell command
+# while it loads the skill, before any permission rule or hook can see the
+# command, so a skill must never hold either. A ! that follows a backtick (as
+# in `!`, the null-forgiving operator written as inline code) is plain text and
+# passes, as does a fence with no info string or another one (```bash). The
+# fence check matches any indentation and fence length on purpose, so it may
+# also flag a ! fence nested in another block; such a line is never needed.
 # A Bash(git rule in a skill's allowed-tools frontmatter would pre-approve
 # raw git for the skill; agents run git only through the git MCP tools.
 # Fails, annotating every offending line, if either is found or if no
@@ -72,6 +76,7 @@ frontmatter {
     }
 }
 $0 ~ /(^|[^`])!`/ { print "H\t" FILENAME ":" FNR ": shell command run on load: " $0 }
+$0 ~ /^[ \t]*(```+|~~~+)[ \t]*!/ { print "H\t" FILENAME ":" FNR ": shell block run on load: " $0 }
 '
 
 info "Checking skills for shell commands run on load and raw git in allowed-tools"
