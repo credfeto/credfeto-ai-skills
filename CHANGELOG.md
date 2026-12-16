@@ -104,6 +104,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill code-cleanup-commits: exempt MSBuild project files from sort order comments
 - Python skill: aligned list sort order rule with sources, added MSBuild exemption
 - Committer agent description now says it uses the git MCP tools only, not the git CLI
+- Changelog agent granted mcp__git__diff to read the branch diff for correction (#107)
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -454,7 +455,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill credfeto-code-style: exempt MSBuild project files from the list sort order comment rule
 - Skill credfeto-dotnet-coding-conventions: exempt MSBuild project files from sort order comments
 - Rebase Agent captures the branch diff before rebasing to report if the PR's changes differ
-- TBD - to be finalized after review
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
