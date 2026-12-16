@@ -366,7 +366,7 @@ allowed-tools:
 @test "every listed key and tool passes, inline or as a list item" {
     write_skill inline 'name: credfeto-inline
 description: "Reads files: and quotes it'"'"'s fine."
-allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__log, mcp__git__show_file, Read, Glob, Grep, LS, Task' 'Body.'
+allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__log, mcp__git__show_file, mcp__git__ls_files, Read, Glob, Grep, LS, Task' 'Body.'
     write_skill listed "'name': credfeto-listed
 \"description\": 'It''s a listed skill.'
 # a comment
@@ -378,6 +378,7 @@ allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__lo
   - mcp__git__diff
   - mcp__git__log
   - mcp__git__show_file
+  - mcp__git__ls_files
   - Read
   - Glob
   - Grep
