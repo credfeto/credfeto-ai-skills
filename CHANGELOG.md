@@ -10,6 +10,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 
 ## [Unreleased]
 ### Security
+- apply-reconcile-patch refuses CLAUDE.md and CLAUDE.local.md paths in patches - #114
 ### Added
 - dotnet-test-patterns skill: tests before commit, no test warning suppression, no wider visibility
 - Code-exploring agents can use the CodeGraph index; new credfeto-codegraph skill preloaded into them
@@ -25,9 +26,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - GitHub issue and PR sync skills: label history, PR diff, close, reopen and post-merge runs gap
 - Added dotnet-mutation-testing skill and mutation testing rules to existing skills
 - dotnet-test-patterns skill: add infrastructure-dependent success path guidance
-- credfeto-security-review skill with Cloudflare and OWASP guidance, using the git MCP tools
 - Pinned upstream security sources under ai/upstream/, synced by a script the reconcile workflow runs
-- CI guard fails any skill that runs shell on load or allows raw git permissions in Bash
+- credfeto-security-review skill: Cloudflare and OWASP guidance; reviews changes vs default branch
+- CI guard refuses skills that run shell on load, grant Bash, or use unlisted frontmatter
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
