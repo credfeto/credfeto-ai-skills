@@ -26,7 +26,7 @@ description: Handle secrets, validate untrusted input (including fuzz findings o
 ### Fuzz Findings on Untrusted Input
 
 - A crash, hang, unbounded memory use or unexpected exception that a property-based test or fuzz run finds in code reachable from untrusted input is a security bug, not only a correctness bug: it is at least a denial of service.
-- Every failure a property-based test or fuzz run finds becomes a deterministic regression test before it is fixed: reproduce it from its seed or crash input, write an example-based regression test using the shrunk or minimised input and check that it fails, then fix the code. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain.
+- Every failure a property-based test or fuzz run finds becomes a deterministic regression test before it is fixed: reproduce it from its seed or crash input, write an example-based regression test using the shrunk or minimised input and check that it fails, then fix the code so the regression test and the property pass, and sweep the repository for other occurrences of the same construct as for any bug. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain.
 - When the finding is outside the current change, raise it as a public GitHub issue (see Reporting Security Bugs Found by Agents), with the minimised input and the seed or crash file name needed to reproduce it.
 
 ## Output Sanitisation
