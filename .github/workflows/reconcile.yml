@@ -28,9 +28,10 @@
 #     run's skills.
 #   - stale-check, read only and with no secrets, fails the run if any skill or
 #     agent on the branch still holds stale-capability wording (see below), or
-#     if any skill runs a shell command on load (a !`command` line) or allows
-#     raw git (Bash(git in allowed-tools), as .github/scripts/check-no-shell-git.sh
-#     checks; skills-apply runs the same check before it pushes.
+#     if any skill runs a shell command on load (a !`command` line or a block
+#     fenced with ```! or ~~~!) or allows raw git (Bash(git in allowed-tools),
+#     as .github/scripts/check-no-shell-git.sh checks; skills-apply runs the
+#     same check before it pushes.
 #
 # sync and skills-apply record the commit they finish on as their head output,
 # even when they pushed nothing. The next agent job checks out exactly that
