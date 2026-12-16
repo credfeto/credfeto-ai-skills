@@ -298,11 +298,11 @@ public void ConstructorNormalisesToLowerCase()
 [Fact]
 public void TimeSourceReturnsConfiguredTime()
 {
-    IClock clock = GetSubstitute<IClock>();
-    clock.UtcNow()
-         .Returns(IssuedAt);
+    ICurrentTimeSource timeSource = GetSubstitute<ICurrentTimeSource>();
+    timeSource.UtcNow()
+              .Returns(IssuedAt);
 
-    Assert.Equal(expected: IssuedAt, actual: clock.UtcNow());
+    Assert.Equal(expected: IssuedAt, actual: timeSource.UtcNow());
 }
 ```
 
@@ -311,10 +311,10 @@ public void TimeSourceReturnsConfiguredTime()
 [Fact]
 public void TokenIsExpiredAfterItsLifetime()
 {
-    IClock clock = GetSubstitute<IClock>();
-    clock.UtcNow()
-         .Returns(IssuedAt.AddMinutes(16));
-    TokenValidator validator = new(clock: clock, lifetime: TimeSpan.FromMinutes(15));
+    ICurrentTimeSource timeSource = GetSubstitute<ICurrentTimeSource>();
+    timeSource.UtcNow()
+              .Returns(IssuedAt.AddMinutes(16));
+    TokenValidator validator = new(timeSource: timeSource, lifetime: TimeSpan.FromMinutes(15));
 
     Assert.True(validator.IsExpired(issuedAt: IssuedAt), userMessage: "Token older than its lifetime should be expired");
 }

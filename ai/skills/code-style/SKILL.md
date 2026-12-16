@@ -12,17 +12,18 @@ description: Write production code with well-chosen names instead of doc comment
 - The only acceptable inline comments explain a non-obvious **why**: a hidden constraint, a subtle invariant, a deliberate workaround for a known bug. If removing the comment would not confuse a future reader, do not write it.
 - Do not write comments that describe what the code does; well-named identifiers already do that.
 - Do not reference the current task, issue, PR, or caller in comments; those belong in the commit message or PR description and rot as the codebase evolves.
-- A sort order comment above a list is always required and is not covered by the restrictions above; see List Sort Order Comments below.
+- A sort order comment above a list is always required (except in MSBuild project files, which are exempt below) and is not covered by the restrictions above; see List Sort Order Comments below.
 
 ## List Sort Order Comments (MANDATORY)
 
 Lists with no stated order collect entries wherever each author puts them, so diffs get noisy, the same list ends up ordered differently across repositories, and nothing tells a reviewer or an agent which order is correct.
 
-- Every list in code has a comment immediately above it that states its sort order. This covers array and collection literals and initialisers, and lists in configuration files such as YAML, JSON with comments, project files and workflow files.
+- Every list in code has a comment immediately above it that states its sort order. This covers array and collection literals and initialisers, and lists in configuration files such as YAML, JSON with comments and workflow files.
 - When adding, removing or editing an entry, keep the list in the order its comment states.
 - When a list has no sort order comment, first look for an order the list already follows: a priority or precedence field on the entries, an order the consuming code relies on (execution or evaluation order, first match wins), or an order the surrounding code or documentation defines. If one exists, add a comment naming it and keep the list in that order; do not sort it alphabetically.
 - Only when no defined order exists, add the default comment (alphabetical, ascending, case-insensitive) and sort the list to match.
 - File formats that cannot hold comments, such as plain JSON, are exempt: keep whatever order the file already has.
+- MSBuild project files (`.csproj`, `.fsproj`, `.vbproj`, `.props`, `.targets`) are exempt: their item lists are kept ordered by the repository's project-file tooling, so no sort order comment is added to them.
 
 A found order, where entries are tried in priority order:
 

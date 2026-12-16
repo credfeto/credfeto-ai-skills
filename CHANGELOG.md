@@ -101,6 +101,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-reviewer-subagents skill: removed git command line fallback for reading the branch diff
 - code-writer skill: named the git MCP commit tool instead of git commit
 - Agents: use git MCP tools instead of git command line wording in agent definitions
+- Skill code-cleanup-commits: exempt MSBuild project files from sort order comments
+- Python skill: aligned list sort order rule with sources, added MSBuild exemption
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -446,6 +448,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-tester skill drops raw git fallbacks and git commit backgrounding wording
 - code-fixer skill covers NU1901 to NU1904 vulnerability warning fixes
 - claude-hooks skill rewritten for git MCP tools, secret-file hook and tool preferences
+- Pre-work health check skill names the Mutation section as one no coverage tool writes
+- Test patterns skill examples use the source example time source type
+- Skill credfeto-code-style: exempt MSBuild project files from the list sort order comment rule
+- Skill credfeto-dotnet-coding-conventions: exempt MSBuild project files from sort order comments
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
