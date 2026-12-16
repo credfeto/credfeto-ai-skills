@@ -232,7 +232,7 @@ while IFS="${tab}" read -r kind line repository commit path target licence; do
     fi
     printf '%s\n' "${folder}/${target}" >>"${work}/targets"
 
-    printf '%s\t%s\t%s\t%s\n' "${repository}" "${commit}" "${path}" "${target}" >>"${work}/rows"
+    printf '%s\t%s\t%s\n' "${repository}" "${path}" "${target}" >>"${work}/rows"
 done <"${work}/parsed"
 
 export GIT_TERMINAL_PROMPT=0
@@ -251,7 +251,7 @@ fetch_repository() {
 
     # The positional parameters are reused as the list of paths, which POSIX sh has no array for.
     set --
-    while IFS="${tab}" read -r repository commit path target; do
+    while IFS="${tab}" read -r repository path target; do
         if [ "${repository}" = "${name}" ]; then
             set -- "$@" "${path}"
         fi
@@ -283,7 +283,7 @@ copy_rows() {
     out="${work}/out/$2"
     mkdir -p "${out}" || die "Could not create ${out}"
 
-    while IFS="${tab}" read -r repository commit path target; do
+    while IFS="${tab}" read -r repository path target; do
         [ "${repository}" = "${name}" ] || continue
         # A folder could nest differently depending on row order, and a link could point anywhere, so only files are taken.
         if [ -L "${clone}/${path}" ] || [ ! -f "${clone}/${path}" ]; then
@@ -297,7 +297,7 @@ copy_rows() {
 
 info "Syncing upstream sources listed in ${manifest} into ${destination}"
 
-# The functions read rows into repository, commit, path and target, so this loop uses names of its own.
+# The functions read rows into repository, path and target, so this loop uses names of its own.
 while read -r source source_commit source_folder; do
     fetch_repository "${source}" "${source_commit}" "${source_folder}"
     copy_rows "${source}" "${source_folder}"
