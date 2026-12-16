@@ -503,6 +503,67 @@ assert_normalised() {
     [ -f "${BATS_TEST_TMPDIR}/-dest/sources.md" ]
 }
 
+@test "a folder name with a newline inside it is handled" {
+    local odd="${BATS_TEST_TMPDIR}/up"$'\n'"stream"
+    mkdir -p "${odd}"
+    upstream_file owner/repo "${ONE}" a.md 'a'
+    write_manifest_to "${odd}/sources.md" "$(row owner/repo "${ONE}" a.md a.md)"
+    printf 'stale' >"${odd}/stale.md"
+
+    run sh "${SCRIPT}" "${odd}/sources.md" "${odd}"
+
+    [ "${status}" -eq 0 ]
+    [ "$(cat "${odd}/owner-repo/a.md")" = "a" ]
+    [ ! -e "${odd}/stale.md" ]
+    [ -f "${odd}/sources.md" ]
+}
+
+@test "a destination whose name only adds a trailing newline is not taken for the manifest's folder" {
+    local other="${DEST}"$'\n'
+    mkdir -p "${other}"
+    printf 'keep' >"${other}/keep.md"
+    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+
+    assert_fails_with "The manifest must be directly inside the destination folder" "${MANIFEST}" "${other}"
+    [ "$(cat "${other}/keep.md")" = "keep" ]
+    [ ! -s "${FAKE_GIT_LOG}" ]
+}
+
+@test "a manifest cell too long to pass on as an argument fails and changes nothing" {
+    local long
+    long="$(head -c 200000 /dev/zero | tr '\0' a)"
+
+    assert_row_fails_with "sources.md:7: a manifest cell is longer than 1024 characters" \
+        "$(row owner/repo "${ONE}" a.md "${long}")"
+}
+
+@test "a manifest cell of exactly 1024 characters is accepted" {
+    local segment target
+    # Four 250-character folders and a 20-character file name, each under the 255-byte name limit: 1024 in all.
+    segment="$(head -c 250 /dev/zero | tr '\0' a)"
+    target="${segment}/${segment}/${segment}/${segment}/bbbbbbbbbbbbbbbbb.md"
+    [ "${#target}" -eq 1024 ]
+    upstream_file owner/repo "${ONE}" a.md 'a'
+    write_manifest "$(row owner/repo "${ONE}" a.md "${target}")"
+
+    run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"
+
+    [ "${status}" -eq 0 ]
+    [ "$(cat "${DEST}/owner-repo/${target}")" = "a" ]
+}
+
+@test "an upstream file larger than the argument size limit is copied in full" {
+    mkdir -p "${FAKE_UPSTREAM}/owner/repo/${ONE}"
+    head -c 200000 /dev/zero | tr '\0' a >"${FAKE_UPSTREAM}/owner/repo/${ONE}/big.md"
+    { head -c 200000 /dev/zero | tr '\0' a; printf '\n'; } >"${BATS_TEST_TMPDIR}/expected"
+    write_manifest "$(row owner/repo "${ONE}" big.md big.md)"
+
+    run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"
+
+    [ "${status}" -eq 0 ]
+    cmp "${BATS_TEST_TMPDIR}/expected" "${DEST}/owner-repo/big.md"
+}
+
 @test "on a terminal, progress and success are shown in colour" {
     upstream_file owner/repo "${ONE}" a.md 'a'
     write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
