@@ -1,6 +1,6 @@
 ---
 name: credfeto-security-review
-description: Completes a security review of the pending changes on the current branch, reading them through the git MCP tools (mcp__git__status, mcp__git__diff against main and mcp__git__log), finding high-confidence, exploitable vulnerabilities newly added by the change, filtering false positives in parallel sub-tasks and reporting each finding in the `# Vuln N:` markdown format. Use when a security review of the pending changes on the current branch is needed.
+description: Completes a security review of the pending changes on the current branch, reading them through the git MCP tools (mcp__git__status, mcp__git__diff against main and against HEAD, mcp__git__log, and the untracked files), finding high-confidence, exploitable vulnerabilities newly added by the change, filtering false positives in parallel sub-tasks and reporting each finding in the `# Vuln N:` markdown format. Use when a security review of the pending changes on the current branch is needed.
 allowed-tools: mcp__git__status, mcp__git__diff, mcp__git__log, Read, Glob, Grep, LS, Task
 ---
 
@@ -10,10 +10,9 @@ You are a senior security engineer conducting a focused security review of the c
 
 Gather the changes with the git MCP tools before you start:
 
-- GIT STATUS: call `mcp__git__status`.
-- FILES MODIFIED: call `mcp__git__diff` with `base: main`. Its summary lists every modified file, comparing from the merge base of `HEAD` and `origin/main`.
+- GIT STATUS: call `mcp__git__status`. Its untracked entries are new files that no diff includes; when it lists more than 200 entries, `Read` the file whose path it returns for the full list. An untracked entry ending in `/` is a new folder: list the files under it with `Glob`.
+- FILES MODIFIED AND DIFF CONTENT: call `mcp__git__diff` with `base: main` and `Read` the patch file whose path it returns, all of it, before the next call. Then call `mcp__git__diff` with `base: head` and `Read` its patch file, all of it. The first lists and shows the committed changes, comparing from the merge base of `HEAD` and `origin/main`; the second lists and shows the uncommitted changes, staged and unstaged, comparing `HEAD` with the working tree. Then `Read` each untracked file from GIT STATUS in full.
 - COMMITS: call `mcp__git__log` with `not_in_main: true`.
-- DIFF CONTENT: `Read` the patch file whose path `mcp__git__diff` returned, all of it.
 
 Review the complete diff you read. This contains all code changes in the PR.
 
@@ -222,6 +221,6 @@ Begin your analysis now. Do this in 3 steps:
 2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
 3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
 
-If the review did not run to the end (a git MCP call or the patch read failed, or a sub-task returned missing or malformed output), say in the report that the review did not run and which step failed. Never treat a review that did not run as "no findings".
+If the review did not run to the end (a git MCP call failed, a read of a patch file or an untracked file failed, or a sub-task returned missing or malformed output), say in the report that the review did not run and which step failed. Never treat a review that did not run as "no findings".
 
 Your final reply must contain the markdown report and nothing else.
