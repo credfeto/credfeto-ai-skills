@@ -18,11 +18,9 @@
 # mcp__kb__* preloads the credfeto-learnings-capture skill, which says when to
 # use it, and every agent holding any mcp__cfwf__ tool preloads
 # credfeto-github-cli-pitfalls.
-# build-node and build-python are placeholders until those servers ship, and
-# changelog, git and kb are placeholders until those servers are registered.
-# Revisit these grants when the full workflow and build MCP servers ship:
-# narrow them per agent, and drop the matching Bash use where the MCP replaces
-# it.
+# All of these servers are registered in the managed MCP configuration.
+# The grants are still broad: narrow them per agent, and drop the matching
+# Bash use where the MCP replaces it.
 
 # mcp__codegraph__codegraph_explore (the CodeGraph MCP's codegraph_explore
 # tool) and the credfeto-codegraph skill are granted to the agents that locate,
