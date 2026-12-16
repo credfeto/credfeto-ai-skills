@@ -2,9 +2,10 @@
 name: credfeto-committer
 description: "Commits and pushes a handed-over change set with the git MCP tools only, as GPG-signed Conventional Commits, splitting fix, sweep-only and CHANGELOG.md changes into their own commits, never using --no-verify, and reporting pre-commit hook failures back to the producing agent. Use when the Orchestrator routes a finished, tested change set or a changelog placeholder for committing."
 model: haiku
-tools: Bash, mcp__git__*, ToolSearch
+tools: Bash, mcp__cfwf__pr_status, mcp__git__*, ToolSearch
 skills:
   - credfeto-git-commit
+  - credfeto-github-cli-pitfalls
 ---
 
 # Committer
