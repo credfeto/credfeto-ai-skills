@@ -142,18 +142,6 @@ assert_row_fails_with() {
     [ "$(cat "${DEST}/existing-folder/file")" = "keep" ]
 }
 
-@test "a listed file is copied to its destination inside the repository's folder" {
-    upstream_file owner/repo "${ONE}" .claude/commands/review.md 'review text'
-    write_manifest "$(row owner/repo "${ONE}" .claude/commands/review.md commands/review.md)"
-
-    run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"
-
-    [ "${status}" -eq 0 ]
-    [ "$(cat "${DEST}/owner-repo/commands/review.md")" = "review text" ]
-    [ ! -e "${DEST}/owner-repo/.claude" ]
-    [[ "${output}" == *"Synced 1 file(s) from 1 upstream source(s)"* ]]
-}
-
 # assert_normalised <upstream bytes> <expected bytes>: syncing a file holding the first printf format gives the second.
 # shellcheck disable=SC2059 # the arguments are printf formats on purpose, so each case can spell out its escapes
 assert_normalised() {
@@ -166,6 +154,24 @@ assert_normalised() {
 
     [ "${status}" -eq 0 ]
     cmp "${BATS_TEST_TMPDIR}/expected" "${DEST}/owner-repo/file.md"
+}
+
+# fail_git_on <command>: makes the fake git fail when its arguments include <command>.
+# Set through a helper defined before the first @test, so no test assigns the variable itself.
+fail_git_on() {
+    export FAKE_GIT_FAIL="$1"
+}
+
+@test "a listed file is copied to its destination inside the repository's folder" {
+    upstream_file owner/repo "${ONE}" .claude/commands/review.md 'review text'
+    write_manifest "$(row owner/repo "${ONE}" .claude/commands/review.md commands/review.md)"
+
+    run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"
+
+    [ "${status}" -eq 0 ]
+    [ "$(cat "${DEST}/owner-repo/commands/review.md")" = "review text" ]
+    [ ! -e "${DEST}/owner-repo/.claude" ]
+    [[ "${output}" == *"Synced 1 file(s) from 1 upstream source(s)"* ]]
 }
 
 @test "a clean file is copied unchanged, keeping non-ASCII text, inner blank lines and leading whitespace" {
@@ -602,7 +608,7 @@ assert_normalised() {
     write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
     printf 'old' >"${DEST}/keep.md"
 
-    export FAKE_GIT_FAIL=init
+    fail_git_on init
     assert_fails_with "Could not create a repository for owner/repo" "${MANIFEST}" "${DEST}"
     [ "$(cat "${DEST}/keep.md")" = "old" ]
 }
@@ -612,7 +618,7 @@ assert_normalised() {
     write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
     printf 'old' >"${DEST}/keep.md"
 
-    export FAKE_GIT_FAIL=remote
+    fail_git_on remote
     assert_fails_with "Could not add the remote for owner/repo" "${MANIFEST}" "${DEST}"
     [ "$(cat "${DEST}/keep.md")" = "old" ]
 }
