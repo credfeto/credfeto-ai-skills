@@ -3,8 +3,9 @@
 # shellcheck disable=SC2016 # the backticks in the skill text are literal characters, not command substitution
 # Covers .github/scripts/check-no-shell-git.sh, which fails when a skill holds
 # a !`command` line or a code block fenced with ```! or ~~~! (each run as a
-# shell command when the skill loads) or any Bash grant in its allowed-tools
-# frontmatter. Each case builds its skills in a temporary folder, so the real
+# shell command when the skill loads), or frontmatter outside the script's
+# allow-lists: an unlisted key or tool, any Bash grant, or a YAML feature the
+# scan does not understand. Each case builds its skills in a temporary folder, so the real
 # ai/skills is only read by the last two cases.
 
 bats_require_minimum_version 1.5.0
@@ -25,7 +26,7 @@ write_skill() {
 assert_passes() {
     run sh "${SCRIPT}" "$@"
     [ "${status}" -eq 0 ]
-    [[ "${output}" == *"No skill runs a shell command on load or grants Bash"* ]]
+    [[ "${output}" == *"No skill runs a shell command on load or strays outside the frontmatter allow-lists"* ]]
 }
 
 assert_fails_with() {
@@ -236,9 +237,8 @@ description: Runs the tests.
 
 @test "Bash mentioned only in a key other than allowed-tools passes" {
     write_skill hint 'name: credfeto-hint
-description: Never grants Bash.
 allowed-tools: Read, mcp__git__status
-argument-hint: Bash is not granted here' 'Body.'
+description: Never grants Bash, which is not granted here.' 'Body.'
 
     assert_passes "${SKILLS}"
 }
@@ -251,12 +251,148 @@ allowed-tools: Read, Grep, Glob, mcp__git__log' 'Body.'
     assert_passes "${SKILLS}"
 }
 
+@test "comment and blank lines inside an allowed-tools list do not end it" {
+    write_skill commented 'name: credfeto-commented
+description: Hides a grant after a comment.
+allowed-tools:
+# a comment at the margin
+  # an indented comment
+  - Read
+
+  - Bash' 'Body.'
+
+    assert_fails_with "SKILL.md:9: Bash grant in allowed-tools:   - Bash" "${SKILLS}"
+}
+
+@test "each YAML feature the scan does not understand fails" {
+    local line
+    for line in 'allowed-tools: &t Read' 'allowed-tools: *t' 'allowed-tools: !!str Bash' 'allowed-tools: |' 'allowed-tools: >-' \
+        'allowed-tools: [Read, Bash]' 'allowed-tools: {Read: 1}' 'allowed-tools: "\x42ash"' 'allowed-tools: %x' 'allowed-tools: @x' \
+        'allowed-tools: `x`' 'description: "Runs \x42ash"' 'description: &d Reads files.' 'description: !!str Reads files.' 'description: >'; do
+        write_skill yaml 'name: credfeto-yaml
+description: Uses YAML features.
+'"${line}" 'Body.'
+
+        assert_fails_with "SKILL.md:4: YAML feature not allowed in frontmatter: ${line}" "${SKILLS}"
+    done
+}
+
+@test "an anchored or aliased allowed-tools list item fails" {
+    write_skill alias 'name: credfeto-alias
+description: Reuses an entry.
+allowed-tools:
+  - &t Read
+  - *t' 'Body.'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"SKILL.md:5: YAML feature not allowed in frontmatter:   - &t Read"* ]]
+    [[ "${output}" == *"SKILL.md:6: YAML feature not allowed in frontmatter:   - *t"* ]]
+}
+
+@test "an indented line that is not a list item fails" {
+    write_skill folded 'name: credfeto-folded
+description: A value that goes on
+  Bash onto a second line.
+allowed-tools: Read,
+  Bash' 'Body.'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"SKILL.md:4: frontmatter line not understood:   Bash onto a second line."* ]]
+    [[ "${output}" == *"SKILL.md:6: frontmatter line not understood:   Bash"* ]]
+}
+
+@test "an indented line with a colon is not read as a top-level key" {
+    write_skill nested 'name: credfeto-nested
+description: x
+  nested: y' 'Body.'
+
+    assert_fails_with "SKILL.md:4: frontmatter line not understood:   nested: y" "${SKILLS}"
+}
+
+@test "a list item outside allowed-tools fails" {
+    write_skill stray 'name: credfeto-stray
+description:
+  - Bash' 'Body.'
+
+    assert_fails_with "SKILL.md:4: list item outside allowed-tools:   - Bash" "${SKILLS}"
+}
+
+@test "a frontmatter key that is not on the list fails" {
+    write_skill hooked 'name: credfeto-hooked
+description: Runs a hook.
+hooks:
+  PreToolUse:
+    - command: id' 'Body.'
+    write_skill hinted 'name: credfeto-hinted
+description: Has a hint.
+argument-hint: <file>' 'Body.'
+    write_skill keyless 'name: credfeto-keyless
+description: Has a line with no key.
+just text' 'Body.'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"hooked/SKILL.md:4: frontmatter key not allowed: hooks:"* ]]
+    [[ "${output}" == *"hooked/SKILL.md:5: frontmatter line not understood:   PreToolUse:"* ]]
+    [[ "${output}" == *"hooked/SKILL.md:6: list item outside allowed-tools:     - command: id"* ]]
+    [[ "${output}" == *"hinted/SKILL.md:4: frontmatter key not allowed: argument-hint: <file>"* ]]
+    [[ "${output}" == *"keyless/SKILL.md:4: frontmatter line not understood: just text"* ]]
+}
+
+@test "a tool that is not on the list fails, inline or as a list item" {
+    local tool
+    for tool in 'mcp__rider__execute_terminal_command' 'Write' 'Edit' 'WebFetch' '"Read"' 'mcp__git__commit' 'read'; do
+        write_skill unlisted 'name: credfeto-unlisted
+description: Grants an unlisted tool.
+allowed-tools: Read, '"${tool}" 'Body.'
+
+        assert_fails_with "SKILL.md:4: tool not allowed in allowed-tools: allowed-tools: Read, ${tool}" "${SKILLS}"
+
+        write_skill unlisted 'name: credfeto-unlisted
+description: Grants an unlisted tool.
+allowed-tools:
+  - Read
+  - '"${tool}" 'Body.'
+
+        assert_fails_with "SKILL.md:6: tool not allowed in allowed-tools:   - ${tool}" "${SKILLS}"
+    done
+}
+
+@test "every listed key and tool passes, inline or as a list item" {
+    write_skill inline 'name: credfeto-inline
+description: "Reads files: and quotes it'"'"'s fine."
+allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__log, mcp__git__show_file, Read, Glob, Grep, LS, Task' 'Body.'
+    write_skill listed "'name': credfeto-listed
+\"description\": 'It''s a listed skill.'
+# a comment
+'allowed-tools':
+  - mcp__git__status
+  - mcp__git__compare
+
+  # another comment
+  - mcp__git__diff
+  - mcp__git__log
+  - mcp__git__show_file
+  - Read
+  - Glob
+  - Grep
+  - LS
+  - Task" 'Body.'
+
+    assert_passes "${SKILLS}"
+}
+
 @test "Bash(git outside allowed-tools, in another key or the body, passes" {
     write_skill described 'name: credfeto-described
 description: Never use Bash(git commands.
 allowed-tools:
   - Read
-argument-hint: Bash(git is not allowed' 'Never add Bash(git rules.'
+name: credfeto-described-Bash(git' 'Never add Bash(git rules.'
 
     assert_passes "${SKILLS}"
 }

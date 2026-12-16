@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks that no skill runs shell commands when it is loaded or grants Bash.
+# Checks that no skill runs shell commands when it is loaded, grants Bash or strays outside the frontmatter allow-lists.
 #
 # Usage: check-no-shell-git.sh <directory>...
 #
@@ -13,13 +13,26 @@
 # passes, as does a fence with no info string or another one (```bash). The
 # fence check matches any indentation and fence length on purpose, so it may
 # also flag a ! fence nested in another block; such a line is never needed.
-# A skill grants no Bash at all: any Bash entry in its allowed-tools
-# frontmatter (a bare Bash or any Bash(...), under a quoted or unquoted key,
-# inline or as a list item) is refused. Even a narrow grant can reach raw git
-# through a prefix wildcard (Bash(g*)) or a wrapper (Bash(env:*),
-# Bash(sh -c:*), Bash(xargs:*), Bash(make:*)), and no list of such forms can be
-# complete; agents run git only through the git MCP tools.
-# Fails, annotating every offending line, if either is found or if no
+# A skill's frontmatter is checked against allow-lists kept in this script,
+# which no agent may edit, failing closed on anything the scan does not fully
+# understand:
+#   - only the keys in frontmatter_keys are allowed, so a key such as hooks,
+#     which can run shell, is refused;
+#   - allowed-tools may list only the tools in allowed_tools, inline or as
+#     list items, under a quoted or unquoted key. A skill grants no Bash at
+#     all (a bare Bash or any Bash(...)), reported as a Bash grant, because
+#     even a narrow grant reaches raw git through a prefix wildcard (Bash(g*))
+#     or a wrapper (Bash(env:*), Bash(sh -c:*)); agents run git only through
+#     the git MCP tools. Any other unlisted tool, such as Write or a terminal
+#     tool, is refused as well;
+#   - YAML features that could hide a value from a line-by-line scan are
+#     refused: an anchor, alias, tag, block scalar or flow collection (a value
+#     or list item starting with & * ! | > [ { % @ or a backtick), a
+#     backslash escape in a double-quoted value, an indented line that is not
+#     a list item, and a list item outside allowed-tools.
+# Blank and comment lines in the frontmatter are skipped without ending the
+# allowed-tools list.
+# Fails, annotating every offending line, if any of these is found or if no
 # SKILL.md file is found at all.
 
 die() {
@@ -63,6 +76,12 @@ results=$(mktemp) || die "Could not create a temporary file"
 trap 'rm -f "${results}"' EXIT
 trap 'exit 1' HUP INT TERM
 
+# The only frontmatter keys a skill may use: the ones the skills in ai/skills need.
+frontmatter_keys="name description allowed-tools"
+# The only tools a skill's allowed-tools may list: the read-only git MCP tools and the read, search and sub-task tools
+# that the security-review skill needs.
+allowed_tools="mcp__git__status mcp__git__compare mcp__git__diff mcp__git__log mcp__git__show_file Read Glob Grep LS Task"
+
 # Each scanned file is reported as an S line and each problem as an H line, so an empty scan is told apart from a clean one.
 # A newline in a file's path is written as \n, so every S and H record, and so every annotation, stays on one line. The
 # path is joined by concatenation rather than gsub, whose handling of a backslash in the replacement differs between awks.
@@ -72,10 +91,88 @@ trap 'exit 1' HUP INT TERM
 # shows the normalised line.
 # shellcheck disable=SC2016 # the backticks are literal characters to match, not command substitution
 scan='
+# value_problem <value>: why a frontmatter value uses a YAML feature the scan does not understand, or "".
+function value_problem(value,    first) {
+    first = substr(value, 1, 1)
+    if (first != "" && index("&*!|>[{%@`", first) > 0) {
+        return "YAML feature not allowed in frontmatter"
+    }
+    if (first == "\"" && index(value, "\\") > 0) {
+        return "YAML feature not allowed in frontmatter"
+    }
+    return ""
+}
+# tools_problem <value>: why an allowed-tools value grants a tool that is not allowed, or "".
+function tools_problem(value,    problem, entries, count, i, bash, other) {
+    problem = value_problem(value)
+    if (problem != "") {
+        return problem
+    }
+    count = split(value, entries, /[ \t,]+/)
+    for (i = 1; i <= count; i++) {
+        if (entries[i] ~ /(^|[^A-Za-z0-9_])Bash([^A-Za-z0-9_]|$)/) {
+            bash = 1
+        } else if (entries[i] != "" && !(entries[i] in tool_set)) {
+            other = 1
+        }
+    }
+    if (bash) {
+        return "Bash grant in allowed-tools"
+    }
+    if (other) {
+        return "tool not allowed in allowed-tools"
+    }
+    return ""
+}
+# frontmatter_problem <line>: why a frontmatter line is not allowed, or "". Tracks whether an allowed-tools list is open.
+function frontmatter_problem(line,    key, value) {
+    if (line ~ /^[ \t]*-([ \t]|$)/) {
+        if (!tools) {
+            return "list item outside allowed-tools"
+        }
+        value = line
+        sub(/^[ \t]*-[ \t]*/, "", value)
+        sub(/[ \t]+$/, "", value)
+        return tools_problem(value)
+    }
+    if (line ~ /^[ \t]/) {
+        return "frontmatter line not understood"
+    }
+    tools = 0
+    if (!match(line, /^[^:]*:/)) {
+        return "frontmatter line not understood"
+    }
+    key = substr(line, 1, RLENGTH - 1)
+    value = substr(line, RLENGTH + 1)
+    sub(/[ \t]+$/, "", key)
+    if (key ~ /^".*"$/ || key ~ ("^" quote ".*" quote "$")) {
+        key = substr(key, 2, length(key) - 2)
+    }
+    if (!(key in key_set)) {
+        return "frontmatter key not allowed"
+    }
+    sub(/^[ \t]+/, "", value)
+    sub(/[ \t]+$/, "", value)
+    if (key != "allowed-tools") {
+        return value_problem(value)
+    }
+    if (value == "") {
+        tools = 1
+        return ""
+    }
+    return tools_problem(value)
+}
 BEGIN {
     bom = "\357\273\277"
     quote = "\047"
-    toolkey = "^[\"" quote "]?allowed-tools[\"" quote "]?[ \t]*:"
+    count = split(frontmatter_keys, list, " ")
+    for (i = 1; i <= count; i++) {
+        key_set[list[i]] = 1
+    }
+    count = split(allowed_tools, list, " ")
+    for (i = 1; i <= count; i++) {
+        tool_set[list[i]] = 1
+    }
 }
 { sub(/\r$/, "") }
 FNR == 1 && index($0, bom) == 1 { $0 = substr($0, length(bom) + 1) }
@@ -91,28 +188,24 @@ FNR == 1 {
 }
 FNR == 1 && $0 ~ /^---[ \t]*$/ { frontmatter = 1; next }
 frontmatter && $0 ~ /^---[ \t]*$/ { frontmatter = 0; tools = 0; next }
-frontmatter {
-    if ($0 ~ toolkey) {
-        tools = 1
-    } else if ($0 ~ /^[^ \t-]/) {
-        tools = 0
-    }
-    if (tools && $0 ~ /(^|[^A-Za-z0-9_])Bash([^A-Za-z0-9_]|$)/) {
-        print "H\t" name ":" FNR ": Bash grant in allowed-tools: " $0
+frontmatter && $0 !~ /^[ \t]*(#|$)/ {
+    problem = frontmatter_problem($0)
+    if (problem != "") {
+        print "H\t" name ":" FNR ": " problem ": " $0
     }
 }
 $0 ~ /(^|[^`])!`/ { print "H\t" name ":" FNR ": shell command run on load: " $0 }
 $0 ~ /^[ \t]*(```+|~~~+)[ \t]*!/ { print "H\t" name ":" FNR ": shell block run on load: " $0 }
 '
 
-info "Checking skills for shell commands run on load and Bash grants in allowed-tools"
+info "Checking skills for shell commands run on load and frontmatter outside the allow-lists"
 
 for dir in "$@"; do
     # find reads a leading - as an option, so such a folder is passed as a path.
     case "${dir}" in
         -*) dir="./${dir}" ;;
     esac
-    find "${dir}" -type f -name SKILL.md -exec awk "${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
+    find "${dir}" -type f -name SKILL.md -exec awk -v frontmatter_keys="${frontmatter_keys}" -v allowed_tools="${allowed_tools}" "${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
 done
 
 grep -q '^S	' "${results}" || die "No SKILL.md found in: $*"
@@ -120,7 +213,7 @@ grep -q '^S	' "${results}" || die "No SKILL.md found in: $*"
 hits=$(grep '^H	' "${results}" | cut -f 2- | LC_ALL=C sort -u)
 
 [ -n "${hits}" ] || {
-    success "No skill runs a shell command on load or grants Bash"
+    success "No skill runs a shell command on load or strays outside the frontmatter allow-lists"
     exit 0
 }
 
@@ -128,4 +221,4 @@ printf '%s\n' "${hits}" | while IFS= read -r hit; do
     annotate_error "❌ ${hit}"
 done
 
-die "Found $(printf '%s\n' "${hits}" | wc -l | tr -d ' ') line(s) that run a shell command on load or grant Bash; use the git MCP tools (mcp__git__*) instead"
+die "Found $(printf '%s\n' "${hits}" | wc -l | tr -d ' ') line(s) that run a shell command on load or stray outside the frontmatter allow-lists; skills grant no Bash, so use the git MCP tools (mcp__git__*) instead"
