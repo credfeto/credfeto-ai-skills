@@ -25,6 +25,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - GitHub issue and PR sync skills: label history, PR diff, close, reopen and post-merge runs gap
 - Added dotnet-mutation-testing skill and mutation testing rules to existing skills
 - dotnet-test-patterns skill: add infrastructure-dependent success path guidance
+- TBD - to be finalized after review
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
