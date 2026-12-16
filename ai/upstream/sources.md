@@ -44,8 +44,10 @@ trailing-whitespace and end-of-file-fixer commit hooks would do, so a commit aft
   shell git when it loads, so it is vendored outside any `.claude` folder and only ever read as text.
 - `getsentry/skills`: the repository is Apache-2.0 (its root `LICENSE`), but `skills/security-review/` carries its own
   `LICENSE`, which states that the skill's material derives from the OWASP Cheat Sheet Series under CC BY-SA 4.0.
-  Both licence files are vendored. Whether text from this skill may be merged into a generated skill, given the
-  share-alike terms, is an open question for the owner; until it is answered, it is vendored but not merged.
+  Both licence files are vendored. Because of the share-alike terms, no text from this skill is ever copied into a
+  generated skill: only the ideas that
+  [Vendored Upstream Sources](../local/skills.instructions.md#vendored-upstream-sources) names are used, written in the
+  skill's own words, and Sentry is credited as inspiration in the skill's `THIRD-PARTY-NOTICES.md`.
 - `cloudflare/security-audit-skill`: `DIFF-REVIEW.md` defines the skill's diff review mode, including reading the
   threat model from the base of the change and treating a review that did not complete as "the review did not run",
   never as "no findings".
