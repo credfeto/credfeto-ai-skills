@@ -168,6 +168,11 @@ runs:
               return 'has a segment starting with .git';
             }
 
+            // Claude Code loads a CLAUDE.md or CLAUDE.local.md file as nested instructions when it reads that folder.
+            if (segments.some((segment) => ['claude.md', 'claude.local.md'].includes(segment.toLowerCase()))) {
+              return 'has a CLAUDE.md or CLAUDE.local.md segment';
+            }
+
             // The .git segment rule already covers this; it stays explicit because .github is what this boundary protects.
             if (isWithin(filePath, '.github')) {
               return 'is under .github';

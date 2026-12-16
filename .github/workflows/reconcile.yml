@@ -115,7 +115,9 @@
 # that commit, and the patch must apply cleanly), and apply-reconcile-patch
 # rejects the patch unless every file it adds, changes or deletes is a regular
 # 100644 text file with a plain ASCII name, inside the job's allowed paths,
-# outside its protected paths and .github, and allowed to be deleted if it is
+# outside its protected paths and .github, with no segment starting with .git
+# and no CLAUDE.md or CLAUDE.local.md segment in any letter case (which Claude
+# Code would load as nested instructions), and allowed to be deleted if it is
 # deleted. As a best-effort extra layer, it also rejects the patch when a file
 # header or added line holds the literal Claude token prefix sk-ant-; context
 # and removed lines are exempt because they are already in the repository.
