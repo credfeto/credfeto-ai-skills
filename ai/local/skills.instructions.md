@@ -6,14 +6,16 @@ Load this file when creating, updating, or removing skills in [ai/skills](../ski
 
 ## What Skills Are
 
-Skills are self-contained, procedural extracts of the instruction files: `.ai-instructions`, [ai/global](../global/index.md) and, where relevant, [ai/local](index.md). Each skill packages one repeatable workflow (e.g. collecting coverage, committing, changelog management) in the Claude Code skill format so it can be installed and auto-discovered outside this repository.
+Skills are self-contained, procedural extracts of the instruction files: `.ai-instructions`, [ai/global](../global/index.md) and, where relevant, [ai/local](index.md), plus, for a skill whose registry row names them, vendored upstream files adapted as [Vendored Upstream Sources](upstream-sources.instructions.md#vendored-upstream-sources) describes. Each skill packages one repeatable workflow (e.g. collecting coverage, committing, changelog management) in the Claude Code skill format so it can be installed and auto-discovered outside this repository.
 
 ## Layout and Naming
 
-- Each skill lives in `ai/skills/<skill>/SKILL.md`.
+- Each skill lives in `ai/skills/<skill>/SKILL.md`, named in exactly that case: `.github/scripts/check-no-shell-git.sh` refuses `Skill.md`, `skill.md` and any other casing, which a case-insensitive file system would still load.
+- Nothing under `ai/skills` may be a symbolic link, neither a `SKILL.md` nor a skill folder nor any other file: `.github/scripts/check-no-shell-git.sh` refuses every link without following it, because the installer and Claude Code follow it and would load content the check never read.
 - `SKILL.md` must start with YAML frontmatter containing exactly:
   - `name: credfeto-<skill>` — must match the installed folder name (lowercase letters, numbers, and hyphens only).
   - `description:` — imperative or third person, one paragraph, stating **what the skill does** and **when to use it** (the trigger conditions). This is the only text the model sees when deciding whether to load the skill, so triggers matter more than detail.
+  - `allowed-tools:` only when that skill's adaptation rules under [Vendored Upstream Sources](upstream-sources.instructions.md#vendored-upstream-sources) require it, listing exactly the tools those rules name, because it pre-approves those tools whenever the skill runs.
 - Supporting files (scripts, templates) may sit alongside `SKILL.md` in the same folder and are installed with it.
 - [install](../skills/install) installs every folder containing a `SKILL.md` into `~/.claude/skills/credfeto-<skill>` and removes any skill it installed on an earlier run (recorded in `~/.claude/skills/.credfeto-ai-skills-skills`) that no longer has a source folder, leaving other `credfeto-*` skills alone. With `--system` it does the same in the managed folder `/etc/claude-code/.claude/skills` using `sudo`, keeping a separate manifest there. It discovers skills automatically: adding a new skill requires no installer change.
 
@@ -24,8 +26,13 @@ Skills are self-contained, procedural extracts of the instruction files: `.ai-in
 3. **Extract procedures, not categories.** A skill is a workflow with a clear trigger ("about to commit", "collecting coverage"), not a dump of a whole instruction file. One instruction file may feed several skills; one skill may draw from several instruction files.
 4. **Keep MANDATORY markers and never-do rules verbatim in intent.** Wording may be adapted for the skill context, but no rule may be weakened, dropped, or contradicted.
 5. **A skill contains only what its source instruction files state.** No rule, instruction or wording may appear in a skill without a source. When a source stops requiring something, remove that requirement from the skill and reword the surrounding text so it reads as if the requirement had never existed; a skill is the current rule set, so it carries no notes about what was removed.
-6. All prose must be UK English, consistent with `ai/global/language.instructions.md`, and every `SKILL.md` must pass `markdownlint`; the reconcile workflow fails the run otherwise.
+6. All of a skill's own prose must be UK English, consistent with `ai/global/language.instructions.md`, and every `SKILL.md` must pass `markdownlint`; the reconcile workflow fails the run otherwise. Text kept word for word from a vendored upstream source is not the skill's own prose: see [Vendored Upstream Sources](upstream-sources.instructions.md#vendored-upstream-sources).
 7. Shell scripts in `ai/skills` must follow `ai/global/shell-scripts.instructions.md` — `#!/bin/sh` preferred, `shellcheck` and `checkbashisms` clean, and the `die`/`success`/`info` output helpers.
+8. **A skill may name vendored upstream files under `ai/upstream/` as sources.** Its registry row lists each one by path, and on every run the reconcile agent regenerates the skill from those files as adapted by that skill's rules under [Vendored Upstream Sources](upstream-sources.instructions.md#vendored-upstream-sources). Those adaptation rules count as source instruction text for rules 1 and 5, so text taken from a vendored file has a source; nothing else from that file may appear in the skill. This lets a skill reuse a maintained third-party method while the pin in `ai/upstream/sources.md` keeps every upstream change behind a reviewed pull request.
+
+## Vendored Upstream Sources
+
+The adaptation rules for every skill that names a file under `ai/upstream/` as a source, including each such skill's own rules, live in [upstream-sources.instructions.md](upstream-sources.instructions.md), which no reconcile agent may edit, so they change only through a reviewed pull request. Load and follow that file for such a skill; where it conflicts with this file, it wins.
 
 ## Update Rules
 
@@ -98,6 +105,7 @@ Skills are self-contained, procedural extracts of the instruction files: `.ai-in
 | [sarif-summary-findings](../skills/sarif-summary-findings/SKILL.md) | `credfeto-sarif-summary-findings` | `code-quality.instructions.md`, `analyzer-conflicts.instructions.md` |
 | [codegraph](../skills/codegraph/SKILL.md) | `credfeto-codegraph` | `codegraph.instructions.md` |
 | [cloudformation](../skills/cloudformation/SKILL.md) | `credfeto-cloudformation` | `cloudformation.instructions.md` |
+| [security-review](../skills/security-review/SKILL.md) | `credfeto-security-review` | `ai/local/upstream-sources.instructions.md`, `ai/upstream/anthropics-claude-code-security-review/commands/security-review.md`, `ai/upstream/cloudflare-security-audit-skill/skills/security-audit/DIFF-REVIEW.md`, `ai/upstream/agamm-claude-code-owasp/skills/owasp-security/SKILL.md`, `ai/upstream/getsentry-skills/skills/security-review/SKILL.md` |
 
 ## Installation
 
@@ -111,11 +119,18 @@ With `--system` (`./ai/skills/install --system`, or `./install --system` for ski
 
 ## Automated Reconciliation
 
-The [reconcile workflow](../../.github/workflows/reconcile.yml) runs every day, and on any push to `main` that changes the workflow, `ai/agents/config.yaml` or a local action it depends on, and reconciles **all** skills against the current instruction files (not just recent diffs: reconciliation is idempotent and self-healing).
+The [reconcile workflow](../../.github/workflows/reconcile.yml) runs every day, and on any push to `main` that changes the workflow, `ai/agents/config.yaml`, `ai/upstream/sources.md` or a local action or script it depends on, and reconciles **all** skills against the current instruction files (not just recent diffs: reconciliation is idempotent and self-healing).
 
 - Its `sync` job first mirrors `.ai-instructions` and `ai/global/` from `credfeto/cs-template` and pushes any drift on its own, so skills are always reconciled against current upstream instructions rather than a stale local copy; `ai/local` is repo-specific and is never touched by this sync.
+- The `sync` job then mirrors the third-party files listed in [ai/upstream/sources.md](../upstream/sources.md) into `ai/upstream/<owner>-<repo>/` with `.github/scripts/sync-upstream-sources.sh` and pushes any drift the same way.
+  Each source is fetched anonymously at the commit its row pins, and the files stay identical to upstream except for whitespace: the script strips trailing whitespace from every line (so CRLF becomes LF) and ends each file with exactly one newline, as the trailing-whitespace and end-of-file-fixer commit hooks would, so a commit after a sync never changes the vendored files.
+  Only `sources.md` is edited by hand: a pin moves only through a reviewed change to it, so upstream text reaches a skill only after review.
+  `ai/upstream` lies outside the paths the reconcile agents may change, and no vendored file may sit under a `.claude`, `CLAUDE.md` or `CLAUDE.local.md` segment or a segment starting with `.git` (in any letter case), so a vendored command, skill or instruction file is only ever read as text, never loaded, and git never reads a vendored `.gitignore` or `.gitattributes` as configuration.
 - The `skills-agent` job checks out the commit `sync` finished on and runs Claude Code, which regenerates stale skills, creates newly qualifying ones, removes orphaned ones (it may only delete skill folders), updates the registry and adds changelog entries. It must examine every skill folder, with no spot checks or sampling, and end its final response with the name of every skill folder it examined, one per line, between lines `RECONCILED-BEGIN` and `RECONCILED-END`; the step fails unless that list exactly matches the skill folders at the checked-out commit, as checked by `.github/scripts/check-reconciled-names.sh`. The job holds no push token, and its only product is a patch artifact.
-- The `skills-apply` job checks out the branch afresh, fails unless the branch is still on the commit the patch was made from, and validates the patch as untrusted data before applying it. Every file the patch adds, changes or deletes must be a regular non-executable text file whose name uses only ASCII letters, digits and `._/@+-`, inside `ai/skills`, `ai/local/skills.instructions.md` or `CHANGELOG.md`, and never `ai/skills/install`, `.github` or a path with a `.git*` segment; a deletion must lie inside an `ai/skills/<skill>/` folder. As a best-effort extra layer, it also rejects a patch whose file headers or added lines contain the literal prefix that every Claude token starts with; that check matches only that literal prefix, so it does not stop an encoded or split token. It then runs the guard, lint and changelog checks and pushes the result directly to `main`, an owner-sanctioned exception to the never-commit-to-`main` rule, chosen for transparency.
+- The `skills-apply` job checks out the branch afresh, fails unless the branch is still on the commit the patch was made from, and validates the patch as untrusted data before applying it.
+  Every file the patch adds, changes or deletes must be a regular non-executable text file whose name uses only ASCII letters, digits and `._/@+-`, inside `ai/skills`, `ai/local/skills.instructions.md` or `CHANGELOG.md`, and never `ai/skills/install`, `.github`, a path with a `.git*` segment or a path with a `CLAUDE.md` or `CLAUDE.local.md` segment (in any letter case); a deletion must lie inside an `ai/skills/<skill>/` folder.
+  As a best-effort extra layer, it also rejects a patch whose file headers or added lines contain the literal prefix that every Claude token starts with; that check matches only that literal prefix, so it does not stop an encoded or split token.
+  It then runs the guard, lint and changelog checks and pushes the result directly to `main`, an owner-sanctioned exception to the never-commit-to-`main` rule, chosen for transparency.
 
 The validator deliberately rejects binary, executable, symlink and non-ASCII-named files, because no legitimate reconciliation creates one; this limits only what the automated run may push, and the guard actions do not rely on that restriction, so they still pass or fail correctly on any file name a human commits.
 

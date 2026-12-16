@@ -10,6 +10,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 
 ## [Unreleased]
 ### Security
+- apply-reconcile-patch refuses CLAUDE.md and CLAUDE.local.md paths in patches - #114
 ### Added
 - dotnet-test-patterns skill: tests before commit, no test warning suppression, no wider visibility
 - Code-exploring agents can use the CodeGraph index; new credfeto-codegraph skill preloaded into them
@@ -25,6 +26,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - GitHub issue and PR sync skills: label history, PR diff, close, reopen and post-merge runs gap
 - Added dotnet-mutation-testing skill and mutation testing rules to existing skills
 - dotnet-test-patterns skill: add infrastructure-dependent success path guidance
+- Pinned upstream security sources under ai/upstream/, synced by a script the reconcile workflow runs
+- credfeto-security-review skill: Cloudflare and OWASP guidance; reviews changes vs default branch
+- CI guard refuses skills that run shell on load, grant Bash, or use unlisted frontmatter
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -458,6 +462,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: secure-coding fuzz findings now include the fix-and-sweep step from its sources
 - Removed dangling see-below references from the issue-plan-approval skill
 - Reconciled pr-review-loop skill rebase conflict wording with its sources
+- Code Writer, Code Tester and Committer agents gained the cfwf read tools they need (#112, #113)
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
