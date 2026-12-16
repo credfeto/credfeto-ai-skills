@@ -22,7 +22,10 @@
 #     commit skills-apply pushed, so agents are always reconciled against that
 #     run's skills.
 #   - stale-check, read only and with no secrets, fails the run if any skill or
-#     agent on the branch still holds stale-capability wording (see below).
+#     agent on the branch still holds stale-capability wording (see below), or
+#     if any skill runs a shell command on load (a !`command` line) or allows
+#     raw git (Bash(git in allowed-tools), as .github/scripts/check-no-shell-git.sh
+#     checks; skills-apply runs the same check before it pushes.
 #
 # sync and skills-apply record the commit they finish on as their head output,
 # even when they pushed nothing. The next agent job checks out exactly that
@@ -231,6 +234,7 @@ on:
       - ".github/actions/check-allowed-deletions/**"
       - ".github/actions/check-changed-scope/**"
       - ".github/actions/check-agents/**"
+      - ".github/scripts/check-no-shell-git.sh"
       - ".github/scripts/check-reconciled-names.sh"
       - ".github/scripts/check-stale-markers.sh"
       - "ai/agents/config.yaml"
@@ -702,6 +706,11 @@ jobs:
         uses: ./.github/actions/check-agents
         with:
           skills-only: "true"
+
+      # Read from .github, which the patch cannot change, so a skill cannot weaken the check that inspects it.
+      - name: "Check skills run no shell commands or raw git"
+        shell: bash
+        run: sh .github/scripts/check-no-shell-git.sh ai/skills
 
       - name: "Setup AI reconcile tools"
         uses: ./.github/actions/setup-ai-reconcile
@@ -1191,7 +1200,8 @@ jobs:
   # a stale passage in place, so this job checks the branch after both stages have pushed and fails the run if any
   # skill or agent still holds stale-capability wording that the instruction files no longer use. The agent jobs
   # already retried once on it, so a failure here means a human, or the next scheduled run, has to finish the job.
-  # The script is read from .github, which neither stage may change.
+  # It also re-runs the shell-command and raw-git check on the skills. The scripts are read from .github, which neither
+  # stage may change.
   stale-check:
     needs: agents-apply
     runs-on: ubuntu-latest
@@ -1209,3 +1219,7 @@ jobs:
       - name: "Check for stale-capability wording"
         shell: bash
         run: sh .github/scripts/check-stale-markers.sh "skills and agents" "${RUNNER_TEMP}/stale-hits.txt" ai/skills ai/agents
+
+      - name: "Check skills run no shell commands or raw git"
+        shell: bash
+        run: sh .github/scripts/check-no-shell-git.sh ai/skills

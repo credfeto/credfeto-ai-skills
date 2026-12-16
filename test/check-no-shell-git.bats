@@ -1,0 +1,231 @@
+#!/usr/bin/env bats
+# shellcheck shell=bash
+# shellcheck disable=SC2016 # the backticks in the skill text are literal characters, not command substitution
+# Covers .github/scripts/check-no-shell-git.sh, which fails when a skill holds
+# a !`command` line (run as a shell command when the skill loads) or a
+# Bash(git rule in its allowed-tools frontmatter. Each case builds its skills
+# in a temporary folder, so the real ai/skills is only read by the last case.
+
+bats_require_minimum_version 1.5.0
+
+setup() {
+    REPO_DIR="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
+    SCRIPT="${REPO_DIR}/.github/scripts/check-no-shell-git.sh"
+    SKILLS="${BATS_TEST_TMPDIR}/skills"
+    mkdir -p "${SKILLS}"
+}
+
+# write_skill <folder> <frontmatter> <body>
+write_skill() {
+    mkdir -p "${SKILLS}/$1"
+    printf -- '---\n%s\n---\n\n# Skill\n\n%s\n' "$2" "$3" > "${SKILLS}/$1/SKILL.md"
+}
+
+assert_passes() {
+    run sh "${SCRIPT}" "$@"
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"No skill runs a shell command on load or allows raw git"* ]]
+}
+
+assert_fails_with() {
+    local expected="$1"
+    shift
+    run sh "${SCRIPT}" "$@"
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"${expected}"* ]]
+}
+
+@test "a skill with no shell command and no raw git passes" {
+    write_skill clean 'name: credfeto-clean
+description: A clean skill.
+allowed-tools: mcp__git__status, mcp__git__diff, Read' 'Call mcp__git__status.'
+
+    assert_passes "${SKILLS}"
+}
+
+@test "a !\`command\` at the start of a line fails" {
+    write_skill status 'name: credfeto-status
+description: Runs git on load.' '!`git status`'
+
+    assert_fails_with "SKILL.md:8: shell command run on load: !\`git status\`" "${SKILLS}"
+}
+
+@test "a !\`command\` after other text on the line fails" {
+    write_skill diff 'name: credfeto-diff
+description: Runs git on load.' 'Diff: !`git diff --merge-base origin/HEAD`'
+
+    assert_fails_with "shell command run on load: Diff: !\`git diff" "${SKILLS}"
+}
+
+@test "a !\`command\` straight after an opening bracket fails" {
+    write_skill bracket 'name: credfeto-bracket
+description: Runs a command on load.' '(!`whoami`)'
+
+    assert_fails_with "shell command run on load: (!\`whoami\`)" "${SKILLS}"
+}
+
+@test "a ! written as inline code, such as the null-forgiving operator, passes" {
+    write_skill nullable 'name: credfeto-nullable
+description: Mentions an operator.' 'the null-forgiving operator `!`) against a non-nullable parameter, then `private`'
+
+    assert_passes "${SKILLS}"
+}
+
+@test "Bash(git on the allowed-tools line fails" {
+    write_skill inline 'name: credfeto-inline
+description: Allows raw git.
+allowed-tools: Read, Bash(git status:*)' 'Body.'
+
+    assert_fails_with "SKILL.md:4: Bash(git in allowed-tools: allowed-tools: Read, Bash(git status:*)" "${SKILLS}"
+}
+
+@test "Bash(git in an allowed-tools list item fails" {
+    write_skill listed 'name: credfeto-listed
+description: Allows raw git.
+allowed-tools:
+  - Read
+  - Bash( git diff:*)' 'Body.'
+
+    assert_fails_with "SKILL.md:6: Bash(git in allowed-tools:   - Bash( git diff:*)" "${SKILLS}"
+}
+
+@test "Bash(git outside allowed-tools, in another key or the body, passes" {
+    write_skill described 'name: credfeto-described
+description: Never use Bash(git commands.
+allowed-tools:
+  - Read
+argument-hint: Bash(git is not allowed' 'Never add Bash(git rules.'
+
+    assert_passes "${SKILLS}"
+}
+
+@test "a document that is not SKILL.md is not checked" {
+    write_skill notes 'name: credfeto-notes
+description: Clean.' 'Body.'
+    printf '!`git status`\nallowed-tools: Bash(git log)\n' > "${SKILLS}/notes/README.md"
+
+    assert_passes "${SKILLS}"
+}
+
+@test "every problem in every skill is reported" {
+    write_skill one 'name: credfeto-one
+description: One.
+allowed-tools: Bash(git log:*)' '!`git log`'
+    write_skill two 'name: credfeto-two
+description: Two.' '!`git status`'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"one/SKILL.md:4: Bash(git in allowed-tools"* ]]
+    [[ "${output}" == *"one/SKILL.md:9: shell command run on load"* ]]
+    [[ "${output}" == *"two/SKILL.md:8: shell command run on load"* ]]
+    [[ "${output}" == *"Found 3 line(s)"* ]]
+}
+
+@test "no argument fails with the usage" {
+    assert_fails_with "Usage: check-no-shell-git.sh <directory>..."
+}
+
+@test "an empty argument fails" {
+    assert_fails_with "Directory to check must not be empty" ""
+}
+
+@test "a missing folder fails" {
+    assert_fails_with "Directory to check not found: ${BATS_TEST_TMPDIR}/absent" "${BATS_TEST_TMPDIR}/absent"
+}
+
+@test "a folder with no SKILL.md fails rather than passing having checked nothing" {
+    mkdir -p "${SKILLS}/empty"
+
+    assert_fails_with "No SKILL.md found in: ${SKILLS}" "${SKILLS}"
+}
+
+@test "every folder given is checked" {
+    write_skill clean 'name: credfeto-clean
+description: Clean.' 'Body.'
+    mkdir -p "${BATS_TEST_TMPDIR}/other/bad"
+    printf -- '---\nname: credfeto-bad\n---\n!`id`\n' > "${BATS_TEST_TMPDIR}/other/bad/SKILL.md"
+
+    assert_fails_with "other/bad/SKILL.md:4: shell command run on load" "${SKILLS}" "${BATS_TEST_TMPDIR}/other"
+}
+
+@test "folder names with spaces, quotes, glob characters and non-ASCII text are handled" {
+    local odd="${BATS_TEST_TMPDIR}/sk ills 'q\" [a]*? é"
+    mkdir -p "${odd}/skill"
+    printf -- '---\nname: credfeto-odd\n---\n!`id`\n' > "${odd}/skill/SKILL.md"
+
+    assert_fails_with "${odd}/skill/SKILL.md:4: shell command run on load" "${odd}"
+}
+
+@test "a folder name with a leading - is read as a folder, not an option" {
+    mkdir -p "${BATS_TEST_TMPDIR}/-name/skill"
+    printf -- '---\nname: credfeto-dash\n---\n!`id`\n' > "${BATS_TEST_TMPDIR}/-name/skill/SKILL.md"
+    cd "${BATS_TEST_TMPDIR}"
+
+    assert_fails_with "./-name/skill/SKILL.md:4: shell command run on load" -name
+}
+
+# fake_command <name> <body>: puts a <name> on PATH ahead of the real one that runs <body> instead.
+fake_command() {
+    mkdir -p "${BATS_TEST_TMPDIR}/bin"
+    printf '#!/bin/sh\n%s\n' "$2" > "${BATS_TEST_TMPDIR}/bin/$1"
+    chmod +x "${BATS_TEST_TMPDIR}/bin/$1"
+    PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
+}
+
+@test "on a terminal, progress and success are shown in colour" {
+    write_skill clean 'name: credfeto-clean
+description: Clean.' 'Body.'
+
+    run env SCRIPT="${SCRIPT}" SKILLS="${SKILLS}" script -qec 'sh "${SCRIPT}" "${SKILLS}"' /dev/null
+
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *$'\033[32m\xe2\x86\x92\033[0m Checking skills'* ]]
+    [[ "${output}" == *$'\033[32m\xe2\x9c\x93\033[0m No skill runs a shell command'* ]]
+}
+
+@test "on a terminal, a failure is shown in colour" {
+    write_skill status 'name: credfeto-status
+description: Runs git on load.' '!`git status`'
+
+    run env SCRIPT="${SCRIPT}" SKILLS="${SKILLS}" script -qec 'sh "${SCRIPT}" "${SKILLS}"' /dev/null
+
+    [ "${status}" -eq 1 ]
+    [[ "${output}" == *$'\033[31m\xe2\x9c\x97\033[0m Found 1 line(s)'* ]]
+}
+
+@test "a temporary file that cannot be created fails" {
+    write_skill clean 'name: credfeto-clean
+description: Clean.' 'Body.'
+    fake_command mktemp 'exit 1'
+
+    assert_fails_with "Could not create a temporary file" "${SKILLS}"
+}
+
+@test "a folder that cannot be scanned fails rather than passing" {
+    write_skill clean 'name: credfeto-clean
+description: Clean.' 'Body.'
+    fake_command find 'exit 1'
+
+    assert_fails_with "Could not scan ${SKILLS}" "${SKILLS}"
+}
+
+@test "a terminate signal stops the check with a failure and removes its temporary file" {
+    write_skill clean 'name: credfeto-clean
+description: Clean.' 'Body.'
+    mkdir -p "${BATS_TEST_TMPDIR}/tmp"
+    fake_command find 'kill -TERM "${PPID}"'
+
+    TMPDIR="${BATS_TEST_TMPDIR}/tmp" run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -eq 1 ]
+    [[ "${output}" != *"No SKILL.md found"* ]]
+    [ -z "$(ls -A "${BATS_TEST_TMPDIR}/tmp")" ]
+}
+
+@test "the skills in this repository pass" {
+    cd "${REPO_DIR}"
+
+    assert_passes ai/skills
+}
