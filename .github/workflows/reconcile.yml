@@ -41,6 +41,19 @@
 # concurrency group means no two jobs ever push at the same time, and a newer
 # queued run always does every stage.
 #
+# A failed upstream sync (a network error, or a pinned upstream repository
+# deleted or force-pushed) fails the sync job, so the run still shows red, but
+# does not stop the later stages: the sync script stages its work and replaces
+# ai/upstream only when every file was fetched, so the copies already committed
+# stay consistent, and the skills and agents are reconciled against them. sync
+# records its head once the cs-template sync has succeeded and the upstream
+# commit step has not failed, and skills-agent and skills-apply run whenever
+# that head is set; every later job runs only when the job before it succeeded,
+# which each job states explicitly, because a job's default success() check
+# would see the failed sync job and skip it. A failed secret check, cs-template
+# sync or upstream push leaves the head unset and still stops every later job,
+# and a cancelled run stops them all.
+#
 # Runs daily, and on a push to main that changes this workflow,
 # ai/agents/config.yaml, ai/upstream/sources.md or any local action or script
 # it depends on. Files the jobs
@@ -303,6 +316,7 @@ jobs:
           secret-value: "${{secrets.CLAUDE_CODE_OAUTH_TOKEN}}"
 
       - name: "Sync AI instructions from cs-template"
+        id: instructions
         uses: ./.github/actions/sync-ai-instructions
         with:
           commit-user-name: "skills-reconciler[bot]"
@@ -316,6 +330,7 @@ jobs:
 
       # push-token only takes effect because the checkout above does not persist credentials (persist-credentials: false).
       - name: "Commit synced upstream sources"
+        id: upstream-commit
         uses: ./.github/actions/commit
         with:
           commit-message: "chore: sync upstream sources"
@@ -325,13 +340,17 @@ jobs:
           user-email: "credfeto@users.noreply.github.com"
           push-token: "${{secrets.SOURCE_PUSH_TOKEN}}"
 
+      # Also runs when "Sync upstream sources" failed, which skips the commit step, so the later jobs can reconcile against
+      # the upstream copies already committed; never when the cs-template sync or the upstream commit failed.
       - name: "Record head commit"
         id: head
+        if: ${{ !cancelled() && steps.instructions.outcome == 'success' && steps.upstream-commit.outcome != 'failure' }}
         shell: bash
         run: echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   skills-agent:
     needs: sync
+    if: ${{ !cancelled() && needs.sync.outputs.head != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -666,6 +685,7 @@ jobs:
 
   skills-apply:
     needs: [sync, skills-agent]
+    if: ${{ !cancelled() && needs.sync.outputs.head != '' && needs.skills-agent.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -794,6 +814,7 @@ jobs:
 
   agents-agent:
     needs: skills-apply
+    if: ${{ !cancelled() && needs.skills-apply.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -1116,6 +1137,7 @@ jobs:
 
   agents-apply:
     needs: [skills-apply, agents-agent]
+    if: ${{ !cancelled() && needs.skills-apply.result == 'success' && needs.agents-agent.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -1235,6 +1257,7 @@ jobs:
   # stage may change.
   stale-check:
     needs: agents-apply
+    if: ${{ !cancelled() && needs.agents-apply.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
