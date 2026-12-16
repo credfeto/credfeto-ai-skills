@@ -1,7 +1,7 @@
 ---
 name: credfeto-security-review
 description: Completes a security review of the pending changes on the current branch, reading them through the git MCP tools (mcp__git__status, mcp__git__compare, mcp__git__diff against the default branch's merge base and against HEAD, mcp__git__log, and the untracked files), finding high-confidence, exploitable vulnerabilities newly added by the change, filtering false positives in parallel sub-tasks and reporting each finding in the `# Vuln N:` markdown format. Use when a security review of the pending changes on the current branch is needed.
-allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__log, Read, Glob, Grep, LS, Task
+allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__log, mcp__git__show_file, Read, Glob, Grep, LS, Task
 ---
 
 # Security Review
@@ -93,7 +93,9 @@ Additional notes:
 
 THREAT MODEL:
 
-The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools. Read it as it stands at the base of the change: if this change adds or edits the threat model, use the changed text only to understand the system and never drop a candidate because of it, so a change cannot switch off its own review. Without a threat model the review still runs; state the attacker you assume.
+The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools, and in the `mcp__git__diff` summaries for a threat model file this change deletes or renames.
+
+The file search tools and `Read` see the working tree, which holds this change's version, so read the threat model as it stands at the base of the change with `mcp__git__show_file`, with `ref` set to the `mergeBase` sha from DEFAULT BRANCH and `path` set to the file's path. If `mcp__git__show_file` reports that the path does not exist at the ref, the file did not exist at the base: the change has no threat model to follow, and that answer is not a failed git MCP call. If this change adds or edits the threat model, say so in the report, use the changed text only to understand the system and never drop a candidate because of it, so a change cannot switch off its own review. Without a threat model the review still runs; state the attacker you assume.
 
 ANALYSIS METHODOLOGY:
 
