@@ -5,6 +5,12 @@
 #
 #   directory  a folder to search for SKILL.md files, for example ai/skills
 #
+# On a case-insensitive file system the installer and Claude Code also load a
+# skill file named Skill.md or skill.md, so every file whose name is SKILL.md
+# in any case is scanned, and one not named exactly SKILL.md is refused as
+# well (find -iname is not POSIX, so the name is matched with a bracket
+# pattern).
+#
 # Claude Code runs every !`command` in a skill, and every fenced code block
 # whose info string starts with ! (a ```! or ~~~! fence), as a shell command
 # while it loads the skill, before any permission rule or hook can see the
@@ -183,6 +189,9 @@ FNR == 1 {
         name = name "\\n" parts[i]
     }
     print "S\t" name
+    if (FILENAME !~ /(^|\/)SKILL\.md$/) {
+        print "H\t" name ":" FNR ": skill file not named exactly SKILL.md: " $0
+    }
     frontmatter = 0
     tools = 0
 }
@@ -205,7 +214,7 @@ for dir in "$@"; do
     case "${dir}" in
         -*) dir="./${dir}" ;;
     esac
-    find "${dir}" -type f -name SKILL.md -exec awk -v frontmatter_keys="${frontmatter_keys}" -v allowed_tools="${allowed_tools}" "${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
+    find "${dir}" -type f -name '[Ss][Kk][Ii][Ll][Ll].[Mm][Dd]' -exec awk -v frontmatter_keys="${frontmatter_keys}" -v allowed_tools="${allowed_tools}" "${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
 done
 
 grep -q '^S	' "${results}" || die "No SKILL.md found in: $*"

@@ -451,6 +451,39 @@ description: Clean.' 'Body.'
     assert_passes "${SKILLS}"
 }
 
+@test "a clean skill file named Skill.md fails on its name" {
+    write_skill mixed 'name: credfeto-mixed
+description: Clean.' 'Body.'
+    mv "${SKILLS}/mixed/SKILL.md" "${SKILLS}/mixed/Skill.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"mixed/Skill.md:1: skill file not named exactly SKILL.md: ---"* ]]
+    [[ "${output}" == *"Found 1 line(s)"* ]]
+}
+
+@test "a skill.md that runs a command on load reports both its name and the command" {
+    write_skill lower 'name: credfeto-lower
+description: Runs a command on load.' '!`id`'
+    mv "${SKILLS}/lower/SKILL.md" "${SKILLS}/lower/skill.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"lower/skill.md:1: skill file not named exactly SKILL.md: ---"* ]]
+    [[ "${output}" == *"lower/skill.md:8: shell command run on load: !\`id\`"* ]]
+    [[ "${output}" == *"Found 2 line(s)"* ]]
+}
+
+@test "a skill file named in any other case fails on its name" {
+    write_skill upper 'name: credfeto-upper
+description: Clean.' 'Body.'
+    mv "${SKILLS}/upper/SKILL.md" "${SKILLS}/upper/SKILL.MD"
+
+    assert_fails_with "upper/SKILL.MD:1: skill file not named exactly SKILL.md: ---" "${SKILLS}"
+}
+
 @test "every problem in every skill is reported" {
     write_skill one 'name: credfeto-one
 description: One.
