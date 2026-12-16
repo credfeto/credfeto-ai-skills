@@ -1,0 +1,100 @@
+#!/bin/sh
+# Checks that no skill runs shell commands or raw git when it is loaded.
+#
+# Usage: check-no-shell-git.sh <directory>...
+#
+#   directory  a folder to search for SKILL.md files, for example ai/skills
+#
+# Claude Code runs every !`command` in a skill as a shell command while it
+# loads the skill, before any permission rule or hook can see the command, so
+# a skill must never hold one. A ! that follows a backtick (as in `!`, the
+# null-forgiving operator written as inline code) is plain text and passes.
+# A Bash(git rule in a skill's allowed-tools frontmatter would pre-approve
+# raw git for the skill; agents run git only through the git MCP tools.
+# Fails, annotating every offending line, if either is found or if no
+# SKILL.md file is found at all.
+
+die() {
+    if [ -t 2 ]; then
+        printf '\n\033[31m✗\033[0m %s\n' "$*" >&2
+    else
+        printf '\n✗ %s\n' "$*" >&2
+    fi
+    exit 1
+}
+
+success() {
+    if [ -t 1 ]; then
+        printf '\n\033[32m✓\033[0m %s\n' "$*"
+    else
+        printf '\n✓ %s\n' "$*"
+    fi
+}
+
+info() {
+    if [ -t 1 ]; then
+        printf '\n\033[32m→\033[0m %s\n' "$*"
+    else
+        printf '\n→ %s\n' "$*"
+    fi
+}
+
+# GitHub Actions error annotation, so each problem is listed on the run summary.
+annotate_error() {
+    printf '::error::%s\n' "$*"
+}
+
+[ "$#" -ge 1 ] || die "Usage: check-no-shell-git.sh <directory>..."
+
+for dir in "$@"; do
+    [ -n "${dir}" ] || die "Directory to check must not be empty"
+    [ -d "${dir}" ] || die "Directory to check not found: ${dir}"
+done
+
+results=$(mktemp) || die "Could not create a temporary file"
+trap 'rm -f "${results}"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# Each scanned file is reported as an S line and each problem as an H line, so an empty scan is told apart from a clean one.
+# shellcheck disable=SC2016 # the backticks are literal characters to match, not command substitution
+scan='
+FNR == 1 { print "S\t" FILENAME; frontmatter = 0; tools = 0 }
+FNR == 1 && $0 == "---" { frontmatter = 1; next }
+frontmatter && $0 == "---" { frontmatter = 0; tools = 0; next }
+frontmatter {
+    if ($0 ~ /^allowed-tools[ \t]*:/) {
+        tools = 1
+    } else if ($0 ~ /^[^ \t-]/) {
+        tools = 0
+    }
+    if (tools && $0 ~ /Bash\([ \t]*git/) {
+        print "H\t" FILENAME ":" FNR ": Bash(git in allowed-tools: " $0
+    }
+}
+$0 ~ /(^|[^`])!`/ { print "H\t" FILENAME ":" FNR ": shell command run on load: " $0 }
+'
+
+info "Checking skills for shell commands run on load and raw git in allowed-tools"
+
+for dir in "$@"; do
+    # find reads a leading - as an option, so such a folder is passed as a path.
+    case "${dir}" in
+        -*) dir="./${dir}" ;;
+    esac
+    find "${dir}" -type f -name SKILL.md -exec awk "${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
+done
+
+grep -q '^S	' "${results}" || die "No SKILL.md found in: $*"
+
+hits=$(grep '^H	' "${results}" | cut -f 2- | LC_ALL=C sort -u)
+
+[ -n "${hits}" ] || {
+    success "No skill runs a shell command on load or allows raw git"
+    exit 0
+}
+
+printf '%s\n' "${hits}" | while IFS= read -r hit; do
+    annotate_error "❌ ${hit}"
+done
+
+die "Found $(printf '%s\n' "${hits}" | wc -l | tr -d ' ') line(s) that run a shell command on load or allow raw git; use the git MCP tools (mcp__git__*) instead"
