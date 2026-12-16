@@ -19,8 +19,9 @@ trailing-whitespace and end-of-file-fixer commit hooks would do, so a commit aft
 - One row per file; a folder or a symbolic link is refused. Every row for the same repository gives the same commit.
 - The commit is a full 40-character lower-case hex SHA.
 - Path is the file's path in the upstream repository. Destination is where it lands inside that repository's folder.
-- A destination never has a `.claude` or `.git` segment: a vendored file must never be loaded as a live Claude Code
-  command, skill or setting, nor be read by git as its own configuration.
+- A destination never has a `.claude`, `CLAUDE.md` or `CLAUDE.local.md` segment or a segment starting with `.git`, in
+  any letter case: a vendored file must never be loaded as a live Claude Code command, skill, setting or instruction
+  file, nor be read by git as its own configuration, such as a `.gitignore` or `.gitattributes`.
 - Licence is the SPDX identifier of the licence that covers that file. Vendor each licence file alongside the text it
   covers.
 

@@ -26,8 +26,10 @@
 # was fetched. A row is refused when a cell is longer than 1024 characters,
 # its repository is not owner/name, its commit is not a full lower-case SHA,
 # a path is absolute, has an empty, . or
-# .. segment or a leading -, a destination has a .claude or .git segment (a
-# vendored file must never become live Claude Code or git configuration), its
+# .. segment or a leading -, a destination has a .claude, CLAUDE.md or
+# CLAUDE.local.md segment or a segment starting with .git, in any letter case
+# (a vendored file must never become live Claude Code instructions or
+# configuration, or git configuration such as .gitignore), its
 # licence is not an SPDX-style identifier, one repository is pinned to two
 # commits, two rows share a destination, or a repository's folder would take
 # the manifest's name. A fetched path that is not a regular file (a folder or a
@@ -207,7 +209,8 @@ while IFS="${tab}" read -r kind line repository commit path target licence; do
     check_relative "${where}" "destination" "${target}"
 
     case "/$(printf '%s' "${target}" | tr '[:upper:]' '[:lower:]')/" in
-        */.claude/* | */.git/*) die "${where}: destination must not have a .claude or .git segment: ${target}" ;;
+        */.claude/* | */.git*) die "${where}: destination must not have a .claude segment or a segment starting with .git: ${target}" ;;
+        */claude.md/* | */claude.local.md/*) die "${where}: destination must not have a CLAUDE.md or CLAUDE.local.md segment: ${target}" ;;
     esac
 
     case "${licence}" in
