@@ -149,7 +149,7 @@ cfwf workflow-status --set --repo <owner/repo> --issue <number> --status "<statu
 cfwf workflow-status --check --repo <owner/repo> --issue <number>
 ```
 
-- `--set` adds the item to the board if it is not already there and sets the status, then prints confirmation; exit 0 means GitHub accepted the write (do not re-read it to confirm; GitHub's state lags behind writes). A non-zero exit means the write failed.
+- `--set` adds the item to the board if it is not already there and sets the status, then prints confirmation; exit 0 means GitHub accepted the write. It deliberately does not read the value back, because GitHub lags behind writes. A non-zero exit means the write failed.
 - `--check` prints the current status and exits non-zero if the item is not on the board. The output starts with the status name (e.g. `Approved`): match the name exactly and ignore anything after it.
 
 `mcp__cfwf__issue_post_plan` already moves the board to **Planning** as part of what it does, so run no separate `--set` after it, because a second write only repeats or overwrites the move.

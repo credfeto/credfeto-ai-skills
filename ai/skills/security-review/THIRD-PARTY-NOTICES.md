@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## cloudflare/security-audit-skill
 
-Source: `skills/security-audit/DIFF-REVIEW.md` at commit `0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9`, <https://github.com/cloudflare/security-audit-skill>. Used for reading the threat model from the base of the change, and for never treating a review that did not run as "no findings".
+Source: `skills/security-audit/DIFF-REVIEW.md` at commit `0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9`, <https://github.com/cloudflare/security-audit-skill>. Used for reading the threat model from the base of the change, for its two exceptions to dropping a candidate because of the threat model, and for never treating a review that did not run as "no findings".
 
 ```text
 MIT License

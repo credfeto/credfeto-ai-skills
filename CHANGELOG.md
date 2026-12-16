@@ -109,6 +109,13 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Python skill: aligned list sort order rule with sources, added MSBuild exemption
 - Committer agent description now says it uses the git MCP tools only, not the git CLI
 - Changelog and Code Tester agents granted the MCP tools their own instructions call (#107)
+- python skill: trim mutation-testing wording to what the sources state
+- issue-plan-approval skill: align board write wording with sources
+- npm-packages skill: align long-running command list with task-workflow sources
+- secure-coding skill: fuzz findings outside the input domain need a corrected generator
+- security-review skill: remove unsourced wording and update third-party notices
+- dotnet-mutation-testing skill: handle untouched-code mutants as pre-existing bugs
+- pr-review-loop skill: restore coverage gate branches and missing source rules
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -463,6 +470,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Removed dangling see-below references from the issue-plan-approval skill
 - Reconciled pr-review-loop skill rebase conflict wording with its sources
 - Code Writer, Code Tester and Committer agents gained the cfwf read tools they need (#112, #113)
+- pre-work-healthcheck skill: state how to wait for the backgrounded pre-commit check
+- skill registry: list git.instructions.md as a source of the git-rebase skill
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

@@ -125,7 +125,7 @@ Line coverage shows that a test ran a line, not that any test would notice the l
 
 - Mutate production code only, never test code, generated code, fuzz harnesses or benchmarks, and run only the unit tests against each mutant: never integration, benchmark or fuzz tests.
 - On a work item, mutate only the files the branch changes against `origin/main`, using the tool's diff or incremental mode.
-- Time-box every run: at most 15 minutes locally; a run still going after that is stopped. A run is a long-running command: start it in the background, wait for its completion notification, judge it only by its exit code, and never start another long-running command while it runs. A run that reaches its limit before it finishes is incomplete: report any survivors it already reported as findings, but never record its score.
+- Time-box every run: at most 15 minutes locally; a run still going after that is stopped. A run is a long-running command: start it in the background and wait for it to finish. A run that reaches its limit before it finishes is incomplete: report any survivors it already reported as findings, but never record its score.
 - A run needs a passing unit test suite first; a failing test makes every mutant look killed, so the run is void until the tests pass.
 - A repository that does not yet reference its mutation tool is not run: say so in the report and propose the tool, rather than install it.
 
@@ -133,7 +133,7 @@ Line coverage shows that a test ran a line, not that any test would notice the l
 
 Each surviving mutant in the change is a finding, handled by P1 or P2, under the rule in P3:
 
-- **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text, and never passes whatever the production code does.
+- **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text.
 - **P2.** If no input can tell the mutant from the original, the mutated code is redundant or dead: remove or simplify it rather than writing a test for it.
 - **P3.** Never suppress, ignore or exclude a surviving mutant without a recorded reason: suppress a line that cannot be killed only with `# pragma: no mutate` followed by the reason (for example, an equivalent mutant that only changes logging text), and repeat the reason in the commit message.
 
