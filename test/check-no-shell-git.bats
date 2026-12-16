@@ -35,6 +35,14 @@ assert_fails_with() {
     [[ "${output}" == *"${expected}"* ]]
 }
 
+# fake_command <name> <body>: puts a <name> on PATH ahead of the real one that runs <body> instead.
+fake_command() {
+    mkdir -p "${BATS_TEST_TMPDIR}/bin"
+    printf '#!/bin/sh\n%s\n' "$2" > "${BATS_TEST_TMPDIR}/bin/$1"
+    chmod +x "${BATS_TEST_TMPDIR}/bin/$1"
+    PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
+}
+
 @test "a skill with no shell command and no raw git passes" {
     write_skill clean 'name: credfeto-clean
 description: A clean skill.
@@ -164,14 +172,6 @@ description: Clean.' 'Body.'
     cd "${BATS_TEST_TMPDIR}"
 
     assert_fails_with "./-name/skill/SKILL.md:4: shell command run on load" -name
-}
-
-# fake_command <name> <body>: puts a <name> on PATH ahead of the real one that runs <body> instead.
-fake_command() {
-    mkdir -p "${BATS_TEST_TMPDIR}/bin"
-    printf '#!/bin/sh\n%s\n' "$2" > "${BATS_TEST_TMPDIR}/bin/$1"
-    chmod +x "${BATS_TEST_TMPDIR}/bin/$1"
-    PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
 }
 
 @test "on a terminal, progress and success are shown in colour" {
