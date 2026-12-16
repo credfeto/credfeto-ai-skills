@@ -433,6 +433,56 @@ name: credfeto-described-Bash(git' 'Never add Bash(git rules.'
     assert_fails_with "blanks/SKILL.md:3: Bash grant in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
 }
 
+@test "a blank line before the opening fence fails" {
+    mkdir -p "${SKILLS}/blankfirst"
+    printf -- '\n---\nname: credfeto-blankfirst\ndescription: Clean.\n---\n\nBody.\n' > "${SKILLS}/blankfirst/SKILL.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"blankfirst/SKILL.md:1: skill file does not start with --- frontmatter: "$'\n'* ]]
+    [[ "${output}" == *"Found 1 line(s)"* ]]
+}
+
+@test "an indented opening fence fails rather than skipping the frontmatter checks" {
+    mkdir -p "${SKILLS}/indented"
+    printf -- ' ---\nname: credfeto-indented\nallowed-tools: Bash\n---\n\nBody.\n' > "${SKILLS}/indented/SKILL.md"
+
+    assert_fails_with "indented/SKILL.md:1: skill file does not start with --- frontmatter:  ---" "${SKILLS}"
+}
+
+@test "a skill file with no frontmatter fails" {
+    mkdir -p "${SKILLS}/plain"
+    printf -- '# Skill\n\nBody.\n' > "${SKILLS}/plain/SKILL.md"
+
+    assert_fails_with "plain/SKILL.md:1: skill file does not start with --- frontmatter: # Skill" "${SKILLS}"
+}
+
+@test "frontmatter that is never closed fails, whichever file is scanned last" {
+    mkdir -p "${SKILLS}/open" "${SKILLS}/open2"
+    printf -- '---\nname: credfeto-open\ndescription: Never closed.\n' > "${SKILLS}/open/SKILL.md"
+    printf -- '---\nname: credfeto-open2\n# a comment\n' > "${SKILLS}/open2/SKILL.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"open/SKILL.md:3: frontmatter never closed with ---"* ]]
+    [[ "${output}" == *"open2/SKILL.md:3: frontmatter never closed with ---"* ]]
+    [[ "${output}" == *"Found 2 line(s)"* ]]
+}
+
+@test "an empty skill file fails rather than being skipped" {
+    mkdir -p "${SKILLS}/empty"
+    : > "${SKILLS}/empty/SKILL.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"empty/SKILL.md: skill file is empty"* ]]
+    [[ "${output}" != *"No SKILL.md found"* ]]
+    [[ "${output}" == *"Found 1 line(s)"* ]]
+}
+
 @test "a closing fence that ends in blanks ends the frontmatter, so allowed-tools text in the body passes" {
     mkdir -p "${SKILLS}/closed"
     printf -- '---\nname: credfeto-closed\n---  \n\nallowed-tools: Bash(git status)\n' > "${SKILLS}/closed/SKILL.md"

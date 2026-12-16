@@ -31,6 +31,10 @@
 # A skill's frontmatter is checked against allow-lists kept in this script,
 # which no agent may edit, failing closed on anything the scan does not fully
 # understand:
+#   - the first line (after a byte order mark and carriage return are dropped)
+#     must be the opening --- fence, and the frontmatter must be closed by a
+#     second one, because otherwise none of the checks below would apply. An
+#     empty skill file, which has no first line, is refused too;
 #   - only the keys in frontmatter_keys are allowed, so a key such as hooks,
 #     which can run shell, is refused;
 #   - allowed-tools may list only the tools in allowed_tools, inline or as
@@ -115,6 +119,19 @@ function escaped(path,    parts, count, i, result) {
         result = result "\\n" parts[i]
     }
     return result
+}
+'
+
+# Reports every empty skill file given as an argument, without opening it, as a scanned skill file that is refused:
+# awk never sees a first line in an empty file, so the scan below cannot report it.
+# shellcheck disable=SC2016 # $0 and the like are awk fields, not shell expansions
+empties='
+BEGIN {
+    for (i = 1; i < ARGC; i++) {
+        name = escaped(ARGV[i])
+        print "S\t" name
+        print "H\t" name ": skill file is empty"
+    }
 }
 '
 
@@ -225,6 +242,9 @@ BEGIN {
 }
 { sub(/\r$/, "") }
 FNR == 1 && index($0, bom) == 1 { $0 = substr($0, length(bom) + 1) }
+# The previous file ended with its frontmatter still open; name and last still describe that file here.
+FNR == 1 && frontmatter { print "H\t" name ":" last ": frontmatter never closed with ---" }
+{ last = FNR }
 FNR == 1 {
     name = escaped(FILENAME)
     print "S\t" name
@@ -234,6 +254,7 @@ FNR == 1 {
     frontmatter = 0
     tools = 0
 }
+FNR == 1 && $0 !~ /^---[ \t]*$/ { print "H\t" name ":" FNR ": skill file does not start with --- frontmatter: " $0 }
 FNR == 1 && $0 ~ /^---[ \t]*$/ { frontmatter = 1; next }
 frontmatter && $0 ~ /^---[ \t]*$/ { frontmatter = 0; tools = 0; next }
 frontmatter && $0 !~ /^[ \t]*(#|$)/ {
@@ -244,6 +265,11 @@ frontmatter && $0 !~ /^[ \t]*(#|$)/ {
 }
 $0 ~ /(^|[^`])!`/ { print "H\t" name ":" FNR ": shell command run on load: " $0 }
 $0 ~ /(```+|~~~+)[ \t]*!/ { print "H\t" name ":" FNR ": shell block run on load: " $0 }
+END {
+    if (frontmatter) {
+        print "H\t" name ":" last ": frontmatter never closed with ---"
+    }
+}
 '
 
 info "Checking skills for shell commands run on load and frontmatter outside the allow-lists"
@@ -254,6 +280,7 @@ for dir in "$@"; do
         -*) dir="./${dir}" ;;
     esac
     find "${dir}" -type l -exec awk "${escaped}${links}" {} + >>"${results}" || die "Could not scan ${dir}"
+    find "${dir}" -type f -name '[Ss][Kk][Ii][Ll][Ll].[Mm][Dd]' -size 0 -exec awk "${escaped}${empties}" {} + >>"${results}" || die "Could not scan ${dir}"
     find "${dir}" -type f -name '[Ss][Kk][Ii][Ll][Ll].[Mm][Dd]' -exec awk -v frontmatter_keys="${frontmatter_keys}" -v allowed_tools="${allowed_tools}" "${escaped}${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
 done
 
