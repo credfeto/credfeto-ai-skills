@@ -17,5 +17,6 @@ This is an index of local instructions that apply to just this project.
 | File | Load When | Covers |
 | --- | --- | --- |
 | [changelog.instructions.md](changelog.instructions.md) | Making any change in this repository | Overrides the global AI-instruction-files skip rule — every change here requires a changelog entry |
-| [skills.instructions.md](skills.instructions.md) | Creating, updating, or removing skills in `ai/skills/` | Skill format, generation from instruction files and vendored upstream sources (with each skill's adaptation rules), update/sync rules, skill registry, installer |
+| [skills.instructions.md](skills.instructions.md) | Creating, updating, or removing skills in `ai/skills/` | Skill format, generation from instruction files and vendored upstream sources (whose adaptation rules live in `upstream-sources.instructions.md`), update/sync rules, skill registry, installer |
+| [upstream-sources.instructions.md](upstream-sources.instructions.md) | Creating, updating, removing or reconciling a skill that names a vendored file under `ai/upstream/` as a source | The adaptation rules for vendored upstream files, general and per skill; no reconcile agent may edit this file |
 | [agents.instructions.md](agents.instructions.md) | Creating, updating, or removing agents in `ai/agents/`, or editing `ai/agents/config.yaml` | Agent format, `config.yaml`, generation from instruction files, agent contracts, update/sync rules, agent registry, installer |
