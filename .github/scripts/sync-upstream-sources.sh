@@ -186,7 +186,6 @@ check_relative() {
 
 : >"${work}/rows"
 : >"${work}/pins"
-: >"${work}/folders"
 : >"${work}/targets"
 
 while IFS="${tab}" read -r kind line repository commit path target licence; do
@@ -220,11 +219,10 @@ while IFS="${tab}" read -r kind line repository commit path target licence; do
     pinned=$(awk -v repository="${repository}" '$1 == repository { print $2; exit }' "${work}/pins")
     if [ -z "${pinned}" ]; then
         [ "${folder}" != "${manifest_name}" ] || die "${where}: ${repository} would replace the manifest ${manifest_name}"
-        if grep -q -F -x -e "${folder}" "${work}/folders"; then
+        if awk -v folder="${folder}" '$3 == folder { found = 1 } END { exit !found }' "${work}/pins"; then
             die "${where}: ${repository} would share the folder ${folder} with another repository"
         fi
         printf '%s %s %s\n' "${repository}" "${commit}" "${folder}" >>"${work}/pins"
-        printf '%s\n' "${folder}" >>"${work}/folders"
     elif [ "${pinned}" != "${commit}" ]; then
         die "${where}: ${repository} is pinned to ${pinned} on an earlier row, not ${commit}"
     fi
@@ -311,8 +309,8 @@ for entry in "${destination}"/* "${destination}"/.[!.]* "${destination}"/..?*; d
     rm -rf "${entry}" || die "Could not remove ${entry}"
 done
 
-while read -r folder; do
+while read -r _ _ folder; do
     cp -RP "${work}/out/${folder}" "${destination}/${folder}" || die "Could not copy ${folder} into ${destination}"
-done <"${work}/folders"
+done <"${work}/pins"
 
 success "Synced $(wc -l <"${work}/rows" | tr -d ' ') file(s) from $(wc -l <"${work}/pins" | tr -d ' ') upstream source(s) into ${destination}"
