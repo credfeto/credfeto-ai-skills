@@ -44,7 +44,13 @@
 # requires, without the rest of the workflow MCP. Code Tester also gets
 # mcp__cfwf__issue_search and mcp__cfwf__issue_comments, because its preloaded
 # credfeto-long-running-commands skill has it find and read the allowlist
-# tracking issue before commenting on it.
+# tracking issue before commenting on it. Code Writer also gets
+# mcp__cfwf__issue_view, mcp__cfwf__issue_comments, mcp__cfwf__pr_view,
+# mcp__cfwf__pr_comments and mcp__cfwf__repo_file, because it reads the issue
+# and plan it implements, checks the issue or PR for a ### Coding Researcher
+# comment and re-reads that item's labels and comments after commenting, and
+# reads upstream files the work refers to, none of which raw gh can do in the
+# agent container.
 
 # The mechanical roles (changelog, committer, pr-submitter, ci-monitor and
 # code-tester) are not granted the Skill tool: their preloaded skills hold
@@ -117,6 +123,11 @@ code-writer:
     - "mcp__webstorm__*"
     - SendMessage
     - "mcp__cfwf__comment_add"
+    - "mcp__cfwf__issue_view"
+    - "mcp__cfwf__issue_comments"
+    - "mcp__cfwf__pr_view"
+    - "mcp__cfwf__pr_comments"
+    - "mcp__cfwf__repo_file"
     - "mcp__build-dotnet__*"
     - "mcp__build-node__*"
     - "mcp__build-python__*"
