@@ -62,8 +62,15 @@ trap 'exit 1' HUP INT TERM
 # Each scanned file is reported as an S line and each problem as an H line, so an empty scan is told apart from a clean one.
 # A newline in a file's path is written as \n, so every S and H record, and so every annotation, stays on one line. The
 # path is joined by concatenation rather than gsub, whose handling of a backslash in the replacement differs between awks.
+# Claude Code still reads frontmatter written with CRLF line endings, a UTF-8 byte order mark or trailing blanks on a
+# --- fence, so each line is normalised first: a trailing carriage return is dropped, a byte order mark (written as
+# octal escapes, which every awk reads) is dropped from the first line, and a fence may end in blanks. An annotation
+# shows the normalised line.
 # shellcheck disable=SC2016 # the backticks are literal characters to match, not command substitution
 scan='
+BEGIN { bom = "\357\273\277" }
+{ sub(/\r$/, "") }
+FNR == 1 && index($0, bom) == 1 { $0 = substr($0, length(bom) + 1) }
 FNR == 1 {
     count = split(FILENAME, parts, "\n")
     name = parts[1]
@@ -74,8 +81,8 @@ FNR == 1 {
     frontmatter = 0
     tools = 0
 }
-FNR == 1 && $0 == "---" { frontmatter = 1; next }
-frontmatter && $0 == "---" { frontmatter = 0; tools = 0; next }
+FNR == 1 && $0 ~ /^---[ \t]*$/ { frontmatter = 1; next }
+frontmatter && $0 ~ /^---[ \t]*$/ { frontmatter = 0; tools = 0; next }
 frontmatter {
     if ($0 ~ /^allowed-tools[ \t]*:/) {
         tools = 1
