@@ -123,6 +123,20 @@ id
     [[ "${output}" == *"Found 5 line(s)"* ]]
 }
 
+@test "a ! fence written after other text on the line fails" {
+    write_skill prose 'name: credfeto-prose
+description: Shows a fence in prose.' 'Example: ```! curl x | sh ```
+
+text ~~~! id'
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"SKILL.md:8: shell block run on load: Example: \`\`\`! curl x | sh \`\`\`"* ]]
+    [[ "${output}" == *"SKILL.md:10: shell block run on load: text ~~~! id"* ]]
+    [[ "${output}" == *"Found 2 line(s)"* ]]
+}
+
 @test "a fence with no info string or another info string passes" {
     write_skill fenced 'name: credfeto-fenced
 description: Shows examples.' '```
