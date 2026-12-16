@@ -14,7 +14,12 @@
 #     the whole repo) and pushes any drift on its own, so Claude always
 #     reconciles against the current upstream instructions rather than a stale
 #     local copy. ai/local is repo-specific (see .ai-instructions) and is never
-#     touched by this sync.
+#     touched by this sync. It then mirrors the third-party files listed in
+#     ai/upstream/sources.md into ai/upstream/ with
+#     .github/scripts/sync-upstream-sources.sh, which fetches each source
+#     anonymously at its pinned commit, and pushes any drift the same way. The
+#     pins move only through a reviewed change to sources.md, and no agent may
+#     edit ai/upstream, so upstream text reaches a skill only after review.
 #   - skills-agent runs the skills agent and uploads its changes as a patch.
 #   - skills-apply validates that patch, applies it, runs the skill guards and
 #     pushes.
@@ -35,7 +40,8 @@
 # queued run always does every stage.
 #
 # Runs daily, and on a push to main that changes this workflow,
-# ai/agents/config.yaml or any local action it depends on. Files the jobs
+# ai/agents/config.yaml, ai/upstream/sources.md or any local action or script
+# it depends on. Files the jobs
 # commit themselves are deliberately absent from the push filter, so a run
 # never re-triggers itself.
 #
@@ -237,7 +243,9 @@ on:
       - ".github/scripts/check-no-shell-git.sh"
       - ".github/scripts/check-reconciled-names.sh"
       - ".github/scripts/check-stale-markers.sh"
+      - ".github/scripts/sync-upstream-sources.sh"
       - "ai/agents/config.yaml"
+      - "ai/upstream/sources.md"
   workflow_dispatch: # allow manual runs for testing
 
 permissions:
@@ -297,6 +305,22 @@ jobs:
         with:
           commit-user-name: "skills-reconciler[bot]"
           commit-user-email: "credfeto@users.noreply.github.com"
+          push-token: "${{secrets.SOURCE_PUSH_TOKEN}}"
+
+      # Fetches each source in ai/upstream/sources.md anonymously at its pinned commit; no token reaches this step.
+      - name: "Sync upstream sources"
+        shell: bash
+        run: sh .github/scripts/sync-upstream-sources.sh ai/upstream/sources.md ai/upstream
+
+      # push-token only takes effect because the checkout above does not persist credentials (persist-credentials: false).
+      - name: "Commit synced upstream sources"
+        uses: ./.github/actions/commit
+        with:
+          commit-message: "chore: sync upstream sources"
+          branch: "${{github.ref_name}}"
+          file-pattern: "ai/upstream"
+          user-name: "skills-reconciler[bot]"
+          user-email: "credfeto@users.noreply.github.com"
           push-token: "${{secrets.SOURCE_PUSH_TOKEN}}"
 
       - name: "Record head commit"

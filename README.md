@@ -41,7 +41,7 @@ With `--system`, every installer instead writes into the managed Claude Code fol
 
 ## Automated Reconciliation
 
-The [reconcile workflow](.github/workflows/reconcile.yml) runs every day and whenever it, `ai/agents/config.yaml` or a local action it depends on changes on `main`, reconciling all skills and then all agents against the current instruction files and pushing any changes to `main`. Setup requirements are documented in comments at the top of the workflow file.
+The [reconcile workflow](.github/workflows/reconcile.yml) runs every day and whenever it, `ai/agents/config.yaml`, `ai/upstream/sources.md` or a local action or script it depends on changes on `main`, reconciling all skills and then all agents against the current instruction files and pushing any changes to `main`. Setup requirements are documented in comments at the top of the workflow file.
 
 ## Changelog
 
