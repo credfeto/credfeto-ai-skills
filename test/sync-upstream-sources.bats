@@ -129,6 +129,21 @@ assert_fails_with() {
     [[ "${output}" == *"${expected}"* ]]
 }
 
+# one_file_manifest [destination]: serves a.md (holding 'a') from owner/repo at ${ONE} and writes ${MANIFEST} with
+# the one row that copies it to [destination], a.md by default.
+one_file_manifest() {
+    upstream_file owner/repo "${ONE}" a.md 'a'
+    write_manifest "$(row owner/repo "${ONE}" a.md "${1:-a.md}")"
+}
+
+# assert_fails_unchanged <expected>: syncing ${MANIFEST} into ${DEST} fails with <expected> and leaves a file already
+# in the destination unchanged.
+assert_fails_unchanged() {
+    printf 'old' >"${DEST}/keep.md"
+    assert_fails_with "$1" "${MANIFEST}" "${DEST}"
+    [ "$(cat "${DEST}/keep.md")" = "old" ]
+}
+
 # assert_row_fails_with <expected> <row>...: the manifest with these rows is refused and nothing is fetched or changed.
 assert_row_fails_with() {
     local expected="$1"
@@ -240,15 +255,12 @@ fail_git_on() {
 @test "a listed folder fails rather than being vendored" {
     upstream_file owner/repo "${ONE}" skill/SKILL.md 'skill'
     write_manifest "$(row owner/repo "${ONE}" skill vendored/skill)"
-    printf 'old' >"${DEST}/keep.md"
 
-    assert_fails_with "skill in owner/repo is not a regular file" "${MANIFEST}" "${DEST}"
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
+    assert_fails_unchanged "skill in owner/repo is not a regular file"
 }
 
 @test "stale files, stale folders and other entries are removed, and the manifest is kept" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+    one_file_manifest
     mkdir -p "${DEST}/owner-repo/old" "${DEST}/gone-repo" "${DEST}/.hidden"
     printf 'stale' >"${DEST}/owner-repo/old/stale.md"
     printf 'stale' >"${DEST}/gone-repo/file"
@@ -276,8 +288,7 @@ fail_git_on() {
 }
 
 @test "a manifest reached through a different spelling of the destination is accepted" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+    one_file_manifest
     ln -s "${DEST}" "${BATS_TEST_TMPDIR}/alias"
     cd "${BATS_TEST_TMPDIR}"
 
@@ -323,10 +334,8 @@ fail_git_on() {
 @test "a path missing at the commit fails and leaves the destination unchanged" {
     upstream_file owner/repo "${ONE}" a.md 'a'
     write_manifest "$(row owner/repo "${ONE}" a.md a.md)" "$(row owner/repo "${ONE}" missing.md missing.md)"
-    printf 'old' >"${DEST}/keep.md"
 
-    assert_fails_with "Could not check out the listed paths of owner/repo at ${ONE}" "${MANIFEST}" "${DEST}"
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
+    assert_fails_unchanged "Could not check out the listed paths of owner/repo at ${ONE}"
 }
 
 @test "a fetched symbolic link fails rather than being vendored" {
@@ -364,8 +373,7 @@ fail_git_on() {
 }
 
 @test "a manifest with Windows line endings is read" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+    one_file_manifest
     sed 's/$/\r/' "${MANIFEST}" >"${MANIFEST}.crlf"
     mv "${MANIFEST}.crlf" "${MANIFEST}"
 
@@ -549,8 +557,7 @@ fail_git_on() {
     segment="$(head -c 250 /dev/zero | tr '\0' a)"
     target="${segment}/${segment}/${segment}/${segment}/bbbbbbbbbbbbbbbbb.md"
     [ "${#target}" -eq 1024 ]
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md "${target}")"
+    one_file_manifest "${target}"
 
     run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"
 
@@ -571,8 +578,7 @@ fail_git_on() {
 }
 
 @test "on a terminal, progress and success are shown in colour" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+    one_file_manifest
 
     run env SCRIPT="${SCRIPT}" MANIFEST="${MANIFEST}" DEST="${DEST}" script -qec 'sh "${SCRIPT}" "${MANIFEST}" "${DEST}"' /dev/null
 
@@ -590,8 +596,7 @@ fail_git_on() {
 }
 
 @test "a terminate signal stops the sync with a failure, removes its temporary folder and changes nothing" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+    one_file_manifest
     printf 'old' >"${DEST}/keep.md"
     mkdir -p "${BATS_TEST_TMPDIR}/tmp"
     printf '#!/bin/sh\nkill -TERM "${PPID}"\n' >"${BATS_TEST_TMPDIR}/bin/git"
@@ -604,34 +609,25 @@ fail_git_on() {
 }
 
 @test "a repository that cannot be created fails and leaves the destination unchanged" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
-    printf 'old' >"${DEST}/keep.md"
+    one_file_manifest
 
     fail_git_on init
-    assert_fails_with "Could not create a repository for owner/repo" "${MANIFEST}" "${DEST}"
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
+    assert_fails_unchanged "Could not create a repository for owner/repo"
 }
 
 @test "a remote that cannot be added fails and leaves the destination unchanged" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
-    printf 'old' >"${DEST}/keep.md"
+    one_file_manifest
 
     fail_git_on remote
-    assert_fails_with "Could not add the remote for owner/repo" "${MANIFEST}" "${DEST}"
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
+    assert_fails_unchanged "Could not add the remote for owner/repo"
 }
 
 @test "a manifest that cannot be read fails and leaves the destination unchanged" {
     skip_as_root
     write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
-    printf 'old' >"${DEST}/keep.md"
     chmod 000 "${MANIFEST}"
 
-    assert_fails_with "Could not read ${MANIFEST}" "${MANIFEST}" "${DEST}"
-    chmod 644 "${MANIFEST}"
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
+    assert_fails_unchanged "Could not read ${MANIFEST}"
     [ ! -s "${FAKE_GIT_LOG}" ]
 }
 
@@ -649,41 +645,31 @@ fail_git_on() {
 }
 
 @test "a staging folder that cannot be created fails and leaves the destination unchanged" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
-    printf 'old' >"${DEST}/keep.md"
+    one_file_manifest
     fail_command mkdir /out/owner-repo
 
-    assert_fails_with "Could not create " "${MANIFEST}" "${DEST}"
+    assert_fails_unchanged "Could not create "
     [[ "${output}" == *"/out/owner-repo"* ]]
     [[ "${output}" != *"/out/owner-repo/"* ]]
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
 }
 
 @test "a destination's parent folder that cannot be created fails and leaves the destination unchanged" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md sub/a.md)"
-    printf 'old' >"${DEST}/keep.md"
+    one_file_manifest sub/a.md
     fail_command mkdir /out/owner-repo/sub
 
-    assert_fails_with "Could not create " "${MANIFEST}" "${DEST}"
+    assert_fails_unchanged "Could not create "
     [[ "${output}" == *"/out/owner-repo/sub"* ]]
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
 }
 
 @test "a file that cannot be copied to the staging folder fails and leaves the destination unchanged" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
-    printf 'old' >"${DEST}/keep.md"
+    one_file_manifest
     fail_command awk /clone/owner-repo/a.md
 
-    assert_fails_with "Could not copy a.md from owner/repo" "${MANIFEST}" "${DEST}"
-    [ "$(cat "${DEST}/keep.md")" = "old" ]
+    assert_fails_unchanged "Could not copy a.md from owner/repo"
 }
 
 @test "a folder that cannot be copied into the destination fails and keeps the manifest" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+    one_file_manifest
     fail_command cp "${DEST}/owner-repo"
 
     assert_fails_with "Could not copy owner-repo into ${DEST}" "${MANIFEST}" "${DEST}"
@@ -691,8 +677,7 @@ fail_git_on() {
 }
 
 @test "a stale entry that cannot be removed fails and keeps the manifest" {
-    upstream_file owner/repo "${ONE}" a.md 'a'
-    write_manifest "$(row owner/repo "${ONE}" a.md a.md)"
+    one_file_manifest
     printf 'stale' >"${DEST}/stale.md"
     fail_command rm "${DEST}/stale.md"
 
