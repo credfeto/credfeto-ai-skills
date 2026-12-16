@@ -171,6 +171,52 @@ argument-hint: Bash(git is not allowed' 'Never add Bash(git rules.'
     assert_passes "${SKILLS}"
 }
 
+@test "Bash(git in CRLF frontmatter fails" {
+    mkdir -p "${SKILLS}/crlf"
+    printf -- '---\r\nname: credfeto-crlf\r\nallowed-tools: Bash(git push:*)\r\n---\r\n\r\nBody.\r\n' > "${SKILLS}/crlf/SKILL.md"
+
+    assert_fails_with "crlf/SKILL.md:3: Bash(git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
+}
+
+@test "Bash(git in frontmatter after a UTF-8 byte order mark fails" {
+    mkdir -p "${SKILLS}/bom"
+    printf -- '\357\273\277---\nname: credfeto-bom\nallowed-tools: Bash(git push:*)\n---\n\nBody.\n' > "${SKILLS}/bom/SKILL.md"
+
+    assert_fails_with "bom/SKILL.md:3: Bash(git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
+}
+
+@test "Bash(git in frontmatter whose fences end in blanks fails" {
+    mkdir -p "${SKILLS}/blanks"
+    printf -- '---  \nname: credfeto-blanks\nallowed-tools: Bash(git push:*)\n--- \t\n\nBody.\n' > "${SKILLS}/blanks/SKILL.md"
+
+    assert_fails_with "blanks/SKILL.md:3: Bash(git in allowed-tools: allowed-tools: Bash(git push:*)" "${SKILLS}"
+}
+
+@test "a closing fence that ends in blanks ends the frontmatter, so allowed-tools text in the body passes" {
+    mkdir -p "${SKILLS}/closed"
+    printf -- '---\nname: credfeto-closed\n---  \n\nallowed-tools: Bash(git status)\n' > "${SKILLS}/closed/SKILL.md"
+
+    assert_passes "${SKILLS}"
+}
+
+@test "a clean skill with CRLF endings passes" {
+    mkdir -p "${SKILLS}/clean"
+    printf -- '---\r\nname: credfeto-clean\r\nallowed-tools: mcp__git__status, Read\r\n---\r\n\r\n```bash\r\necho hello\r\n```\r\n\r\nNever add Bash(git rules.\r\n' > "${SKILLS}/clean/SKILL.md"
+
+    assert_passes "${SKILLS}"
+}
+
+@test "a !\`command\` on a CRLF line fails, shown without the carriage return" {
+    mkdir -p "${SKILLS}/crlfrun"
+    printf -- '---\r\nname: credfeto-crlfrun\r\n---\r\n!`id`\r\n```!\r\nid\r\n```\r\n' > "${SKILLS}/crlfrun/SKILL.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"crlfrun/SKILL.md:4: shell command run on load: !\`id\`"$'\n'* ]]
+    [[ "${output}" == *"crlfrun/SKILL.md:5: shell block run on load: \`\`\`!"$'\n'* ]]
+}
+
 @test "a document that is not SKILL.md is not checked" {
     write_skill notes 'name: credfeto-notes
 description: Clean.' 'Body.'
