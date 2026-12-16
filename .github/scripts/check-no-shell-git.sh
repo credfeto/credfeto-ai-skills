@@ -11,6 +11,12 @@
 # well (find -iname is not POSIX, so the name is matched with a bracket
 # pattern).
 #
+# find does not follow symbolic links, but the installer and Claude Code do, so
+# a link would load content the scan never read. Every symbolic link under a
+# folder given is refused without being followed: a skill file that is a link
+# (skill file is a symbolic link) and any other link, such as a skill folder
+# that is a link (symbolic link in a skills folder).
+#
 # Claude Code runs every !`command` in a skill, and every fenced code block
 # whose info string starts with ! (a ```! or ~~~! fence), as a shell command
 # while it loads the skill, before any permission rule or hook can see the
@@ -91,10 +97,44 @@ allowed_tools="mcp__git__status mcp__git__compare mcp__git__diff mcp__git__log m
 # Each scanned file is reported as an S line and each problem as an H line, so an empty scan is told apart from a clean one.
 # A newline in a file's path is written as \n, so every S and H record, and so every annotation, stays on one line. The
 # path is joined by concatenation rather than gsub, whose handling of a backslash in the replacement differs between awks.
+# The links program below and the scan both start with the escaped function.
 # Claude Code still reads frontmatter written with CRLF line endings, a UTF-8 byte order mark or trailing blanks on a
 # --- fence, so each line is normalised first: a trailing carriage return is dropped, a byte order mark (written as
 # octal escapes, which every awk reads) is dropped from the first line, and a fence may end in blanks. An annotation
 # shows the normalised line.
+# escaped <path>: the path with each newline written as \n, shared by both awk programs below.
+# shellcheck disable=SC2016 # $0 and the like are awk fields, not shell expansions
+escaped='
+function escaped(path,    parts, count, i, result) {
+    count = split(path, parts, "\n")
+    result = parts[1]
+    for (i = 2; i <= count; i++) {
+        result = result "\\n" parts[i]
+    }
+    return result
+}
+'
+
+# Reports every symbolic link given as an argument, without opening it: a program with only a BEGIN rule reads no
+# input. A link named like a skill file also counts as a scanned skill file, so a folder holding only such a link
+# fails on the link rather than reporting that no SKILL.md was found.
+# shellcheck disable=SC2016 # $0 and the like are awk fields, not shell expansions
+links='
+BEGIN {
+    for (i = 1; i < ARGC; i++) {
+        name = escaped(ARGV[i])
+        base = ARGV[i]
+        sub(/.*\//, "", base)
+        if (base ~ /^[Ss][Kk][Ii][Ll][Ll]\.[Mm][Dd]$/) {
+            print "S\t" name
+            print "H\t" name ": skill file is a symbolic link"
+        } else {
+            print "H\t" name ": symbolic link in a skills folder"
+        }
+    }
+}
+'
+
 # shellcheck disable=SC2016 # the backticks are literal characters to match, not command substitution
 scan='
 # value_problem <value>: why a frontmatter value uses a YAML feature the scan does not understand, or "".
@@ -183,11 +223,7 @@ BEGIN {
 { sub(/\r$/, "") }
 FNR == 1 && index($0, bom) == 1 { $0 = substr($0, length(bom) + 1) }
 FNR == 1 {
-    count = split(FILENAME, parts, "\n")
-    name = parts[1]
-    for (i = 2; i <= count; i++) {
-        name = name "\\n" parts[i]
-    }
+    name = escaped(FILENAME)
     print "S\t" name
     if (FILENAME !~ /(^|\/)SKILL\.md$/) {
         print "H\t" name ":" FNR ": skill file not named exactly SKILL.md: " $0
@@ -214,7 +250,8 @@ for dir in "$@"; do
     case "${dir}" in
         -*) dir="./${dir}" ;;
     esac
-    find "${dir}" -type f -name '[Ss][Kk][Ii][Ll][Ll].[Mm][Dd]' -exec awk -v frontmatter_keys="${frontmatter_keys}" -v allowed_tools="${allowed_tools}" "${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
+    find "${dir}" -type l -exec awk "${escaped}${links}" {} + >>"${results}" || die "Could not scan ${dir}"
+    find "${dir}" -type f -name '[Ss][Kk][Ii][Ll][Ll].[Mm][Dd]' -exec awk -v frontmatter_keys="${frontmatter_keys}" -v allowed_tools="${allowed_tools}" "${escaped}${scan}" {} + >>"${results}" || die "Could not scan ${dir}"
 done
 
 grep -q '^S	' "${results}" || die "No SKILL.md found in: $*"

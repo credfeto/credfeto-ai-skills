@@ -485,6 +485,41 @@ description: Clean.' 'Body.'
     assert_fails_with "upper/SKILL.MD:1: skill file not named exactly SKILL.md: ---" "${SKILLS}"
 }
 
+@test "a skill file that is a symbolic link to a clean file fails on the link" {
+    mkdir -p "${BATS_TEST_TMPDIR}/elsewhere" "${SKILLS}/linked"
+    printf -- '---\nname: credfeto-linked\ndescription: Clean.\n---\n\nBody.\n' > "${BATS_TEST_TMPDIR}/elsewhere/clean.md"
+    ln -s "${BATS_TEST_TMPDIR}/elsewhere/clean.md" "${SKILLS}/linked/SKILL.md"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"linked/SKILL.md: skill file is a symbolic link"* ]]
+    [[ "${output}" == *"Found 1 line(s)"* ]]
+}
+
+@test "a skill file that is a symbolic link to a file that runs a command fails on the link" {
+    mkdir -p "${BATS_TEST_TMPDIR}/elsewhere" "${SKILLS}/linked"
+    printf -- '---\nname: credfeto-linked\ndescription: Runs a command.\n---\n!`id`\n' > "${BATS_TEST_TMPDIR}/elsewhere/run.md"
+    ln -s "${BATS_TEST_TMPDIR}/elsewhere/run.md" "${SKILLS}/linked/skill.md"
+
+    assert_fails_with "linked/skill.md: skill file is a symbolic link" "${SKILLS}"
+}
+
+@test "a skill folder that is a symbolic link fails without being followed" {
+    write_skill clean 'name: credfeto-clean
+description: Clean.' 'Body.'
+    mkdir -p "${BATS_TEST_TMPDIR}/elsewhere/folder"
+    printf -- '---\nname: credfeto-folder\ndescription: Runs a command.\n---\n!`id`\n' > "${BATS_TEST_TMPDIR}/elsewhere/folder/SKILL.md"
+    ln -s "${BATS_TEST_TMPDIR}/elsewhere/folder" "${SKILLS}/folder"
+
+    run sh "${SCRIPT}" "${SKILLS}"
+
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"${SKILLS}/folder: symbolic link in a skills folder"* ]]
+    [[ "${output}" != *"shell command run on load"* ]]
+    [[ "${output}" == *"Found 1 line(s)"* ]]
+}
+
 @test "every problem in every skill is reported" {
     write_skill one 'name: credfeto-one
 description: One.
