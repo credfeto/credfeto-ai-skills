@@ -208,7 +208,7 @@ FALSE POSITIVE FILTERING:
 > 3. Are there specific code locations and reproduction steps?
 > 4. Would this finding be actionable for a security team?
 >
-> ATTACKER CAPABILITY - Can the attacker perform every step? Each step of the exploit must be possible from the attacker's position. A symlink race needs a way to create symlinks on the server; a header attack needs a client that can set that header. If a step needs a capability the code doesn't show the attacker having, the finding is "Needs verification", not a confirmed vulnerability: give it a confidence below 8.
+> ATTACKER CAPABILITY - Can the attacker perform every step? Each step of the exploit must be possible from the attacker's position. A symlink race needs a way to create symlinks on the server; a header attack needs a client that can set that header. If a step needs a capability the code doesn't show the attacker having, the finding is "Needs verification", not a confirmed vulnerability. Do not lower its confidence for that gap: score it as you would if the attacker had the capability, mark it "Needs verification" and say what the attacker would need to be able to do.
 >
 > For each finding, assign a confidence score from 1-10:
 >
@@ -225,6 +225,8 @@ Begin your analysis now. Do this in 3 steps:
 1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above.
 2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
 3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
+
+A finding the filter marked "Needs verification" is never dropped in step 3 for the missing attacker capability; step 3 judges it only by the confidence it was given, which already ignores that gap. Report it with a `* Needs verification:` line, after `* Severity:`, that says what the attacker would need to be able to do, so a reader never takes it for a confirmed vulnerability.
 
 If the review did not run to the end (a git MCP call failed, a patch file whose path `mcp__git__diff` returned could not be read, an untracked file listed in GIT STATUS could not be read, or a sub-task returned missing or malformed output), say in the report that the review did not run and which step failed. Never treat a review that did not run as "no findings".
 
