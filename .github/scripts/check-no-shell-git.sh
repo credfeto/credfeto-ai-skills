@@ -13,8 +13,13 @@
 # passes, as does a fence with no info string or another one (```bash). The
 # fence check matches any indentation and fence length on purpose, so it may
 # also flag a ! fence nested in another block; such a line is never needed.
-# A Bash(git rule in a skill's allowed-tools frontmatter would pre-approve
-# raw git for the skill; agents run git only through the git MCP tools.
+# A Bash grant in a skill's allowed-tools frontmatter (the key may be quoted)
+# that could pre-approve raw git for the skill is refused, because agents run
+# git only through the git MCP tools: a bare Bash, a Bash() whose specifier is
+# empty or starts with a wildcard (Bash(*), Bash(:*)), a Bash() whose
+# specifier names git as a word or as a path ending /git (Bash(git status:*),
+# Bash(env git:*), Bash(/usr/bin/git:*)), and a Bash( that is never closed. A
+# narrow grant for another command, such as Bash(npm test:*), passes.
 # Fails, annotating every offending line, if either is found or if no
 # SKILL.md file is found at all.
 
@@ -68,7 +73,28 @@ trap 'exit 1' HUP INT TERM
 # shows the normalised line.
 # shellcheck disable=SC2016 # the backticks are literal characters to match, not command substitution
 scan='
-BEGIN { bom = "\357\273\277" }
+# raw_git <text>: whether text holds a Bash grant that could allow raw git. Each Bash(...) is checked and cut out in
+# turn; a Bash word left over afterwards is a bare or unclosed grant.
+function raw_git(text,    spec, command) {
+    while (match(text, /Bash[ \t]*\([^)]*\)/)) {
+        spec = substr(text, RSTART, RLENGTH)
+        sub(/^Bash[ \t]*\(/, "", spec)
+        sub(/\)$/, "", spec)
+        sub(/^[ \t]+/, "", spec)
+        command = spec
+        sub(/:.*/, "", command)
+        if (command ~ /^[ \t]*$/ || command ~ /^[*?]/ || spec ~ /(^|[^A-Za-z0-9_])git([^A-Za-z0-9_]|$)/) {
+            return 1
+        }
+        text = substr(text, 1, RSTART - 1) " " substr(text, RSTART + RLENGTH)
+    }
+    return text ~ /(^|[^A-Za-z0-9_])Bash([^A-Za-z0-9_]|$)/
+}
+BEGIN {
+    bom = "\357\273\277"
+    quote = "\047"
+    toolkey = "^[\"" quote "]?allowed-tools[\"" quote "]?[ \t]*:"
+}
 { sub(/\r$/, "") }
 FNR == 1 && index($0, bom) == 1 { $0 = substr($0, length(bom) + 1) }
 FNR == 1 {
@@ -84,13 +110,13 @@ FNR == 1 {
 FNR == 1 && $0 ~ /^---[ \t]*$/ { frontmatter = 1; next }
 frontmatter && $0 ~ /^---[ \t]*$/ { frontmatter = 0; tools = 0; next }
 frontmatter {
-    if ($0 ~ /^allowed-tools[ \t]*:/) {
+    if ($0 ~ toolkey) {
         tools = 1
     } else if ($0 ~ /^[^ \t-]/) {
         tools = 0
     }
-    if (tools && $0 ~ /Bash\([ \t]*git/) {
-        print "H\t" name ":" FNR ": Bash(git in allowed-tools: " $0
+    if (tools && raw_git($0)) {
+        print "H\t" name ":" FNR ": Bash grant that allows raw git in allowed-tools: " $0
     }
 }
 $0 ~ /(^|[^`])!`/ { print "H\t" name ":" FNR ": shell command run on load: " $0 }
