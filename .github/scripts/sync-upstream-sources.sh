@@ -23,8 +23,9 @@
 # so the folder always matches the manifest exactly.
 #
 # Nothing in <destination> changes unless every row is valid and every file
-# was fetched. A row is refused when its repository is not owner/name, its
-# commit is not a full lower-case SHA, a path is absolute, has an empty, . or
+# was fetched. A row is refused when a cell is longer than 1024 characters,
+# its repository is not owner/name, its commit is not a full lower-case SHA,
+# a path is absolute, has an empty, . or
 # .. segment or a leading -, a destination has a .claude or .git segment (a
 # vendored file must never become live Claude Code or git configuration), its
 # licence is not an SPDX-style identifier, one repository is pinned to two
@@ -79,10 +80,16 @@ esac
 # Everything in the destination except the manifest is replaced, so the manifest must sit directly in it: a wrong
 # destination argument then fails here instead of emptying an unrelated folder.
 manifest_name=$(basename "${manifest}")
-destination_dir=$(cd "${destination}" && pwd -P) || die "Could not resolve ${destination}"
+# Command substitution drops every trailing newline, so a folder whose name ends in one would resolve to the same
+# path as the folder without it; printing x after pwd keeps those newlines, and %?x then drops x and pwd's own one.
+destination_dir=$(cd "${destination}" && pwd -P && printf x) || die "Could not resolve ${destination}"
+destination_dir=${destination_dir%?x}
+manifest_parent=$(dirname "${manifest}" && printf x)
+manifest_parent=${manifest_parent%?x}
 # The -f check above already needed search permission on the manifest's folder, so this cd cannot fail; if it did,
 # the empty result would not equal the resolved destination and the check below would refuse the run.
-manifest_dir=$(cd "$(dirname "${manifest}")" && pwd -P)
+manifest_dir=$(cd "${manifest_parent}" && pwd -P && printf x)
+manifest_dir=${manifest_dir%?x}
 [ "${manifest_dir}" = "${destination_dir}" ] || die "The manifest must be directly inside the destination folder: ${manifest} is not in ${destination}"
 
 work=$(mktemp -d) || die "Could not create a temporary folder"
@@ -92,7 +99,9 @@ trap 'exit 1' HUP INT TERM
 tab=$(printf '\t')
 
 # Prints R <line> <repository> <commit> <path> <destination> <licence> for each row of the manifest table, or a
-# single B (malformed row), E (empty cell), N (no table) or M (more than one table) line for the first problem.
+# single B (malformed row), E (empty cell), L (cell too long), N (no table) or M (more than one table) line for the
+# first problem. Cells are passed to grep, awk, dirname and git as arguments below, so each is capped at 1024
+# characters, well under the per-argument limit.
 # shellcheck disable=SC2016 # the backticks are literal characters to strip, not command substitution
 parse='
 function cell(s) {
@@ -133,6 +142,10 @@ separator {
             print "E\t" FNR
             exit
         }
+        if (length(value) > 1024) {
+            print "L\t" FNR
+            exit
+        }
         row = row "\t" value
     }
     print row
@@ -154,6 +167,7 @@ problem=$(grep -v "^R${tab}" "${work}/parsed" | head -n 1)
 case "${problem}" in
     B*) die "${manifest}:${problem#B"${tab}"}: a manifest row must have exactly five cells" ;;
     E*) die "${manifest}:${problem#E"${tab}"}: a manifest cell is empty or holds a tab" ;;
+    L*) die "${manifest}:${problem#L"${tab}"}: a manifest cell is longer than 1024 characters" ;;
     N*) die "No manifest table (| Repository | Commit | Path | Destination | Licence |) found in ${manifest}" ;;
     M*) die "More than one manifest table found in ${manifest}" ;;
 esac
