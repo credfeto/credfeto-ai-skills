@@ -60,9 +60,20 @@ trap 'rm -f "${results}"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Each scanned file is reported as an S line and each problem as an H line, so an empty scan is told apart from a clean one.
+# A newline in a file's path is written as \n, so every S and H record, and so every annotation, stays on one line. The
+# path is joined by concatenation rather than gsub, whose handling of a backslash in the replacement differs between awks.
 # shellcheck disable=SC2016 # the backticks are literal characters to match, not command substitution
 scan='
-FNR == 1 { print "S\t" FILENAME; frontmatter = 0; tools = 0 }
+FNR == 1 {
+    count = split(FILENAME, parts, "\n")
+    name = parts[1]
+    for (i = 2; i <= count; i++) {
+        name = name "\\n" parts[i]
+    }
+    print "S\t" name
+    frontmatter = 0
+    tools = 0
+}
 FNR == 1 && $0 == "---" { frontmatter = 1; next }
 frontmatter && $0 == "---" { frontmatter = 0; tools = 0; next }
 frontmatter {
@@ -72,11 +83,11 @@ frontmatter {
         tools = 0
     }
     if (tools && $0 ~ /Bash\([ \t]*git/) {
-        print "H\t" FILENAME ":" FNR ": Bash(git in allowed-tools: " $0
+        print "H\t" name ":" FNR ": Bash(git in allowed-tools: " $0
     }
 }
-$0 ~ /(^|[^`])!`/ { print "H\t" FILENAME ":" FNR ": shell command run on load: " $0 }
-$0 ~ /^[ \t]*(```+|~~~+)[ \t]*!/ { print "H\t" FILENAME ":" FNR ": shell block run on load: " $0 }
+$0 ~ /(^|[^`])!`/ { print "H\t" name ":" FNR ": shell command run on load: " $0 }
+$0 ~ /^[ \t]*(```+|~~~+)[ \t]*!/ { print "H\t" name ":" FNR ": shell block run on load: " $0 }
 '
 
 info "Checking skills for shell commands run on load and raw git in allowed-tools"
