@@ -116,6 +116,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - security-review skill: remove unsourced wording and update third-party notices
 - dotnet-mutation-testing skill: handle untouched-code mutants as pre-existing bugs
 - pr-review-loop skill: restore coverage gate branches and missing source rules
+- TBD - to be finalized after review
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
