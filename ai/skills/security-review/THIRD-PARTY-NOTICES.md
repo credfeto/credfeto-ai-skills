@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## cloudflare/security-audit-skill
 
-Source: `skills/security-audit/DIFF-REVIEW.md` at commit `0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9`, <https://github.com/cloudflare/security-audit-skill>. Used for reading the threat model from the base of the change, for its two exceptions to dropping a candidate because of the threat model, and for never treating a review that did not run as "no findings".
+Source: `skills/security-audit/DIFF-REVIEW.md` at commit `0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9`, <https://github.com/cloudflare/security-audit-skill>. Used for reading the threat model from the base of the change and following it as strong guidance, for its two exceptions to dropping a candidate because of the threat model, for running the review without a threat model while stating the attacker it assumes, and for never treating a review that did not run as "no findings".
 
 ```text
 MIT License
@@ -88,4 +88,4 @@ SOFTWARE.
 
 ## getsentry/skills (inspiration only)
 
-The groundwork this skill asks for before a candidate becomes a finding (following the data flow end to end, telling server-controlled values from attacker-controlled ones, and checking what the framework already mitigates) was inspired by the `security-review` skill in <https://github.com/getsentry/skills> by Functional Software, Inc. dba Sentry. No text from that skill is copied or adapted here; the ideas are expressed in this skill's own words.
+The groundwork this skill asks for before a candidate becomes a finding (following the data flow end to end, reading the code on both sides of the changed lines, telling server-controlled values from attacker-controlled ones, and checking what the framework already mitigates) was inspired by the `security-review` skill in <https://github.com/getsentry/skills> by Functional Software, Inc. dba Sentry. No text from that skill is copied or adapted here; the ideas are expressed in this skill's own words.
