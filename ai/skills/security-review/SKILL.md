@@ -89,7 +89,7 @@ SECURITY CATEGORIES TO EXAMINE:
 - ASI09: Human-Agent Trust Exploitation - Over-trust in agents leveraged to manipulate users
 - ASI10: Rogue Agents - Compromised agents acting maliciously
 
-Every exclusion and precedent below still applies to these categories, so including user-controlled content in AI system prompts is still not a vulnerability: an agentic finding needs a concrete path to tool misuse, privilege, code execution or the supply chain.
+Every exclusion and precedent below still applies to these categories, so including user-controlled content in AI system prompts is not a vulnerability: an agentic finding needs a concrete path to tool misuse, privilege, code execution or the supply chain.
 
 Additional notes:
 
