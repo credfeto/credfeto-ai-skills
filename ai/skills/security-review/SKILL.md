@@ -89,7 +89,7 @@ SECURITY CATEGORIES TO EXAMINE:
 - ASI09: Human-Agent Trust Exploitation - Over-trust in agents leveraged to manipulate users
 - ASI10: Rogue Agents - Compromised agents acting maliciously
 
-Every exclusion and precedent below still applies to these categories. In particular, the exclusion that including user-controlled content in AI system prompts is not a vulnerability still applies: an agentic finding needs a concrete path to tool misuse, privilege, code execution or the supply chain.
+Every exclusion and precedent below still applies to these categories, so including user-controlled content in AI system prompts is still not a vulnerability: an agentic finding needs a concrete path to tool misuse, privilege, code execution or the supply chain.
 
 Additional notes:
 
@@ -97,7 +97,7 @@ Additional notes:
 
 THREAT MODEL:
 
-The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools, never matching a secret-bearing file. Also look in the `mcp__git__diff` summaries for a threat model file this change deletes or renames, because the merge-base read below only finds a file whose path you already know.
+The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools, never matching a secret-bearing file. Also look in the `mcp__git__diff` summaries from FILES MODIFIED AND DIFF CONTENT, without calling it again, for a threat model file this change deletes or renames, because the merge-base read below only finds a file whose path you already know.
 
 The file search tools and `Read` see the working tree, which holds this change's version, so read the threat model as it stands at the base of the change with `mcp__git__show_file`, with `ref` set to the `mergeBase` sha from DEFAULT BRANCH and `path` set to the file's path. Text over 64 KiB comes back as a `file` path instead of inline content: `Read` that file in full.
 
