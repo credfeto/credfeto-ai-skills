@@ -143,12 +143,19 @@ Only when picking up a **new issue** by branching fresh from an up-to-date `main
 
      excluded
 
+     ## Mutation
+
+     | Language | Mutation Score | Killed | Survived |
+     | --- | --- | --- | --- |
+     | .NET | 61.5% | 640 | 400 |
+     | Python | 0.0% | 0 | 12 |
+
      ---
 
      Captured at commit `<sha>` on <ISO-8601 date>.
      ```
 
-     `<sha>` is the commit the numbers were measured against. The file records only the coverage and mutation figures (the component rows, the Overall rows, any Mutation rows and the `<sha>` line); never record the command, tools, flags or runner used to measure them.
+     `<sha>` is the commit the numbers were measured against. Every successful `coverage` run rewrites the file, including a run made for any other purpose: undo that with `mcp__git__restore` (`paths` `["COVERAGE.md"]`, `worktree: true`) and never commit it, except as this step commits it. The file records only the coverage and mutation figures (the component rows, the Overall rows, any Mutation rows and the `<sha>` line); never record the command, tools, flags or runner used to measure them.
   3. Create the work branch as normal and commit the resulting `COVERAGE.md` in **its own commit**, before starting the requested work. No separate branch or issue is needed for this bootstrap commit, as for the pre-commit auto-fix case above: only one branch/PR is allowed open per user per repository at a time, so there is no concurrent-bootstrap race to isolate against.
   4. `COVERAGE.md` will be overwritten again later in the same PR with the branch's live numbers once coverage is next measured; expect two commits touching the file over the branch's lifetime, that is not a conflict.
 
