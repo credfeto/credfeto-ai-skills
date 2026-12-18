@@ -2,7 +2,8 @@
 
 Checks that every skill config.yaml preloads exists in ai/skills, that every
 agent config.yaml lists has an AGENT.md, that every AGENT.md frontmatter
-has exactly the documented keys with the values config.yaml requires, and
+has exactly the documented keys with the values config.yaml requires, that
+every "@<group>" tool reference names a tool group config.yaml defines, and
 that no mechanical role is granted the Skill tool.
 """
 
@@ -17,6 +18,10 @@ AGENTS_DIR = pathlib.Path("ai/agents")
 SKILLS_DIR = pathlib.Path("ai/skills")
 SKILL_PREFIX = "credfeto-"
 ALLOWED_KEYS = {"name", "description", "model", "tools", "skills"}
+TOOL_GROUPS_KEY = "tool_groups"
+GROUP_PREFIX = "@"
+# Sort order: alphabetical, ascending, case-insensitive
+NON_AGENT_KEYS = {"default", TOOL_GROUPS_KEY}
 MECHANICAL_ROLES = (
     "changelog",
     "ci-monitor",
@@ -41,10 +46,55 @@ def resolve_entry(slug, config):
     return {**(config.get("default") or {}), **(config.get(slug) or {})}
 
 
+def expand_tools(tools, groups):
+    """Return tools with each known "@<group>" replaced by its members.
+
+    Members are inserted in place. A reference to an unknown group is kept
+    as written, so the frontmatter comparison and check_tool_groups both
+    report it.
+    """
+    expanded = []
+    for tool in tools:
+        name = tool.removeprefix(GROUP_PREFIX)
+        if tool.startswith(GROUP_PREFIX) and name in groups:
+            expanded.extend(groups[name] or [])
+        else:
+            expanded.append(tool)
+    return expanded
+
+
+def resolve_tools(slug, config):
+    """Return an agent's tools with defaults applied and groups expanded."""
+    return expand_tools(
+        resolve_entry(slug, config).get("tools") or [],
+        config.get(TOOL_GROUPS_KEY) or {},
+    )
+
+
+def agent_slugs(config):
+    """Return the config.yaml keys that configure an agent."""
+    return sorted(set(config) - NON_AGENT_KEYS)
+
+
+def check_tool_groups(config):
+    """Return a failure for each reference to an undefined tool group."""
+    groups = config.get(TOOL_GROUPS_KEY) or {}
+    return [
+        f"config.yaml {slug}: tool group {tool!r} is not defined "
+        f"in {TOOL_GROUPS_KEY}"
+        for slug in ["default", *agent_slugs(config)]
+        for tool in (config.get(slug) or {}).get("tools") or []
+        if tool.startswith(GROUP_PREFIX)
+        and tool.removeprefix(GROUP_PREFIX) not in groups
+    ]
+
+
 def check_skills_exist(config):
     """Return a failure for each preloaded skill with no SKILL.md."""
     failures = []
     for slug, entry in config.items():
+        if slug == TOOL_GROUPS_KEY:
+            continue
         for skill in (entry or {}).get("skills") or []:
             folder = skill.removeprefix(SKILL_PREFIX)
             if not skill.startswith(SKILL_PREFIX):
@@ -81,7 +131,7 @@ def check_frontmatter(definition, config):
     expected = {
         "name": f"credfeto-{definition.parent.name}",
         "model": entry.get("model"),
-        "tools": ", ".join(entry.get("tools") or []),
+        "tools": ", ".join(resolve_tools(definition.parent.name, config)),
         "skills": list(entry.get("skills") or []),
     }
     actual = {
@@ -105,7 +155,7 @@ def check_agents_exist(config):
     return [
         f"config.yaml lists {slug}, but "
         f"{AGENTS_DIR / slug / 'AGENT.md'} does not exist"
-        for slug in sorted(set(config) - {"default"})
+        for slug in agent_slugs(config)
         if not (AGENTS_DIR / slug / "AGENT.md").is_file()
     ]
 
@@ -115,7 +165,7 @@ def check_mechanical_tools(config):
     return [
         f"config.yaml {slug}: mechanical role must not list the Skill tool"
         for slug in MECHANICAL_ROLES
-        if "Skill" in (resolve_entry(slug, config).get("tools") or [])
+        if "Skill" in resolve_tools(slug, config)
     ]
 
 
@@ -130,6 +180,7 @@ def main():
     failures = check_skills_exist(config)
     if os.environ.get("SKILLS_ONLY", "false") != "true":
         failures.extend(check_agents_exist(config))
+        failures.extend(check_tool_groups(config))
         failures.extend(check_mechanical_tools(config))
         for definition in sorted(AGENTS_DIR.glob("*/AGENT.md")):
             failures.extend(check_frontmatter(definition, config))

@@ -1,9 +1,17 @@
 ---
 # Per-agent frontmatter settings for the generated agent definitions in
-# ai/agents/<slug>/AGENT.md. Keys are agent slugs; each agent is installed as
-# credfeto-<slug>. `name` is the source heading in agent-roles.instructions.md
-# and never appears in generated frontmatter. `skills` lists installed skill
-# names to preload at agent startup.
+# ai/agents/<slug>/AGENT.md. Keys are agent slugs, apart from `default` and
+# `tool_groups`; each agent is installed as credfeto-<slug>. `name` is the
+# source heading in agent-roles.instructions.md and never appears in generated
+# frontmatter. `skills` lists installed skill names to preload at agent startup.
+
+# `tool_groups` names lists of tools that several agents share. An agent's
+# `tools` entry "@<group>" stands for that group's members, in the group's
+# order, at the position of the reference; the reference must be quoted
+# because YAML reserves a leading @. Generated AGENT.md frontmatter always
+# holds the expanded tool names, because Claude Code needs them listed
+# explicitly. check_agents.py expands the references before comparing, and
+# fails on a reference to a group that does not exist.
 
 # mcp__cfwf__* (the workflow MCP), the build MCPs (mcp__build-dotnet__*,
 # mcp__build-node__* and mcp__build-python__*), mcp__changelog__* (the
@@ -43,8 +51,9 @@
 # because the tools: list is a strict allowlist and Claude Code may defer MCP
 # tools until loaded by ToolSearch.
 
-# The IDE MCPs (mcp__datagrip__*, mcp__rider__* and mcp__webstorm__*) are
-# granted, and the credfeto-ide-mcp-code-analysis skill preloaded, to the
+# The IDE MCPs (mcp__datagrip__*, mcp__rider__* and mcp__webstorm__*, the
+# `ide` tool group, referenced as "@ide") are granted, and the
+# credfeto-ide-mcp-code-analysis skill preloaded, to the
 # agents that apply IDE MCP Code Analysis
 # (ai/global/code-quality.instructions.md), including the Orchestrator, which
 # applies it itself during the review loop. The grants are harmless where no
@@ -71,6 +80,14 @@
 # configuration to work around a hook or permission block. check_agents.py
 # fails if any of them lists Skill.
 
+tool_groups:
+  # Sort order: alphabetical, ascending, case-insensitive (this order is also
+  # the order of the expanded names in each AGENT.md tools: line)
+  ide:
+    - "mcp__datagrip__*"
+    - "mcp__rider__*"
+    - "mcp__webstorm__*"
+
 default:
   model: opus
   tools: [Read, Grep, Glob, Skill]
@@ -89,9 +106,7 @@ orchestrator:
     - Glob
     - SendMessage
     - TaskStop
-    - "mcp__datagrip__*"
-    - "mcp__rider__*"
-    - "mcp__webstorm__*"
+    - "@ide"
     - "mcp__cfwf__*"
     - "mcp__build-dotnet__*"
     - "mcp__build-node__*"
@@ -131,9 +146,7 @@ code-writer:
     - Bash
     - Agent
     - Skill
-    - "mcp__datagrip__*"
-    - "mcp__rider__*"
-    - "mcp__webstorm__*"
+    - "@ide"
     - SendMessage
     - "mcp__cfwf__comment_add"
     - "mcp__cfwf__issue_view"
@@ -165,9 +178,7 @@ code-tester:
     - Read
     - Grep
     - Glob
-    - "mcp__datagrip__*"
-    - "mcp__rider__*"
-    - "mcp__webstorm__*"
+    - "@ide"
     - "mcp__cfwf__comment_add"
     - "mcp__cfwf__issue_search"
     - "mcp__cfwf__issue_comments"
@@ -202,9 +213,7 @@ code-reviewer:
     - Glob
     - Skill
     - SendMessage
-    - "mcp__datagrip__*"
-    - "mcp__rider__*"
-    - "mcp__webstorm__*"
+    - "@ide"
     - "mcp__cfwf__*"
     - "mcp__build-dotnet__*"
     - "mcp__build-node__*"
@@ -277,9 +286,7 @@ repo-auditor:
     - Grep
     - Glob
     - Skill
-    - "mcp__datagrip__*"
-    - "mcp__rider__*"
-    - "mcp__webstorm__*"
+    - "@ide"
     - SendMessage
     - "mcp__cfwf__*"
     - "mcp__build-dotnet__*"
@@ -309,9 +316,7 @@ code-fixer:
     - Grep
     - Glob
     - Skill
-    - "mcp__datagrip__*"
-    - "mcp__rider__*"
-    - "mcp__webstorm__*"
+    - "@ide"
     - SendMessage
     - "mcp__cfwf__*"
     - "mcp__build-dotnet__*"
@@ -364,9 +369,7 @@ ci-debugger:
     - Grep
     - Glob
     - Skill
-    - "mcp__datagrip__*"
-    - "mcp__rider__*"
-    - "mcp__webstorm__*"
+    - "@ide"
     - SendMessage
     - "mcp__cfwf__*"
     - "mcp__build-dotnet__*"
