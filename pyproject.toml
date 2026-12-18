@@ -1,0 +1,17 @@
+# Created by the build-python MCP server for Python tests that nothing declared. Commit it, and add
+# the dependencies of the code under test to [project].dependencies.
+[project]
+name = "credfeto-ai-skills"
+version = "0.0.0"
+dependencies = ["pyyaml"]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "coverage",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    ".github/actions/check-agents",
+]
