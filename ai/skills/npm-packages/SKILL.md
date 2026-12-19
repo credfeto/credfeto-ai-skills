@@ -80,7 +80,19 @@ Before searching for, adding or updating a package, check which registry is actu
 
 ## Property-Based and Fuzz Testing (MANDATORY)
 
-This section gives the JavaScript and TypeScript tools for the fuzz testing policy, which sets what to cover, the time boxes, and how findings become regression tests. Adding either package as a dev dependency follows the New Package Approval rule above.
+Example-based tests only check the inputs their author thought of. Generated inputs find the boundary values, encodings and malformed shapes nobody listed, which is where parsing and validation bugs, and the security bugs that follow from them, hide. Cover input-handling code with generated-input tests: property-based tests first, and coverage-guided fuzzing to catch what they miss. Adding either package as a dev dependency follows the New Package Approval rule above.
+
+### Fuzz Testing Policy
+
+- **What to cover:** code that accepts input from outside the process (parsers, deserialisers, decoders, validators, protocol and message handlers, file format readers and command-line argument handling), and pure functions with a rule that holds for every input (a round trip, an invariant, idempotence, or agreement with a simpler reference implementation). Code whose only behaviour is calling infrastructure (a database, a network service) is out of scope.
+- **Property-based tests are the preferred form.** Put them in the normal unit test project, so the normal unit test run runs them, coverage counts them and a failure fails the build like any other test. State each property as a rule checked against the result by an independent oracle (a round trip, an invariant or a reference model), because a property that works out its expected value with the code under test is a tautology, an unfalsifiable test. Generate the whole documented input domain, boundaries included (empty, `null` where the type allows it, minimum and maximum values, whitespace, non-ASCII text and maximum lengths), and test the rejection of invalid input with a generator of its own. Build generators from the framework's combinators so the framework can shrink a failing input, and avoid filters that throw most generated values away. Use a fixed iteration count, never a time-based run. Let a failure report its seed and shrunk counterexample, and never catch or rewrap the framework's failure. Never commit a fixed seed to make a property pass; a fixed seed belongs only in a regression test.
+- **Coverage-guided fuzzing** catches what property-based tests cannot reach: code that reads complex structured or binary input, or code where a property-based finding suggests more remain. Keep the harness apart from the unit tests, so the normal unit test run never runs it and coverage is never measured from it. Time-box every run to at most 60 seconds per target locally and at most 10 minutes per target in CI, and never start an unbounded run. A fuzz run never gates merge: it is never a required check and its result never blocks a PR. Commit a small seed corpus of valid inputs beside the harness, never the corpus a run grows or its crash files, because a crash input reaches the repository only inside the regression test written for it. Run a harness locally only when the work adds or changes it or the code it targets, or the work item asks for a run.
+- **Findings become regression tests.** Every failure a property-based test or a fuzz run finds becomes a deterministic test before it is fixed:
+  - **P1.** Reproduce the failure from its seed or crash input.
+  - **P2.** Write an example-based regression test in the normal unit test project using the shrunk or minimised input, and check that it fails.
+  - **P3.** Fix the code so the regression test and the property pass, then search the whole repository for other occurrences of the same construct, as for any bug.
+  - **P4.** Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
+- A crash or hang on untrusted input is a security bug.
 
 ### Property-Based Tests with fast-check
 
@@ -124,7 +136,22 @@ Catch only the documented rejection (`ParseError` here); any other exception, a 
 
 ## Mutation Testing (MANDATORY)
 
-This section gives the JavaScript and TypeScript tool for the mutation testing policy, which sets the scope, the time box, and how surviving mutants are handled. Adding `@stryker-mutator/core` and the runner plugin for the repository's test runner (for example `@stryker-mutator/vitest-runner`) as dev dependencies follows the New Package Approval rule above. The commands and options below are guidance: check them against the StrykerJS version the repository pins.
+Line coverage shows that a test ran a line, not that any test would notice the line changing. A mutation testing tool makes small changes (mutants) to the production code and runs the unit tests against each one. A mutant the tests detect is killed; a mutant every test still passes against has survived, and marks behaviour no test checks. Adding `@stryker-mutator/core` and the runner plugin for the repository's test runner (for example `@stryker-mutator/vitest-runner`) as dev dependencies follows the New Package Approval rule above. The commands and options below are guidance: check them against the StrykerJS version the repository pins.
+
+### Mutation Testing Policy
+
+- Mutate production code only, never test code, generated code, fuzz harnesses or benchmarks, and run only the unit tests against each mutant: never integration, benchmark or fuzz tests.
+- Time-box every run to at most 15 minutes per language locally; a run still going after that is stopped. A run is a long-running command: start it in the background and wait for it. A run that reaches its limit before it finishes is incomplete: report any survivors it already reported as findings, but never record its score.
+- A run needs a passing unit test suite first; a failing test makes every mutant look killed, so the run is void until the tests pass.
+- A language whose repository does not yet reference its mutation tool is not run: say so in the report and propose the tool rather than install it.
+- Each surviving mutant in the change is a finding:
+  - **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text.
+  - **P2.** If no input can tell the mutant from the original, the mutated code is redundant or dead: remove or simplify it rather than writing a test for it.
+  - **P3.** Never suppress, ignore or exclude a surviving mutant without a recorded reason: an exclusion in the tool's configuration or an inline suppression carries a comment saying why the mutant cannot be killed (for example, an equivalent mutant that only changes logging text), and the commit message repeats it.
+- A surviving mutant in code the change did not touch, including unchanged lines of a changed file, is a pre-existing finding, not part of the change.
+- The whole-repo mutation score is ratcheted: it must be at least the score in the Mutation section of `COVERAGE.md` on `origin/main`, where the score is killed mutants divided by killed plus surviving mutants, with timed-out mutants counted as killed, rounded to one decimal place. A missing section or row means a baseline of 0.0%. Only a whole-repo run counts: the diff-only run on a work item reports surviving mutants as findings, never a score for the ratchet. An incomplete run leaves the language unmeasured.
+
+### StrykerJS
 
 - Use StrykerJS, configured in a `stryker.config.mjs` at the package root and run with `npx stryker run`.
 - Set `mutate` to the production source only, excluding test files, `fuzz/` harnesses and generated code, so the policy's scope holds on every run.

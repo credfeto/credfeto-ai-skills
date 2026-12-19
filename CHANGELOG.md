@@ -475,6 +475,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - skill registry: list git.instructions.md as a source of the git-rebase skill
 - pre-work-healthcheck skill: COVERAGE.md example now shows the Mutation section
 - Define IDE MCP grants once as a tool group in agents config - #87
+- pr-sync skill: state the operations that have no cfwf MCP tool
+- Security-review skill: diff summaries and untracked files give the modified files
+- Code Tester skill now states the mutation run scope, time box and void-run rules
+- Skills: npm-packages now includes the fuzz and mutation testing policy
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
