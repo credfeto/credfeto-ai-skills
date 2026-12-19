@@ -474,6 +474,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pre-work-healthcheck skill: state how to wait for the backgrounded pre-commit check
 - skill registry: list git.instructions.md as a source of the git-rebase skill
 - pre-work-healthcheck skill: COVERAGE.md example now shows the Mutation section
+- Define IDE MCP grants once as a tool group in agents config - #87
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

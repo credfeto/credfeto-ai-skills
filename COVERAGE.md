@@ -12,11 +12,10 @@ n/a (no code)
 
 ## Python
 
-| Component | Stmts | Miss | Cover |
+| Package | Line Coverage | Covered | Coverable |
 | --- | --- | --- | --- |
-| `.github/actions/check-agents/check_agents.py` | 67 | 9 | 87% |
-| `.github/actions/check-agents/test_check_agents.py` | 51 | 1 | 98% |
-| **Overall** | 118 | 10 | **92%** |
+| credfeto-ai-skills | 95.6% | 196 | 205 |
+| **Overall (Python)** | **95.6%** | **196** | **205** |
 
 ## Shell
 
@@ -26,4 +25,4 @@ Shell is always excluded from the coverage ratchet.
 
 ---
 
-Captured at commit `9cfe70d` on 2026-11-12.
+Captured at commit `5cf88ce01d833c004dd56c41f1aef37a3d4cf38e` on 2026-12-18.
