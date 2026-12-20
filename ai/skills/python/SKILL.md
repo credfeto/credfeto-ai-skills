@@ -115,7 +115,7 @@ Every failure a property-based test or a fuzz run finds becomes a deterministic 
 - **P3.** Fix the code so the regression test and the property pass, then search the whole repository for other occurrences of the same construct, as for any bug.
 - **P4.** Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
 
-A crash or hang on untrusted input is a security bug.
+A finding in code outside the current change is a pre-existing bug: list it in the hand-off report rather than fixing it silently. A crash or hang on untrusted input is a security bug.
 
 ## Mutation Testing (MANDATORY)
 
