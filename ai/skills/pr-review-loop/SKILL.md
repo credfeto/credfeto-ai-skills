@@ -46,6 +46,11 @@ Each Code Writer or Code Fixer task carries exactly one change (one finding, one
 - In an interactive session, after each push the loop makes, hand CI to CI Monitor, stating the run mode and the phase and step to resume at, and pause the loop until CI Monitor returns, because nothing else would watch that run or return control to the loop. CI Monitor's all-pass rule then decides whether the loop resumes there or restarts at Phase A.
 - An unattended run carries on within the loop without waiting, because the PR stays in draft with auto-merge off until Phase E, and Code Fixer and CI Debugger turn auto-merge off and convert to draft before any later fix, so GitHub cannot merge a fix the loop has not reviewed.
 
+## Running Roles and Reading State
+
+- Never run two roles that run long-running commands at the same time, and never start your own long-running command while a role you launched is running one, because each of these commands can use most of a small host's memory, and two at once can get the whole session OOM-killed.
+- After posting any comment on the PR (a status comment, a block comment or a reply), re-read its live state (labels, `Blocked` especially, the comments posted since your last read and, when the repository has a Workflow board, its board status) before saying anything more about it or deciding the next step, and act at once on any human approval or answer it shows. A board read that fails or returns nothing is not "not approved": treat the status as unknown and read it again at the next step.
+
 ## Pre-Existing Bugs Found During the Loop
 
 A bug that already existed and sits outside the current change is not fixed silently, because an unasked-for fix widens the PR's scope without the human's say and hides the bug from the issue history. It is not dropped either, because an unrecorded bug is lost once the session ends. Each role that finds one lists it in its hand-off report, each role that receives such a list carries it unchanged in its own report, and the Orchestrator collects every list from the reports it receives and runs these steps:

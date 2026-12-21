@@ -118,6 +118,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pr-review-loop skill: restore coverage gate branches and missing source rules
 - security-review rules added during review now have protected sources, so reconcile keeps them (#119)
 - Test quality lens agent gets the CodeGraph tool and skill like the other lenses
+- Skill code-tester: use UK spelling artefact
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -482,6 +483,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skills: npm-packages now includes the fuzz and mutation testing policy
 - Python skill: fuzz findings outside the change are pre-existing bugs for the hand-off
 - security-review skill: removed the placement of the Needs verification line, which no source states
+- Skill pr-review-loop: one long-running role at a time, re-read state after comments
+- Skill dependency-updater: never assign yourself to or change assignees of dependency PRs
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
