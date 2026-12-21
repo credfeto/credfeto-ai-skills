@@ -268,6 +268,13 @@ code-reviewer-security:
     - credfeto-secure-coding
     - credfeto-codegraph
 
+code-reviewer-test-quality:
+  name: "Code Reviewer: Test quality"
+  model: opus
+  tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
+  skills:
+    - credfeto-codegraph
+
 code-reviewer-compliance:
   name: "Code Reviewer: Compliance"
   model: opus

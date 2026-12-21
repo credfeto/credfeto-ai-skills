@@ -117,6 +117,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dotnet-mutation-testing skill: handle untouched-code mutants as pre-existing bugs
 - pr-review-loop skill: restore coverage gate branches and missing source rules
 - security-review rules added during review now have protected sources, so reconcile keeps them (#119)
+- Test quality lens agent gets the CodeGraph tool and skill like the other lenses
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
