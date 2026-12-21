@@ -234,7 +234,7 @@ Begin your analysis now. Do this in 3 steps:
 2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
 3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
 
-A finding the filter marked "Needs verification" is never dropped in step 3 for the missing attacker capability; step 3 judges it only by the confidence it was given, which already ignores that gap. Report it with a `* Needs verification:` line, after `* Severity:`, that says what the attacker would need to be able to do, so a reader never takes it for a confirmed vulnerability.
+A finding the filter marked "Needs verification" is never dropped in step 3 for the missing attacker capability; step 3 judges it only by the confidence it was given, which already ignores that gap. Report it with a `* Needs verification:` line that says what the attacker would need to be able to do, so a reader never takes it for a confirmed vulnerability.
 
 If the review did not run to the end (a git MCP call failed, a patch file whose path `mcp__git__diff` returned could not be read, a list or content file that a git MCP call returned in place of inline output could not be read, an untracked file listed in GIT STATUS could not be read, or a sub-task returned missing or malformed output), say in the report that the review did not run and which step failed. Never treat a review that did not run as "no findings".
 

@@ -480,6 +480,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code Tester skill now states the mutation run scope, time box and void-run rules
 - Skills: npm-packages now includes the fuzz and mutation testing policy
 - Python skill: fuzz findings outside the change are pre-existing bugs for the hand-off
+- security-review skill: removed the placement of the Needs verification line, which no source states
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
