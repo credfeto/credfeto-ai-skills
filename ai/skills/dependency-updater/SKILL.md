@@ -10,6 +10,7 @@ description: Review a Dependabot or other bot-authored dependency-update PR, aut
 - Flag major version bumps and breaking changes to the user. Never merge on CI failure or a major bump without confirmation.
 - Never assign yourself to a dependency-update PR (branch `depends/…` or `dependabot/…`), and never change its assignees, even when it carries your commit. A maintainer adopts it by being its assignee, which already makes it yours to work; changing the assignees drops it from the work queue.
 - Never start a long-running command while another long-running command you started is still running.
+- After posting any comment on a PR or issue, re-read its live state (labels, new comments and its Workflow board status) before saying anything more about it or deciding the next step, and act at once on any human approval or answer it shows.
 - In a .NET repository, run builds, tests, coverage and checks through the `build-dotnet` MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command. A job started through an MCP tool counts as a long-running command.
 - When a hook blocks a command and no form of the same operation that the hook accepts exists, put the blocked command and the hook's message, both verbatim, in the report to the calling role. Never ask the caller to run the command, and never work around the block, including by creating or editing a settings, permission or hook file. Pass any such report received in an incoming hand-off on unchanged.
 
@@ -23,6 +24,7 @@ description: Review a Dependabot or other bot-authored dependency-update PR, aut
   ```
 
   Valid types: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`, `Deployment Changes`.
+- `CHANGELOG.md` must be listed in `.markdownlintignore` at the repository root (create the file if absent).
 - Entries must describe what changed and why it matters, not how it was implemented. New entries go under `[Unreleased]`; never change a released section, except as the changelog lint requires: when the lint (the pre-commit hook or the CI check) requires changes to a released section, make exactly the changes it requires and nothing else. A `change-log-entry-is-in-unreleased` failure caused only by those lint-required changes is expected; do not block the PR, revert the lint fix or ask a human about it, and carry on with the work.
 - Do not rely on the pre-existing `Changelog Not Required` label once you have pushed to the PR; verify the CI check actually passes.
 - Do not add a `CHANGELOG.md` entry if the repository name contains `-template`.

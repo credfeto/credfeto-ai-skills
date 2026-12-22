@@ -7,6 +7,8 @@ description: Enable trimming and AOT publishing on .NET executable projects in t
 
 When working on a .NET project that produces a publishable executable (`OutputType=Exe` or `OutputType=WinExe`), follow these steps **in order**.
 
+Verify builds with the `build` tool of the `build-dotnet` MCP server; the raw `dotnet build` command is denied in the agent container. `dotnet publish` has no MCP tool and stays available.
+
 ## 1. Enable Trimming First
 
 Add `<PublishTrimmed>true</PublishTrimmed>` to the project file and verify the project builds without trim warnings or errors.

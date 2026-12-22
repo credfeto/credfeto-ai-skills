@@ -1,6 +1,6 @@
 ---
 name: credfeto-cloudformation
-description: Author and change CloudFormation templates: put template values in mappings read with Fn::FindInMap, declare only parameters the deploy action supplies and the template uses, use long-form Fn::Sub for mapping values in strings, and check existing AWS resource names against sibling templates. Use whenever any cloudformation*.json file or other CloudFormation template is present or being changed.
+description: Author and change CloudFormation templates by putting template values in mappings read with Fn::FindInMap, declaring only parameters the deploy action supplies and the template uses, using long-form Fn::Sub for mapping values in strings, and checking existing AWS resource names against sibling templates. Use whenever any cloudformation*.json file or other CloudFormation template is present or being changed.
 ---
 
 # CloudFormation Templates

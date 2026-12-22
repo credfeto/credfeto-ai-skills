@@ -43,7 +43,7 @@ description: Follow .NET identifier naming conventions, prefer StringComparer ov
 
 - One type per file: class, record, struct, interface, or enum.
 - File name must match the type name exactly (e.g. `FooBar.cs` for `class FooBar`).
-- Every collection literal or initialiser has a comment immediately above it stating its sort order; MSBuild project files are exempt, because their item lists are kept ordered by the repository's project-file tooling. Keep the list in that order; where there is no comment, look first for an order the list already follows (a priority field, an order the consuming code relies on) and name it, and only when none exists add the default comment (alphabetical, ascending, case-insensitive) and sort to match. Formats that cannot hold comments keep whatever order the file already has.
+- Every collection literal or initialiser has a comment immediately above it stating its sort order; MSBuild project files are exempt, because their item lists are kept ordered by the repository's project-file tooling. Keep the list in that order; where there is no comment, look first for an order the list already follows (a priority field, an order the consuming code relies on, or one the surrounding code or documentation defines) and name it, and only when none exists add the default comment (alphabetical, ascending, case-insensitive) and sort to match. Formats that cannot hold comments keep whatever order the file already has.
 
 ## Data Types: Prefer Records over Classes
 

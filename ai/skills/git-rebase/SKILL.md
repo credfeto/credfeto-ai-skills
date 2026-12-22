@@ -19,6 +19,8 @@ If already on the correct, existing work branch for this task (i.e. resuming wor
 
 A branch just created fresh from an up-to-date `main` does not need this; it starts current by construction.
 
+If this procedure performed a rebase, its After Every Rebase check has already run `pre-commit-check`, which satisfies the pre-work baseline gate, so do not run it again for that purpose. A resumed branch that needed no rebase does not run it, because the commit hook covers it.
+
 Whenever rebasing from `main`, take the current branch's changes, but merge the changes in from `main` into the current fileset.
 
 ## No Squashing (MANDATORY)

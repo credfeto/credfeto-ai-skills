@@ -25,6 +25,18 @@ description: Configure Python projects with isolated virtual environments, targe
 - Code must be written to be **easily testable and mockable**: prefer dependency injection over hard-coded globals/singletons, and keep I/O, network, and filesystem access at the edges so business logic can be tested and mocked in isolation.
 - List, tuple and set literals follow the list sort order rule below.
 
+## Parameterised Tests
+
+Prefer parameterised tests over duplicated test methods: each behavioural variant is a data point, not a separate method. Use pytest `parametrize`.
+
+## Obtaining Instances of Types You Cannot Construct or Mock (MANDATORY)
+
+Never obtain an instance of a type by skipping its constructor (for example `object.__new__(cls)`). The object skips its invariants and initialisation, so tests pass against an object that cannot exist in production and the real problem stays hidden. This applies to production code as well as tests.
+
+- **P1.** Look first for a real way to build the type: a public constructor or factory, a builder, or an existing fixture or test helper.
+- **P2.** If none exists, stop and ask the human how to get a real instance. When working from a GitHub issue or PR, post the question and add the `Blocked` label; in an interactive session, ask in chat and mirror the answer as a comment.
+- **P3.** Do not carry on, or write a workaround, until the human has answered, because a workaround written in the meantime is the constructor-bypassing shortcut this rule forbids.
+
 ## List Sort Order Comments (MANDATORY)
 
 - **P1.** Every list in code has a comment immediately above it that states its sort order. This covers array and collection literals and initialisers, and lists in configuration files such as YAML, JSON with comments and workflow files.

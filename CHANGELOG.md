@@ -29,6 +29,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Pinned upstream security sources under ai/upstream/, synced by a script the reconcile workflow runs
 - credfeto-security-review skill: Cloudflare and OWASP guidance; reviews changes vs default branch
 - CI guard refuses skills that run shell on load, grant Bash, or use unlisted frontmatter
+- secure-coding skill covers secrets out of AI reach, secret file search and fuzz testing
+- python skill covers parameterised tests and never bypassing constructors
+- docker skill points to the rootless Podman systemd skill
+- github-issue skill covers label tool limits for priority, Blocked and On Hold
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -119,6 +123,27 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - security-review rules added during review now have protected sources, so reconcile keeps them (#119)
 - Test quality lens agent gets the CodeGraph tool and skill like the other lenses
 - Skill code-tester: use UK spelling artefact
+- Quoted or reworded skill descriptions that were invalid YAML, so they load in full
+- pre-work-healthcheck: Vitest packages need approval and no known-failure test exceptions
+- dotnet-publish and dotnet-dead-framework-guards verify with the build-dotnet MCP tools
+- dotnet-test-patterns covers pre-commit build and test, full coverage and fuzzing rules
+- dotnet-mutation-testing covers issue handling for surviving mutants in unchanged code
+- coverage-ratchet and code-tester cover infrastructure-dependent coverage gaps
+- dotnet-analyzer-conflicts applies the AI-initiated issue rules to escalations
+- sarif-summary-findings includes the pre-approved analyzer conflict entry
+- dotnet-coding-conventions recognises list orders defined by surrounding code or docs
+- code-cleanup-commits requires a build between commits and the fix SHA in review replies
+- git-commit, npm-packages and ci-debugger state the long-running command rules in full
+- git-commit covers multi-issue references; ci-debugger covers missing tools and Blocked comments
+- git-rebase states when the baseline check must not be repeated
+- pr-sync no longer points to a section it does not contain
+- code-reviewer-subagents, code-writer and code-fixer re-read board status after commenting
+- dependency-updater re-reads live state and ignores CHANGELOG.md in markdownlint
+- agent-routing states how the Changelog role edits CHANGELOG.md and passes on hand-offs
+- issue-plan-approval covers sub-issue requests and both live-chat Blocked exceptions
+- pr-review-loop states how to run Stryker.NET and what to do when it is refused
+- security-review forbids main-only git options and guards its threat model search
+- claude-hooks allowlist request wording now matches its source
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -485,6 +510,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - security-review skill: removed the placement of the Needs verification line, which no source states
 - Skill pr-review-loop: one long-running role at a time, re-read state after comments
 - Skill dependency-updater: never assign yourself to or change assignees of dependency PRs
+- Skill registry lists extra sources for dependency-updater and security-review
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

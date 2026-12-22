@@ -1,6 +1,6 @@
 ---
 name: credfeto-gitignore-management
-description: Maintain .gitignore files correctly: never commit IDE-specific files, treat the root .gitignore as owned by credfeto/cs-template, and add repo-specific entries at the right directory level. Use whenever creating or modifying any .gitignore file.
+description: Maintain .gitignore files correctly so that IDE-specific files are never committed, the root .gitignore stays owned by credfeto/cs-template, and repo-specific entries are added at the right directory level. Use whenever creating or modifying any .gitignore file.
 ---
 
 # .gitignore Management

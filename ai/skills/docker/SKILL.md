@@ -1,9 +1,11 @@
 ---
 name: credfeto-docker
-description: Author and run Dockerfiles and Compose files safely: runner detection (Docker vs Podman), multi-stage builds, version pinning, non-root users, and image security basics. Use whenever a Dockerfile, Containerfile, docker-compose*.yml/yaml, compose.yml/yaml, or .dockerignore is present, or container work is needed.
+description: "Author and run Dockerfiles and Compose files safely: runner detection (Docker vs Podman), multi-stage builds, version pinning, non-root users, and image security basics. Use whenever a Dockerfile, Containerfile, docker-compose*.yml/yaml, compose.yml/yaml, or .dockerignore is present, or container work is needed."
 ---
 
 # Docker and Container Conventions
+
+For rootless Podman run by an unprivileged **system** systemd service with no login session, use the `credfeto-docker-rootless-podman-systemd` skill as well.
 
 ## Container Runner Detection
 

@@ -1,6 +1,6 @@
 ---
 name: credfeto-dotnet-dead-framework-guards
-description: Remove framework version guards, MSBuild conditions, fallback source files and polyfills that have become dead structure because their outcome is identical for every target framework of a .NET project. Use when a project's target frameworks change, or when auditing a .NET project for #if NETx_0_OR_GREATER guards, negated framework guards, conditions on $(TargetFramework), runtime framework-version checks, leftover fallback files (e.g. a hand-written Regex fallback for a [GeneratedRegex] source generator) or polyfill package references.
+description: "Remove framework version guards, MSBuild conditions, fallback source files and polyfills that have become dead structure because their outcome is identical for every target framework of a .NET project. Use when a project's target frameworks change, or when auditing a .NET project for #if NETx_0_OR_GREATER guards, negated framework guards, conditions on $(TargetFramework), runtime framework-version checks, leftover fallback files (e.g. a hand-written Regex fallback for a [GeneratedRegex] source generator) or polyfill package references."
 ---
 
 # .NET Dead Framework-Version Guards
@@ -63,4 +63,4 @@ Applies to `.csproj`, `Directory.Build.props` and `Directory.Build.targets`.
 ## Verification
 
 - After removing a package reference, compare the warnings from the `restore` tool of the `build-dotnet` MCP server and the `dotnet list package --include-transitive` output before and after, and put the reference back if any new `NU1901` to `NU1904` warning appears or any resolved version changes (including the removed package itself coming back transitively at a lower version).
-- After removing the dead structure, verify the project still builds and all tests still pass, and treat the removal as a separate commit from any feature or fix work.
+- After removing the dead structure, verify the project still builds and all tests still pass, using the `build` and `test` tools of the `build-dotnet` MCP server (the raw `dotnet build` and `dotnet test` commands are denied in the agent container), and treat the removal as a separate commit from any feature or fix work.

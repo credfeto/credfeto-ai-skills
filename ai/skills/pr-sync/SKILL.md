@@ -125,7 +125,7 @@ A trusted commenter is a human whose comment can approve a plan or ask for work.
 
 ## Human Comment Requests: Run First (MANDATORY)
 
-Before processing CI checks or continuing the review loop below, scan **all** comments on the current PR and its linked issue(s) from trusted commenters for ad-hoc requests to create a new GitHub issue: natural-language phrasing such as "raise an issue", "create an issue", "add an issue", "open an issue", "file an issue" (case-insensitive).
+Before processing CI checks or continuing the review loop, scan **all** comments on the current PR and its linked issue(s) from trusted commenters for ad-hoc requests to create a new GitHub issue: natural-language phrasing such as "raise an issue", "create an issue", "add an issue", "open an issue", "file an issue" (case-insensitive).
 
 For each such request not yet actioned (no reply from you linking a newly created issue):
 

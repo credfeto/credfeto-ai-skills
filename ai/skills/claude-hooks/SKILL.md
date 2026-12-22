@@ -278,8 +278,9 @@ the session ends:
   number found by title. If either read fails, go straight to P2; a duplicate request is harmless.
 - **P2.** Otherwise, comment on that issue
   (`mcp__cfwf__comment_add` with `repo` `credfeto/credfeto-orchestrator`, `issue` set to the number
-  found by title, and `body`) with the exact denied command, why the task needs it, and the repository the session is working in. Put real line breaks in the body string, never escaped `\n` sequences, and keep
-  it plain ASCII only.
+  found by title, and `body`) with the exact denied command, why the task needs it, and the
+  repository the session is working in. Put real line breaks in the body string, never escaped `\n`
+  sequences, and use ASCII markers such as `[ ]`, `[~]` and `[x]` instead of emoji.
 - **P3.** Continue with the rest of the task. The request is for the owner to act on later; it
   does not block the current work.
 

@@ -368,6 +368,7 @@ Cover input-handling code with generated-input tests: code that accepts input fr
 - A CsCheck failure reports the shrunk input and its seed (`Set seed: "<seed>" or $env:CsCheck_Seed=<seed> to reproduce`). Never catch or rewrap the framework's failure. Pass the seed as `seed:` to `Sample` only while fixing, then pin the shrunk input in a `[Fact]` or `[Theory]` regression test and remove the seed. Never commit a fixed seed to make a property pass.
 - In FsCheck, write the property as a `[Property]` method; a failure reports the shrunk counterexample and a replay value to pass as the attribute's `Replay` while fixing, which is removed in the same way.
 - Every failure a property-based test or a fuzz run finds becomes a deterministic example-based regression test, using the shrunk or minimised input, before it is fixed; check that it fails, then fix the code, then search the whole repository for other occurrences of the same construct, as for any bug. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
+- A crash or hang on untrusted input is a security bug. A finding in code outside the current change is not fixed silently: handle it as a pre-existing bug, listing it in your hand-off report.
 
 ```csharp
 // WRONG: the expected value is worked out with the code under test, so the property can never fail
@@ -418,7 +419,7 @@ public bool DecodeReversesEncode(byte[] data)
 
 ## Fuzz Harness
 
-Add a coverage-guided fuzz harness where property-based tests cannot reach: code that reads complex structured or binary input, or code where a property-based finding suggests more remain.
+Add a coverage-guided fuzz harness where property-based tests cannot reach: code that reads complex structured or binary input, or code where a property-based finding suggests more remain. SharpFuzz with libFuzzer is the tool to propose; it is not pre-approved, so adding it to a repository that does not already reference it needs human approval for third-party packages.
 
 - Put each SharpFuzz harness in a separate `<AssemblyName>.Fuzz` console project that references the library under test. It is not a test project, so the `test` and `coverage` tools never run or measure it, and it needs no attribute or settings exclusion.
 - The harness's `Main` passes a delegate taking the input bytes to `Fuzzer.LibFuzzer.Run`, and catches only the exceptions the code under test documents for invalid input.
@@ -461,7 +462,8 @@ Prefer parameterised tests over duplicated test methods: each behavioural varian
 
 ## Test Scope and Warnings
 
-- Write unit tests before every commit; every new behaviour must have corresponding tests.
+- Write unit tests before every commit; every new behaviour must have corresponding tests. 100% code coverage must be maintained.
+- Build and test before every commit with the `build` and `test` tools of the `build-dotnet` MCP server; the raw `dotnet build` and `dotnet test` commands are denied in the agent container.
 - Test projects are not exempt from the warning-suppression rules: never use `#pragma warning disable <ID>`, `<NoWarn>`, `<WarningsNotAsErrors>` or `[SuppressMessage]` in test code without explicit written permission from the repo owner.
 - Do not widen a type or member's visibility (`private` to `internal`, `internal` to `public`) solely to make a null-argument path testable. If the only reason to reach a member from a test is to pass `null` (typically via the null-forgiving operator `!`) against a non-nullable parameter, that call is not a real scenario any compiler-checked caller can produce, so there is nothing to test.
 
