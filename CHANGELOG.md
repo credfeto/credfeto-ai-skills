@@ -144,6 +144,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pr-review-loop states how to run Stryker.NET and what to do when it is refused
 - security-review forbids main-only git options and guards its threat model search
 - claude-hooks allowlist request wording now matches its source
+- Rebase Agent description no longer names a git command-line force-push flag
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
