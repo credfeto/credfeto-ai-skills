@@ -537,6 +537,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill pr-review-loop: one long-running role at a time, re-read state after comments
 - Skill dependency-updater: never assign yourself to or change assignees of dependency PRs
 - Skill registry lists extra sources for dependency-updater and security-review
+- Orchestrator agent: removed an unsourced example from the repeated report rule
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
