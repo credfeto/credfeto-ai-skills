@@ -1,6 +1,6 @@
 ---
 name: credfeto-code-style
-description: Write production code with well-chosen names instead of doc comments, only "why" inline comments, cyclomatic complexity kept below 20, cognitive complexity kept low, weak (static) connascence preferred over strong (dynamic) forms, immutable objects preferred wherever possible, and a sort order comment above every list. Use whenever writing or reviewing production code in any language.
+description: Write production code with well-chosen names instead of doc comments, only "why" inline comments, cyclomatic complexity kept below 20, cognitive complexity kept low, weak (static) connascence preferred over strong (dynamic) forms, immutable objects preferred wherever possible, async preferred over sync and never blocked on, and a sort order comment above every list. Use whenever writing or reviewing production code in any language.
 ---
 
 # Code Style
@@ -49,6 +49,12 @@ labels:
 - Keep cognitive complexity low; if a method is hard to read at a glance, simplify it.
 - Prefer weak (static) connascence (Name, Type, Meaning) over strong (dynamic) forms (Execution, Timing, Identity); see [connascence.io](https://connascence.io/).
 - Where stronger connascence is unavoidable, keep it local (within a single method or class).
+
+## Asynchronous Code
+
+- Prefer async over sync wherever supported.
+- Never block on async operations; always await or use async continuations.
+- Propagate async through the call stack; no synchronous wrappers around async operations.
 
 ## Immutability
 

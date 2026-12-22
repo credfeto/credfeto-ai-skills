@@ -97,14 +97,14 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 | [coding-researcher](../skills/coding-researcher/SKILL.md) | `credfeto-coding-researcher` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `tool-preferences.instructions.md`, `communication.instructions.md` |
 | [language-conventions](../skills/language-conventions/SKILL.md) | `credfeto-language-conventions` | `language.instructions.md` |
 | [code-style](../skills/code-style/SKILL.md) | `credfeto-code-style` | `code-quality.instructions.md` |
-| [dotnet-coding-conventions](../skills/dotnet-coding-conventions/SKILL.md) | `credfeto-dotnet-coding-conventions` | `dotnet.instructions.md`, `code-quality.instructions.md` |
+| [dotnet-coding-conventions](../skills/dotnet-coding-conventions/SKILL.md) | `credfeto-dotnet-coding-conventions` | `dotnet.instructions.md`, `code-quality.instructions.md`, `agent-roles.instructions.md` |
 | [dotnet-analyzer-conflicts](../skills/dotnet-analyzer-conflicts/SKILL.md) | `credfeto-dotnet-analyzer-conflicts` | `analyzer-conflicts.instructions.md`, `dotnet.instructions.md`, `git.instructions.md`, `git.examples.md`, `agent-roles.instructions.md`, `github-cli.instructions.md` |
 | [dotnet-nullable-and-warnings](../skills/dotnet-nullable-and-warnings/SKILL.md) | `credfeto-dotnet-nullable-and-warnings` | `dotnet.instructions.md` |
 | [claude-hooks](../skills/claude-hooks/SKILL.md) | `credfeto-claude-hooks` | `claude-hooks.instructions.md`, `tool-preferences.instructions.md`, `git.instructions.md`, `github-cli.instructions.md`, `agent-roles.instructions.md` |
 | [tool-preferences](../skills/tool-preferences/SKILL.md) | `credfeto-tool-preferences` | `tool-preferences.instructions.md` |
 | [human-communication](../skills/human-communication/SKILL.md) | `credfeto-human-communication` | `communication.instructions.md` |
 | [ide-mcp-code-analysis](../skills/ide-mcp-code-analysis/SKILL.md) | `credfeto-ide-mcp-code-analysis` | `code-quality.instructions.md` |
-| [sarif-summary-findings](../skills/sarif-summary-findings/SKILL.md) | `credfeto-sarif-summary-findings` | `code-quality.instructions.md`, `analyzer-conflicts.instructions.md` |
+| [sarif-summary-findings](../skills/sarif-summary-findings/SKILL.md) | `credfeto-sarif-summary-findings` | `code-quality.instructions.md`, `analyzer-conflicts.instructions.md`, `git.instructions.md` |
 | [codegraph](../skills/codegraph/SKILL.md) | `credfeto-codegraph` | `codegraph.instructions.md` |
 | [cloudformation](../skills/cloudformation/SKILL.md) | `credfeto-cloudformation` | `cloudformation.instructions.md` |
 | [security-review](../skills/security-review/SKILL.md) | `credfeto-security-review` | `ai/local/upstream-sources.instructions.md`, `ai/global/tool-preferences.instructions.md`, `ai/upstream/anthropics-claude-code-security-review/commands/security-review.md`, `ai/upstream/cloudflare-security-audit-skill/skills/security-audit/DIFF-REVIEW.md`, `ai/upstream/agamm-claude-code-owasp/skills/owasp-security/SKILL.md`, `ai/upstream/getsentry-skills/skills/security-review/SKILL.md` |

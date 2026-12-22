@@ -47,10 +47,11 @@ Agents with shell or API access read configuration, environment files and logs a
 
 Every repository, in every language, covers its input-handling code with generated-input tests: property-based tests first, and coverage-guided fuzzing to catch what they miss.
 
+- Cover code that accepts input from outside the process (parsers, deserialisers, decoders, validators, protocol and message handlers, file format readers and command-line argument handling), and pure functions with a rule that holds for every input (a round trip, an invariant, idempotence, or agreement with a simpler reference implementation). Code whose only behaviour is calling infrastructure (a database, a network service) is out of scope.
 - Put property-based tests in the normal unit test project, so they run on every build, coverage counts them and a failure fails the build.
 - State each property as a rule checked by an independent oracle (a round trip, an invariant, or a reference model), never by working out the expected value with the code under test.
 - Generate the whole documented input domain, boundaries included, and test the rejection of invalid input with a generator of its own. Build generators from the framework's combinators so a failing input can be shrunk, and avoid filters that throw most generated values away.
-- Use a fixed iteration count, never a time-based run. Let a failure report its seed and shrunk counterexample, and never commit a fixed seed to make a property pass.
+- Use a fixed iteration count, never a time-based run. Let a failure report its seed and shrunk counterexample, never catch or rewrap the framework's failure, and never commit a fixed seed to make a property pass.
 - Add a coverage-guided fuzz harness where property-based tests cannot reach: code that reads complex structured or binary input, or code where a property-based finding suggests more remain.
 - Keep a fuzz harness apart from the unit tests, so the normal test run never runs it and coverage is never measured from it.
 - Time-box every fuzz run: at most 60 seconds per target locally and at most 10 minutes per target in CI. Never start an unbounded run.

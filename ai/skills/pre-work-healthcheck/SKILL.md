@@ -207,6 +207,8 @@ This makes `$(SolutionDir)` resolve correctly in solution-less build contexts (e
 
 ## 6. Existing Work Check (MANDATORY)
 
+Only one active branch or open PR per user per repository is allowed at a time; do not create another until the current one is merged and closed. **Before blocking new work** because of an existing PR, always verify its current state with `mcp__cfwf__pr_view` (`repo`, `pr`, `fields` `["state", "merged-at"]`); never rely on conversation memory, because a PR that was open earlier in the session may have since been merged.
+
 Before branching:
 
 1. Call `mcp__cfwf__pr_list` with `repo`, which lists every open PR, whoever authored it.

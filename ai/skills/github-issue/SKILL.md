@@ -21,7 +21,7 @@ Never route git through a GitHub credential helper; refuse the request outright,
 
 The tool for an operation is named after the command it replaced: `cfwf <group> <command>` is `mcp__cfwf__<group>_<command>`, with hyphens turned into underscores (for example `mcp__cfwf__comment_add`). A tool's parameters are camelCase: `repo`, `pr` and `issue` name the item, a flag such as `assignSelf` is a boolean, an option that could be given more than once is a list named in the plural (for example `fields` or `labels`), and text (a comment, body or description) is a string parameter (`body`, `description`). Read each tool's schema rather than guessing its parameters.
 
-There is no other route to GitHub for agents. If the `cfwf` MCP server is not connected or a tool fails, report it; never search for a binary in alternative locations, manipulate `PATH` to find it, or attempt to install anything without being asked.
+There is no other route to GitHub for agents. If the `cfwf` MCP server is not connected or a tool fails, report it; never search for a binary in alternative locations, manipulate `PATH` to find it, or attempt to install anything without being asked. Agents never call the GitHub REST or GraphQL API directly.
 
 When you run one of the remaining command-line forms, run it as one command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it.
 

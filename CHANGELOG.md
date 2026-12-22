@@ -39,6 +39,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - github-issue skill covers proxy errors, so proxy faults are reported in the right repository
 - credfeto-ci-monitor skill for waiting on PR checks and acting on the outcome
 - credfeto-coding-researcher skill for researching how to implement or fix a task
+- Code style skill now states the asynchronous code rules for any language
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -170,6 +171,18 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-writer skill states the Pattern Sweep, fuzz testing and pre-existing failure rules
 - code-tester skill handles deprecation warnings and more long-running commands
 - code-fixer skill adds sweep, package source and suppression rules, protecting quality gates
+- The github-issue skill now forbids calling the GitHub REST or GraphQL API directly.
+- NuGet vulnerability suppression skill now gives the full update-before-suppress procedure
+- Code tester skill now states the title form for pre-existing deprecation warning issues
+- Secure coding skill now states fuzz testing scope and forbids rewrapping property failures
+- SARIF findings skill now fully covers raising and waiting on unlisted analyzer conflicts
+- Git commit skill now states what to record for excluded mutants and corrected fuzz generators
+- Pre-work healthcheck skill now checks an existing PR's live state before it blocks new work
+- PR sync skill now states label tool limits and how Blocked must be added
+- Agent routing skill now caps CI Debugger rounds even when no bot login is provided
+- Skill registry now lists the git instructions as a source of the SARIF findings skill
+- Coverage ratchet skill now states Code Tester only reports figures and does not judge the gate
+- Skill registry now lists the agent roles as a source of the .NET coding conventions skill
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -538,6 +551,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill dependency-updater: never assign yourself to or change assignees of dependency PRs
 - Skill registry lists extra sources for dependency-updater and security-review
 - Orchestrator agent: removed an unsourced example from the repeated report rule
+- Coding Researcher skill now prefers Glob to find and reports anything needing the human
+- Long running commands skill now requires ASCII markers, not emoji, in allowlist comments
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

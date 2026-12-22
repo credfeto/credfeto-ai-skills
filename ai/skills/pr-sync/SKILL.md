@@ -94,6 +94,9 @@ Before closing any PR, check whether its Implementation Plan (Approach/Files-to-
 ## Label Management (MANDATORY)
 
 - Only ever add labels; never replace an item's whole label set, which destroys automatically-applied classification labels. Add labels with `mcp__cfwf__label_add` (`repo`, `issue` or `pr`, `labels`), which only ever adds.
+- `mcp__cfwf__label_add` and `mcp__cfwf__label_remove` accept only the standard labels, and refuse priority labels (`Security`, `Urgent`, `High`, `Medium`, `Low`); change a priority with `priority` on `mcp__cfwf__issue_edit` or `mcp__cfwf__pr_edit`.
+- Add `Blocked` with the tool that posts its explanation (`mcp__cfwf__issue_post_plan`, `mcp__cfwf__issue_block` or `mcp__cfwf__pr_block`) rather than with `mcp__cfwf__label_add`, so `Blocked` is never set without the comment that explains it.
+- `mcp__cfwf__label_remove` never removes `On Hold`, and removes `Blocked` only when the agent's own login added it last; a `Blocked` a human added is lifted by that human. A refusal changes nothing.
 - Never remove labels from issues or PRs. GitHub workflows add classification labels automatically; removing them breaks automation. The sole exceptions are removing `Blocked` on a human's live-chat plan approval of an issue in an interactive session, and removing `Blocked` on a PR question the human answered in live chat (see Blocked Label below), each carried out on their behalf after mirroring the approval or answer as a GitHub comment.
 
 ## Prompt Traceability (MANDATORY)
