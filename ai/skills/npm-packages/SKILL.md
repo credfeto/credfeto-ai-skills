@@ -1,13 +1,13 @@
 ---
 name: credfeto-npm-packages
-description: Manage npm/JavaScript/TypeScript packages safely. Require human approval after a security review for new third-party packages, pin package versions exactly, install with npm ci --ignore-scripts, run npm commands in the permitted plain form, write property-based tests with fast-check and fuzz harnesses with Jazzer.js, configure StrykerJS mutation testing, and resolve version conflicts during a merge or rebase. Use whenever adding, updating, installing, or reviewing npm packages or entries in package.json, running npm commands, writing fast-check or Jazzer.js tests, configuring or running StrykerJS, or resolving package-lock.json conflicts during a merge or rebase.
+description: Manage npm/JavaScript/TypeScript packages safely. Require human approval after a security review for new packages, pin package versions exactly, install with npm ci --ignore-scripts, run npm commands in the permitted plain form, write property-based tests with fast-check and fuzz harnesses with Jazzer.js, configure StrykerJS mutation testing, and resolve version conflicts during a merge or rebase. Use whenever adding, updating, installing, or reviewing npm packages or entries in package.json, running npm commands, writing fast-check or Jazzer.js tests, configuring or running StrykerJS, or resolving package-lock.json conflicts during a merge or rebase.
 ---
 
 # NPM Package Version Management
 
 ## New Package Approval (MANDATORY)
 
-Adding any package **not** published by `credfeto` or `funfair-tech` (i.e. not a `Credfeto.*`/`FunFair.*` package, or the equivalent recognised first-party namespace in the npm ecosystem) is prohibited without explicit human approval after a full security review. This applies regardless of how small, trivial, or transitive the package seems, and regardless of how urgently it's needed. Exception: a package a pre-commit component tool's own output (e.g. `npm audit`) demands as the specific fix for its failure; see [Conflict Resolution](#conflict-resolution-pre-commitcomponent-tool-mandated-package-changes-mandatory) below. Before requesting approval, review:
+Adding any new npm package requires explicit human approval after a full security review. This applies regardless of how small, trivial, or transitive the package seems, and regardless of how urgently it's needed. Exception: a package a pre-commit component tool's own output (e.g. `npm audit`) demands as the specific fix for its failure; see [Conflict Resolution](#conflict-resolution-pre-commitcomponent-tool-mandated-package-changes-mandatory) below. Before requesting approval, review:
 
 - **Provenance**: the source repository and publisher/maintainer identity, confirming the registry listing genuinely matches the claimed upstream project (guard against typosquatting and dependency confusion).
 - **Known vulnerabilities**: published advisories/CVEs for the exact proposed version and its transitive dependencies.
@@ -148,7 +148,7 @@ Line coverage shows that a test ran a line, not that any test would notice the l
   - **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text.
   - **P2.** If no input can tell the mutant from the original, the mutated code is redundant or dead: remove or simplify it rather than writing a test for it.
   - **P3.** Never suppress, ignore or exclude a surviving mutant without a recorded reason: an exclusion in the tool's configuration or an inline suppression carries a comment saying why the mutant cannot be killed (for example, an equivalent mutant that only changes logging text), and the commit message repeats it.
-- A surviving mutant in code the change did not touch, including unchanged lines of a changed file, is a pre-existing finding, not part of the change.
+- A surviving mutant in code the change did not touch, including unchanged lines of a changed file, is a pre-existing bug, as is a fuzz or property-based finding in code outside the current change. Never fix it silently or drop it: search open and closed issues for it and present the option to fix it to the human. If the human declines, or the run is unattended, make sure an open issue exists and do not fix it; an unattended run also notes it on the PR.
 - The whole-repo mutation score is ratcheted: it must be at least the score in the Mutation section of `COVERAGE.md` on `origin/main`, where the score is killed mutants divided by killed plus surviving mutants, with timed-out mutants counted as killed, rounded to one decimal place. A missing section or row means a baseline of 0.0%. Only a whole-repo run counts: the diff-only run on a work item reports surviving mutants as findings, never a score for the ratchet. An incomplete run leaves the language unmeasured.
 
 ### StrykerJS

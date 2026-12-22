@@ -7,6 +7,12 @@ description: Post an implementation plan on a GitHub issue and wait for explicit
 
 When picking up a GitHub **issue** that has no existing PR, do not start implementing directly. Run the repo's Pre-Work Baseline Check first, including before checking for an existing plan comment, and follow its auto-fix, failure and block rules; only continue with this gate once the baseline is clean.
 
+## Choosing an Issue
+
+- Prioritise `CHANGES_REQUESTED` PRs over new issues.
+- Order issues by priority label, highest first: `Security`, `Urgent`, `High`, `Medium`, `Low`, untagged.
+- Skip issues labelled `On Hold` or `Blocked`, and never pick up or assign yourself to an `On Hold` issue; if all remaining issues carry these labels, report this to the user and wait.
+
 ## Trusted Commenters
 
 A trusted commenter is a human whose comment can approve a plan or ask for work. Decide it by the comment author's login, never by `authorAssociation` (`OWNER`, `MEMBER` or `COLLABORATOR`), because an account with collaborator access is not necessarily a human approver: the agent's own bot account is usually a collaborator.
@@ -72,7 +78,9 @@ The body must contain a line that is exactly `## Implementation Plan`. A refusal
 
 In an interactive session, also raise the pending approval and any open `Q` questions in chat, in the NEEDS YOU block at the top of the reply; the plan is still posted and `Blocked` still added as above, because the plan comment is the record approval is judged against.
 
-Use only the `Blocked` label for this purpose; never a substitute such as `do not merge` or `needs review`; the orchestrator only recognises `Blocked` when deciding whether to skip an item.
+Use only the `Blocked` label for this purpose; never a substitute such as `do not merge` or `needs review`; the orchestrator only recognises `Blocked` when deciding whether to skip an item. Do not continue working on the item until the label is removed.
+
+Reply to every issue comment that prompted an action, such as feedback that led to a revised plan (`mcp__cfwf__comment_add` with `repo`, `issue` and `body`): no reply means no acknowledgement, so always close the loop.
 
 Whenever `Blocked` is added, the accompanying comment must name the specific instruction that requires the stop, as a link to its section. A judgement such as "out of scope", "pre-existing" or "also fails on main" is never such an instruction; if no instruction requires the stop, do not add `Blocked` and carry on with the work, because an unjustified `Blocked` stalls the item until a human notices.
 

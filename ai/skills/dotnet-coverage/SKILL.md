@@ -91,6 +91,12 @@ Do not install `coverlet.collector`, `coverlet.msbuild`, or any VSTest data coll
 - If a source generator is used, it is because the source-generated version is **wanted**. Do not turn it off to reach 100% coverage. Source-generated code (classes decorated with `[GeneratedCode]`) should be excluded from coverage measurements; it is considered tested by the generator's author, not by us.
 - For methods whose success path requires live infrastructure (database connections, network sockets, file handles), that path is only reachable when actual infrastructure is available, so it is unreachable in a unit-test environment. Do not suppress PH2140, add `[ExcludeFromCodeCoverage]`, `[SuppressMessage]`, or any `coverage.settings.xml` `<Functions>` exclusion for the gap. Accept the coverage gap and note it; do not block work on it. Prefer mocking the success path first: if the underlying type or interface can be substituted, write a test that exercises it. Only if the path is genuinely unreachable in a unit test **and** is not covered by an integration-test project, raise a GitHub issue labelled `AI-Work`, `Low`, and `Blocked` to track getting it covered by integration tests.
 
+## Dead Code
+
+- Remove unreachable code rather than writing tests around it.
+- Dead/unreachable code removal is a separate commit from test changes, made after running tests on the entire handler or app; one method or function per commit.
+- Shared code removal is only done once the entire codebase has 100% coverage; each removal is its own commit.
+
 ## Per-File Cadence for Coverage Tasks
 
 1. Write tests until the file reaches target coverage.

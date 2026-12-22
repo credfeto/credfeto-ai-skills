@@ -25,13 +25,13 @@ description: Review a diff for merge-readiness by launching seven parallel sub-a
 
 ### Posting a Finding on a PR
 
-Use the `cfwf` MCP server's tools (`mcp__cfwf__*`) for every GitHub operation, always passing `repo` (`<owner>/<repo>`) explicitly. The `cfwf` command line is retired for agents, apart from the few forms still allowed, such as `cfwf workflow-status --check`. If the `cfwf` MCP server is not connected, or no tool covers the operation, stop and report the gap rather than fall back to a command-line form.
+Use the `cfwf` MCP server's tools (`mcp__cfwf__*`) for every GitHub operation, always passing `repo` (`<owner>/<repo>`) explicitly. The `cfwf` command line is retired for agents, apart from the few forms still allowed, such as `cfwf workflow-status --check`. If the `cfwf` MCP server is not connected, or no tool covers the operation, stop and report the gap rather than fall back to a command-line form. For an operation no tool covers, also ask for one with an issue on `credfeto/credfeto-orchestrator` titled `tool(cfwf): <What is needed>`, searching its open and closed issues first so each need is raised only once.
 
 To start a new inline review comment on a file and line, use `mcp__cfwf__pr_review_comment` with `repo`, `pr`, `path`, `line`, `body` and, optionally, `startLine` and `side` (`RIGHT` or `LEFT`). It reads the PR's head commit itself (never pass a commit SHA), returns the new comment's inline id and URL, and refuses with a clear message when the line is not part of the diff; post once and check `mcp__cfwf__pr_comments` before posting again.
 
 To reply to an existing review comment thread, use `mcp__cfwf__pr_reply` with `repo`, `pr`, `commentId` and `body`, taking the inline id from `mcp__cfwf__pr_comments` (`repo`, `pr`).
 
-Put real line breaks in a `body` string; never write escaped `\n` sequences into it, because GitHub renders them as literal backslash-n characters, not line breaks.
+Put real line breaks in a `body` string; never write escaped `\n` sequences into it, because GitHub renders them as literal backslash-n characters, not line breaks. Use ASCII markers such as `[ ]`, `[~]` and `[x]` instead of emoji in every comment and body. A GitHub write whose call succeeded is done: do not re-read it to confirm, and do not repeat a write or poll a read because GitHub's state lags behind writes.
 
 Each sub-agent below reviews only the newly changed code in the diff. When dispatched as part of a full-repository audit rather than a PR review, the scope becomes the full file set for whatever group is being audited instead.
 

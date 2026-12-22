@@ -62,7 +62,9 @@ When two diagnostics conflict and the pair, for that kind of code, is not in the
 
 ## Posting to GitHub
 
-Use the `cfwf` MCP tools for the GitHub operations above. If the `cfwf` MCP server is not connected, or no tool covers the operation, stop and report the gap rather than falling back to a retired command-line form. Pass text as a string parameter (`body`) with real line breaks, never escaped `\n` sequences. Text posted through Bash must be plain ASCII only.
+Use the `cfwf` MCP tools for the GitHub operations above. If the `cfwf` MCP server is not connected, or no tool covers the operation, stop and report the gap rather than falling back to a retired command-line form. Pass text as a string parameter (`body`) with real line breaks, never escaped `\n` sequences. Text posted through Bash must be plain ASCII only. Use ASCII markers such as `[ ]`, `[~]` and `[x]` instead of emoji in every comment and body, whichever route posts it.
+
+After posting any comment on an issue or PR, re-read its live state (labels, new comments and, where the repository has one, its Workflow board status) before saying anything more about it or deciding the next step, and act at once on a human approval or answer that read shows.
 
 ## Adding an Entry
 

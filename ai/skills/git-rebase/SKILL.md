@@ -58,7 +58,23 @@ Rebasing a pushed branch rewrites its history, so pushing it needs a force-push.
 - **P1.** Resolve each unmerged file: edit it for a line-by-line resolution, or, where taking one side whole is allowed (never for a version-bearing file; see Resolving Version Conflicts When Merging or Rebasing below), take it with `mcp__git__restore` (`staged` and `worktree` both set) and a `source` ref. For the side being rebased onto, use `HEAD`, which during the rebase is `origin/main` plus the branch commits replayed so far; never `origin/main`, because that drops the edits earlier branch commits made to the file. For the side of the commit being replayed, first call `mcp__git__rev_parse` with `ref` `REBASE_HEAD`, which git sets to the commit the rebase stopped on: if it resolves, use `REBASE_HEAD` as the `source`; if it does not, resolve the file by editing it instead, reading the conflict markers and keeping both sides' intended changes. Never pick the commit by counting the branch's commits against the step number the conflict result and `mcp__git__status` give, because git leaves commits already on `main` and merge commits out of its steps, so the count can name the wrong commit. There is no `--ours`/`--theirs` option.
 - **P2.** Stage each resolved file with `mcp__git__add`, and confirm with `mcp__git__status` that no unmerged entry is left.
 - **P3.** Call `mcp__git__rebase_continue`, which keeps each commit's message and may stop at a later commit's conflict; repeat from P1 until it returns `rebased`.
-- **P4.** When a conflict must be reported rather than resolved, report it verbatim and do not resolve it. Only when the rebase is to be abandoned, call `mcp__git__rebase_abort` after running `mcp__git__status` first; it puts the branch back where it was before the rebase and discards any resolutions made so far. While a rebase is stopped on a conflict, restoring an unmerged path as P1 says, and calling `mcp__git__rebase_abort`, are exempt from the stash-or-commit requirement that applies to other destructive operations: never stash or commit in the middle of a rebase, because a commit there becomes part of the rebased history and a stash takes away the resolutions the rebase needs to continue.
+- **P4.** When a conflict must be reported rather than resolved, report it verbatim and do not resolve it. Only when the rebase is to be abandoned, call `mcp__git__rebase_abort` after running `mcp__git__status` first; it puts the branch back where it was before the rebase and discards any resolutions made so far. While a rebase is stopped on a conflict, the status check still runs, but restoring an unmerged path as P1 says, and calling `mcp__git__rebase_abort`, are exempt from the stash-or-commit requirement that applies to other destructive operations: never stash or commit in the middle of a rebase, because a commit there becomes part of the rebased history and a stash takes away the resolutions the rebase needs to continue.
+
+## Command Failure Reporting (MANDATORY)
+
+A git MCP tool's refusal is its guard working: follow the procedure written for that case, or report the refusal with its output verbatim, and never work around it.
+
+When any git operation fails or a git MCP tool refuses it (push, rebase, fetch, etc.), you **must** quote the exact output verbatim in any issue or PR comment before posting any explanation or diagnosis: the git output the tool returns, or the content of the output file whose path it returns. Never substitute a narrative about why an operation might have failed for the actual error output. Paste that output, unchanged, into the comment body of a separate `mcp__cfwf__comment_add` call:
+
+```text
+mcp__cfwf__comment_add  repo: OWNER/REPO  pr: NUMBER
+  body:
+  mcp__git__push failed with:
+
+  <exact git output the tool returned>
+```
+
+AI-generated diagnoses of command failures are frequently wrong; the verbatim output is always correct.
 
 ## Resolving Version Conflicts When Merging or Rebasing
 

@@ -334,7 +334,7 @@ A repository with coverage-guided fuzz harnesses may add a scheduled workflow th
 - Never make it a required check; a fuzz run never gates merge.
 - Run each harness with libFuzzer's `-max_total_time=600` (10 minutes) and `-artifact_prefix=fuzz/artifacts/`, and set the job's `timeout-minutes:` to the total of the harness time boxes plus the build time, so a hang cannot hold a runner.
 - Upload crash files with `actions/upload-artifact` in a step with `if: failure()`, so a finding can be reproduced locally.
-- Keep `permissions:` at `contents: read`. The job never pushes, opens a PR or raises an issue itself: whoever reads the failed run turns the finding into a deterministic example-based regression test before fixing it, using the shrunk or minimised input.
+- Keep `permissions:` at `contents: read`. The job never pushes, opens a PR or raises an issue itself: whoever reads the failed run turns the finding into a deterministic example-based regression test before fixing it, using the shrunk or minimised input, and checks that the test fails. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
 
 ```yaml
 name: "Fuzz"
@@ -384,7 +384,7 @@ A repository that configures a mutation testing tool may add a scheduled workflo
 - Run the tool over the whole repository, without its diff option, so `fetch-depth: 1` is enough.
 - Set the job's `timeout-minutes:` to the build time plus the mutation run's expected time with a margin, so a hang cannot hold a runner; a run the timeout stops is incomplete and its score is not used.
 - Upload the tool's HTML and JSON reports with `actions/upload-artifact` in a step with `if: always()`, so the score and the surviving mutants can be read from the run.
-- Keep `permissions:` at `contents: read`. The job never commits `COVERAGE.md`, pushes, opens a PR or raises an issue itself: the score is recorded only by the AI Coverage phase, and whoever reads the run treats each surviving mutant as a finding, adding or strengthening a test so it fails against the mutant, or removing or simplifying redundant code no input can distinguish from the original.
+- Keep `permissions:` at `contents: read`. The job never commits `COVERAGE.md`, pushes, opens a PR or raises an issue itself: the score is recorded only by the AI Coverage phase, and whoever reads the run treats each surviving mutant as a finding, adding or strengthening a test so it fails against the mutant, or removing or simplifying redundant code no input can distinguish from the original. Never suppress, ignore or exclude a surviving mutant without a recorded reason: an exclusion in the tool's configuration or an inline suppression carries a comment saying why the mutant cannot be killed, and the commit message repeats it.
 
 A .NET repository's whole-repo Stryker.NET run:
 

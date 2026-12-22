@@ -93,6 +93,8 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 | [repo-auditor](../skills/repo-auditor/SKILL.md) | `credfeto-repo-auditor` | `agent-roles.instructions.md` |
 | [ci-debugger](../skills/ci-debugger/SKILL.md) | `credfeto-ci-debugger` | `agent-roles.instructions.md`, `task-workflow.instructions.md` |
 | [dependency-updater](../skills/dependency-updater/SKILL.md) | `credfeto-dependency-updater` | `agent-roles.instructions.md`, `ai/global/changelog.instructions.md`, `task-workflow.instructions.md` |
+| [ci-monitor](../skills/ci-monitor/SKILL.md) | `credfeto-ci-monitor` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `tool-preferences.instructions.md`, `communication.instructions.md` |
+| [coding-researcher](../skills/coding-researcher/SKILL.md) | `credfeto-coding-researcher` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `tool-preferences.instructions.md`, `communication.instructions.md` |
 | [language-conventions](../skills/language-conventions/SKILL.md) | `credfeto-language-conventions` | `language.instructions.md` |
 | [code-style](../skills/code-style/SKILL.md) | `credfeto-code-style` | `code-quality.instructions.md` |
 | [dotnet-coding-conventions](../skills/dotnet-coding-conventions/SKILL.md) | `credfeto-dotnet-coding-conventions` | `dotnet.instructions.md`, `code-quality.instructions.md` |

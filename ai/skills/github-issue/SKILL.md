@@ -32,6 +32,8 @@ When no `cfwf` MCP tool covers an operation you need, raise an issue on `credfet
 
 Never hand-assemble a complex or multi-step operation from repeated calls; until a `tool(cfwf):` issue is actioned, do one safe, read-only check of the current state and report it instead.
 
+GitHub API traffic from `cfwf` may go through an API proxy. Commit and push never go through the proxy or the GitHub API: use the git MCP tools (`mcp__git__commit`, `mcp__git__push`). If a `cfwf` tool fails with what looks like a proxy error rather than a GitHub one, raise an issue on `credfeto/github-api-proxy` with the exact tool and arguments, the API method (if visible), and the full error message verbatim.
+
 ## GitHub State Lags Behind Writes (MANDATORY)
 
 GitHub's API is asynchronous: a change can take seconds, sometimes longer, to show up in a read. This applies to anything that lags, including Workflow board fields, labels, and closing-issue references. It is GitHub's behaviour, not a fault in `cfwf`, the orchestrator or the API proxy, so do not raise issues on `credfeto/credfeto-orchestrator` or `credfeto/github-api-proxy` for it.

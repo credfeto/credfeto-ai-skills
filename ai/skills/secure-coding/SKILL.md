@@ -51,6 +51,7 @@ Every repository, in every language, covers its input-handling code with generat
 - State each property as a rule checked by an independent oracle (a round trip, an invariant, or a reference model), never by working out the expected value with the code under test.
 - Generate the whole documented input domain, boundaries included, and test the rejection of invalid input with a generator of its own. Build generators from the framework's combinators so a failing input can be shrunk, and avoid filters that throw most generated values away.
 - Use a fixed iteration count, never a time-based run. Let a failure report its seed and shrunk counterexample, and never commit a fixed seed to make a property pass.
+- Add a coverage-guided fuzz harness where property-based tests cannot reach: code that reads complex structured or binary input, or code where a property-based finding suggests more remain.
 - Keep a fuzz harness apart from the unit tests, so the normal test run never runs it and coverage is never measured from it.
 - Time-box every fuzz run: at most 60 seconds per target locally and at most 10 minutes per target in CI. Never start an unbounded run.
 - A fuzz run never gates merge: it is never a required check, and its result never blocks a PR.

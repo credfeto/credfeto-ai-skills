@@ -33,6 +33,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - python skill covers parameterised tests and never bypassing constructors
 - docker skill points to the rootless Podman systemd skill
 - github-issue skill covers label tool limits for priority, Blocked and On Hold
+- dotnet-coverage skill: remove unreachable code instead of testing around it
+- dotnet-coding-conventions skill forbids creating objects by skipping their constructor
+- pre-work-healthcheck skill: fix NuGet restore errors rather than marking work blocked
+- github-issue skill covers proxy errors, so proxy faults are reported in the right repository
+- credfeto-ci-monitor skill for waiting on PR checks and acting on the outcome
+- credfeto-coding-researcher skill for researching how to implement or fix a task
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -145,6 +151,25 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - security-review forbids main-only git options and guards its threat model search
 - claude-hooks allowlist request wording now matches its source
 - Rebase Agent description no longer names a git command-line force-push flag
+- secure-coding skill now also adds a fuzz harness where property-based tests cannot reach
+- git-branch skill now defines who may be trusted before recorded patches are applied
+- security-review skill leaves locally marked secret files unread, protecting credentials
+- github-workflows skill forbids hiding fuzz findings or surviving mutants without cause
+- shell-scripts skill bans xargs and while read loops in ad-hoc commands, which get blocked
+- npm-packages skill requires approval for any new package and handles pre-existing findings
+- ci-debugger skill checks the Workflow board, so approvals shown only there are not missed
+- dependency-updater skill drafts a bot PR before pushing, so unreviewed commits cannot auto-merge
+- dotnet-analyzer-conflicts skill re-checks items after commenting, so answers are not missed
+- coverage-ratchet skill covers board updates and safe mutation runs, so the gate does not stall
+- git-commit skill corrects push result handling and defines who may supply recorded patches
+- git-rebase skill requires verbatim failure reports and conflict status checks, avoiding lost work
+- agent-routing skill routes surviving mutants, caps CI debugging rounds and never proposes squash
+- issue-plan-approval skill covers issue selection and Blocked, so held issues are not started
+- pr-review-loop skill defines the Pattern Sweep, comment replies and missing push and block rules
+- code-reviewer-subagents skill adds tool gap, ASCII and write lag rules, so comments post once
+- code-writer skill states the Pattern Sweep, fuzz testing and pre-existing failure rules
+- code-tester skill handles deprecation warnings and more long-running commands
+- code-fixer skill adds sweep, package source and suppression rules, protecting quality gates
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

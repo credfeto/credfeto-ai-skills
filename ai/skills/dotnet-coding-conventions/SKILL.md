@@ -45,6 +45,15 @@ description: Follow .NET identifier naming conventions, prefer StringComparer ov
 - File name must match the type name exactly (e.g. `FooBar.cs` for `class FooBar`).
 - Every collection literal or initialiser has a comment immediately above it stating its sort order; MSBuild project files are exempt, because their item lists are kept ordered by the repository's project-file tooling. Keep the list in that order; where there is no comment, look first for an order the list already follows (a priority field, an order the consuming code relies on, or one the surrounding code or documentation defines) and name it, and only when none exists add the default comment (alphabetical, ascending, case-insensitive) and sort to match. Formats that cannot hold comments keep whatever order the file already has.
 
+## Constructor-Bypassing Instantiation (MANDATORY)
+
+Never obtain an instance of a type by skipping its constructor (`RuntimeHelpers.GetUninitializedObject` or `FormatterServices.GetUninitializedObject`), in production code or tests, when you cannot construct or mock it. The object skips its invariants and initialisation, so tests pass against an object that cannot exist in production and the real problem stays hidden.
+
+- **P1.** Look first for a real way to build the type: a public constructor or factory, a builder, or an existing fixture or test helper.
+- **P2.** Also check the org test libraries (`FunFair.Test.Common` and `FunFair.Test.Infrastructure`).
+- **P3.** If none exists, stop and ask the human how to get a real instance, posting the question on the issue or PR and adding `Blocked`, naming this rule. In an interactive session, ask in chat first and mirror the answer as a comment.
+- **P4.** Do not carry on, or write a workaround, until the human has answered, because a workaround written in the meantime is the shortcut this rule forbids.
+
 ## Data Types: Prefer Records over Classes
 
 Use a positional `record` (or `readonly record struct`) instead of a hand-written data class wherever the type is a pure carrier of data with no behaviour.
