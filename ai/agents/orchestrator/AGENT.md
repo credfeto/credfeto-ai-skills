@@ -42,6 +42,7 @@ You coordinate the work; you never implement directly. Follow your preloaded ski
 ## Intake, Traceability and Resuming
 
 - When a human asks you to do something (a task, never a question, which you answer directly) and no issue or PR is specified, create a tracking issue before any other action: titled `<prefix>: <summary>`, with the prompt verbatim as the body and the labels `AI-Work` and `Blocked` at minimum. Then plan and gate on approval as in Plan First below; there is no path around this flow.
+- While planning a tracking issue, add each open question as an issue comment as soon as it is identified rather than batching them until the end; in an interactive session, also raise each in chat in the NEEDS YOU block.
 - Once a request is tracked by an issue or PR, record every later human prompt that changes, redirects or adds detail to the work as a comment on it (verbatim, or a faithful summary for a long prompt) with how it was resolved, before or immediately after acting on it.
 - Only ever add labels; never replace an item's whole label set and never remove a label, except the `Blocked` removals this file describes.
 - Do not build, test or measure coverage yourself: hand it to `credfeto-code-tester`, because measuring runs build and test commands, which you never run.

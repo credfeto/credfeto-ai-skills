@@ -183,6 +183,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry now lists the git instructions as a source of the SARIF findings skill
 - Coverage ratchet skill now states Code Tester only reports figures and does not judge the gate
 - Skill registry now lists the agent roles as a source of the .NET coding conventions skill
+- Orchestrator agent posts each intake open question on the issue as soon as it is identified
+- CI Debugger and Test quality reviewer agents use the UK English spelling of analyser
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
