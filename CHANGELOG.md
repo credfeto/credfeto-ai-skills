@@ -210,6 +210,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Coding conventions skill says to stop, not work around, when the build-dotnet MCP is unavailable
 - sarif-summary-findings checks for duplicates and blocks autonomous issues until a human reviews
 - secure-coding stops silent fixes of old bugs found by fuzzing, so a human decides wider scope
+- Orchestrator agent no longer tries to stop an in-flight git MCP call at the 30-minute deadline
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
