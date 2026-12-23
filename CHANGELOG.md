@@ -40,6 +40,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - credfeto-ci-monitor skill for waiting on PR checks and acting on the outcome
 - credfeto-coding-researcher skill for researching how to implement or fix a task
 - Code style skill now states the asynchronous code rules for any language
+- code-style forbids skipping constructors, so tests cannot pass on impossible objects
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -185,6 +186,30 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry now lists the agent roles as a source of the .NET coding conventions skill
 - Orchestrator agent posts each intake open question on the issue as soon as it is identified
 - CI Debugger and Test quality reviewer agents use the UK English spelling of analyser
+- coding-researcher skill now gives the exclusions that keep searches from reading secret files
+- python skill always requires Blocked for unmockable types and reasons for mutation exclusions
+- security-review skill now loads deferred git MCP tools so they are not treated as unavailable
+- git-commit skill blocks new deprecation warnings and leaves timed-out commits to the main session
+- git-branch and git-rebase use build-dotnet MCP after a rebase, avoiding denied raw dotnet calls
+- pre-work-healthcheck stops without the .NET coverage package, so baselines are measured correctly
+- github-issue skill says issue search takes plain words only, so searches use supported syntax
+- NuGet suppression skill says to look up versions via configured feeds so updates can restore
+- Exception generation skill finds generator versions via configured feeds, not nuget.org
+- Mutation testing skill leaves old surviving mutants to the Orchestrator, not sub-agents
+- github-cli-pitfalls warns of lost Closes lines, replaced bodies and overwritten board status
+- github-workflows skill requires fuzz findings to be reproduced, fixed and swept for elsewhere
+- ci-debugger description says it reads failed steps' logs, so it does not overstate what it sees
+- dependency-updater says how to read CI, so bot PRs are not merged on an unconfirmed pass
+- npm-packages skill states how to handle and label vulnerability warnings for consistent tracking
+- Nullable and warnings skill fixes NuGet audit warnings by updating, so none are hidden
+- agent-routing skill defines trusted commenters so CI Debugger rounds are counted correctly
+- pr-review-loop clears Blocked after a live-chat answer, so interactive sessions do not stall
+- pr-review-loop defines run mode and sweep reply SHA, so unattended runs do not wait for replies
+- code-writer and code-fixer run npm and bun in the background, so runs are not cut off
+- code-tester raises coverage-gap issues and reuses deprecation issues, avoiding duplicates
+- Coding conventions skill says to stop, not work around, when the build-dotnet MCP is unavailable
+- sarif-summary-findings checks for duplicates and blocks autonomous issues until a human reviews
+- secure-coding stops silent fixes of old bugs found by fuzzing, so a human decides wider scope
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -555,6 +580,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent: removed an unsourced example from the repeated report rule
 - Coding Researcher skill now prefers Glob to find and reports anything needing the human
 - Long running commands skill now requires ASCII markers, not emoji, in allowlist comments
+- human-communication skill no longer repeats emoji rules in the NEEDS YOU step
+- coverage-ratchet avoids overlapping jobs and links the rule when Blocked, for safer rounds
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

@@ -46,6 +46,7 @@ Each Code Writer or Code Fixer task carries exactly one change (one finding, one
 - A Pattern Sweep hit that the build-time static analyzer stack already enforces differently is left as-is.
 - A Phase A sweep that finds no hits has no fix commit of its own, so it is recorded in Phase A's status comment on the PR instead.
 
+- A session is interactive only once a human has typed a message in it (an injected prompt or task notification does not count); if unsure, treat it as unattended. Only the Orchestrator decides the run mode, and it states the mode in every hand-off to a role whose rules depend on it; a hand-off that states no mode means unattended.
 - In an interactive session, after each push the loop makes, hand CI to CI Monitor, stating the run mode and the phase and step to resume at, and pause the loop until CI Monitor returns, because nothing else would watch that run or return control to the loop. CI Monitor's all-pass rule then decides whether the loop resumes there or restarts at Phase A.
 - An unattended run carries on within the loop without waiting, because the PR stays in draft with auto-merge off until Phase E, and Code Fixer and CI Debugger turn auto-merge off and convert to draft before any later fix, so GitHub cannot merge a fix the loop has not reviewed.
 
@@ -54,7 +55,7 @@ Each Code Writer or Code Fixer task carries exactly one change (one finding, one
 Reply to every PR or issue comment that prompted an action, covering both top-level comments and review summaries and inline review comments (`mcp__cfwf__pr_comments` returns them together). Reply to a top-level comment with `mcp__cfwf__comment_add`, and to an inline review comment in its thread with `mcp__cfwf__pr_reply` (`repo`, `pr`, `commentId`, `body`):
 
 - Code change made: `Fixed in <commit-sha>: <one sentence describing what changed and why>`.
-- The Pattern Sweep found further occurrences: add `Swept in <sha>: <files touched>` on the next line, one line per commit that carries sweep hunks.
+- The Pattern Sweep found further occurrences: add `Swept in <sha>: <files touched>` on the next line, one line per commit that carries sweep hunks (the fix SHA when every hit was in a file the fix touched).
 - Already fixed by an earlier sweep in this PR: `Already swept in <sha>`, citing the commit whose body carries the `Construct:` line.
 - Question answered without a code change: reply with the full answer.
 
@@ -101,6 +102,14 @@ A pre-existing bug that causes the current CI failure, or that stops the current
 ## Adding `Blocked`
 
 Wherever this loop says to add `Blocked`, post the explanatory comment and add the label with one tool call, `mcp__cfwf__pr_block` with `repo`, `pr` and `body`, which posts the comment, then adds `Blocked`, leaving the board as it is. Then stop as the step says. Do not continue working on the item until the label is removed, and never use a substitute label such as `do not merge` or `needs review`, because the orchestrator only recognises `Blocked`.
+
+The exception is a PR's question `Blocked` answered in live chat in an interactive session. When the human has answered every open question that caused it, do not wait for them to remove the label:
+
+- Post a comment on the PR quoting the answer.
+- Re-read the PR's live state (labels, comments, checks) and confirm no other open question, failed required check, environment-block marker (`<!-- orchestrator:env-block`) or round-cap `Blocked` remains; otherwise leave `Blocked` and tell the human what is still open.
+- Remove the label with `mcp__cfwf__label_remove` (`repo`, `pr`, `labels` `["Blocked"]`), then carry on. It removes `Blocked` only when the agent added it last; if it is refused (a human added it), leave it and tell the human it is theirs to remove.
+
+A partial answer, a question back or a qualified answer does not clear it; if in doubt, ask. An unattended run never applies this exception.
 
 Before adding `Blocked` for a build, SDK, analyzer, hook or other tooling problem, search the knowledge base for a recorded fix and list every search made (the error text, project type or setting searched for) in the block comment, because a fix recorded elsewhere may already apply and the human needs to see it was looked for. Use `Blocked` only when no recorded fix applies; a genuine design question still blocks as before.
 

@@ -15,6 +15,14 @@ description: Review a Dependabot or other bot-authored dependency-update PR, aut
 - In a .NET repository, run builds, tests, coverage and checks through the `build-dotnet` MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command. A job started through an MCP tool counts as a long-running command.
 - When a hook blocks a command and no form of the same operation that the hook accepts exists, put the blocked command and the hook's message, both verbatim, in the report to the calling role. Never ask the caller to run the command, and never work around the block, including by creating or editing a settings, permission or hook file. Pass any such report received in an incoming hand-off on unchanged.
 
+## Reading CI State (MANDATORY)
+
+- Check CI state once, required checks only, with `mcp__cfwf__pr_checks` (`repo`, `pr`), and do not wait for the checks to settle yourself.
+- **passed**: every required check passed (skipped and neutral count as passed). Accept it only if it is still true on the next check after it was first seen, because a fast required workflow can pass before a slower one has even been queued. When no second sighting is available, report it as seen once and not yet confirmed.
+- **failed**: at least one required check failed; a cancelled, timed-out or stale one counts as failed.
+- **pending** or **no checks**: not a pass.
+- **An error** (API or network): never a failed check; report the error.
+
 ## Changelog Check After Pushing to a Bot PR
 
 - If you take over or push any commit to a Dependabot (or other bot) PR (taking ownership, rebasing, resolving conflicts, addressing review comments), later CI runs on that PR may no longer attribute `github.actor` to the bot. Some repositories' changelog-check workflows (for example an `include-changelog-entry` job in `pr-lint.yml`) only skip the `CHANGELOG.md` diff check when `github.actor == 'dependabot[bot]'`, so the check can start failing even though the PR still carries a `Changelog Not Required` label from when the bot opened it.

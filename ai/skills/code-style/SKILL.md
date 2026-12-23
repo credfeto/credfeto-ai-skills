@@ -1,6 +1,6 @@
 ---
 name: credfeto-code-style
-description: Write production code with well-chosen names instead of doc comments, only "why" inline comments, cyclomatic complexity kept below 20, cognitive complexity kept low, weak (static) connascence preferred over strong (dynamic) forms, immutable objects preferred wherever possible, async preferred over sync and never blocked on, and a sort order comment above every list. Use whenever writing or reviewing production code in any language.
+description: Write production code with well-chosen names instead of doc comments, only "why" inline comments, cyclomatic complexity kept below 20, cognitive complexity kept low, weak (static) connascence preferred over strong (dynamic) forms, immutable objects preferred wherever possible, async preferred over sync and never blocked on, a sort order comment above every list, and no instance ever obtained by skipping a type's constructor. Use whenever writing or reviewing production code in any language.
 ---
 
 # Code Style
@@ -59,3 +59,12 @@ labels:
 ## Immutability
 
 Prefer immutable objects wherever possible, especially in async and multi-threaded code. Only break this for performance reasons when explicitly requested; note the reason in a comment.
+
+## Constructor-Bypassing Instantiation (MANDATORY)
+
+Never obtain an instance of a type by skipping its constructor (for example .NET `RuntimeHelpers.GetUninitializedObject`, Python `object.__new__(cls)` or JavaScript `Object.create(Cls.prototype)`), in production code or tests. The object skips its invariants and initialisation, so tests pass against an object that cannot exist in production and the real problem stays hidden.
+
+- **P1.** Look first for a real way to build the type: a public constructor or factory, a builder, or an existing fixture or test helper.
+- **P2.** In .NET, also check the org test libraries (`FunFair.Test.*`).
+- **P3.** If none exists, stop and ask the human how to get a real instance, posting the question on the issue or PR and adding `Blocked`, naming this rule. In an interactive session, ask in chat and mirror the answer as a comment.
+- **P4.** Do not carry on, or write a workaround, until the human has answered, because a workaround written in the meantime is the shortcut this rule forbids.

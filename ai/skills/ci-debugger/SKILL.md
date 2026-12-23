@@ -1,6 +1,6 @@
 ---
 name: credfeto-ci-debugger
-description: Diagnose a failing CI check by reading its full logs and finding the root cause, fixing it directly (with its own Pattern Sweep commit, since no separate committer role follows this one) when the cause is code-related, or escalating with a machine-readable environment/infrastructure marker when the cause is a container image, missing tool, or transient infra problem. Use whenever a CI check fails on a PR and the cause is not yet known.
+description: Diagnose a failing CI check by reading the failed steps' logs and finding the root cause, fixing it directly (with its own Pattern Sweep commit, since no separate committer role follows this one) when the cause is code-related, or escalating with a machine-readable environment/infrastructure marker when the cause is a container image, missing tool, or transient infra problem. Use whenever a CI check fails on a PR and the cause is not yet known.
 ---
 
 # CI Failure Debugging

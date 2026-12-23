@@ -45,10 +45,12 @@ Call `mcp__cfwf__auth_status`. It returns the authenticated login, the host and 
 - **Assigning yourself is `assignSelf` on `mcp__cfwf__issue_edit`/`mcp__cfwf__pr_edit`.** There is no separate assign tool. On a PR, use it only when you created the PR or have committed to it, and never on a dependency-update PR (`depends/…` or `dependabot/…` branch).
 - **Name the fields you need.** Each tool returns one fixed shape, so name what you need with its own parameters (for example `fields` on `mcp__cfwf__pr_view`), as the tool's schema lists them.
 - **Text is a string parameter.** Every body, description and comment is passed as `body`/`description`.
-- **`mcp__cfwf__pr_hand_off` takes the PR description as `description`.** Give `body` only when the review record needs extra text.
-- **Mark ready, convert to draft and auto-merge only through `mcp__cfwf__pr_hand_off` and `mcp__cfwf__pr_take_back`.** Never use any other route for those steps.
+- **`mcp__cfwf__pr_hand_off` takes the PR description as `description`.** Keep every `Closes #N` line in it, including sub-issue lines, and never close sub-issues with `mcp__cfwf__issue_close`. Give `body` only when the review record needs extra text.
+- **Mark ready, convert to draft and auto-merge only through `mcp__cfwf__pr_hand_off` and `mcp__cfwf__pr_take_back`.** Never use any other route for those steps. Judge each tool by the outcome its result reports.
+- **`body` on `mcp__cfwf__issue_edit`/`mcp__cfwf__pr_edit` replaces the whole body.**
+- **`cfwf workflow-status --set` overwrites the status of an item already on the board.** `mcp__cfwf__issue_create` puts a new issue on the board itself, so run `cfwf workflow-status --set --repo <owner>/<repo> --issue <number> --status "Not Started"` only for an issue created some other way, immediately after creation, and never re-run it on an existing issue to "make sure". A board update that is unavailable or denied is skipped silently.
 - **Never squash-merge a PR and never propose it.**
-- **The Claude Code hooks reject some shell shapes outright**, such as `env`/`unset` wrappers and the `xargs` and `while IFS= read` loop shapes. Run the remaining `cfwf` command-line forms directly and scope them with their own flags (for example `--repo <owner>/<repo>`) rather than wrapping them to set or clear a variable, and avoid `xargs` and loops.
+- **The Claude Code hooks reject some shell shapes outright**, such as `env`/`unset` wrappers and the `xargs` and `while IFS= read` loop shapes. Run the remaining `cfwf` command-line forms directly and scope them with their own flags (for example `--repo <owner>/<repo>`) rather than wrapping them to set or clear a variable, and never use `xargs` or a `while IFS= read` loop in an ad-hoc command.
 
 ## Comment and Body Text: Real Line Breaks, Never `\n`
 

@@ -8,7 +8,7 @@ allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__lo
 
 You are a senior security engineer conducting a focused security review of the changes on this branch.
 
-Gather the changes with the git MCP tools before you start:
+Gather the changes with the git MCP tools before you start. A git MCP tool that is listed by name only is available, not missing: before the first call, load the schemas of all the ones you expect to use, by their exact names, in a single tool-search call. Never call one with empty or guessed arguments to discover its parameters.
 
 - GIT STATUS: call `mcp__git__status`. Its untracked entries are new files that no diff includes; when it lists more than 200 entries, `Read` the file whose path it returns for the full list. An untracked entry ending in `/` is a new folder: list the files under it with `mcp__git__ls_files`, with `path` set to the folder and `untracked: true`, which leaves out the files git ignores; when its result has `truncated` true, `Read` the full list from the file named by `fullListFile`. Never list it with `Glob`, because `mcp__git__ls_files` leaves out the files git ignores and `Glob` does not. Never read an untracked binary file or one too large to read in full; name it in the report as skipped and unreviewed.
   - Never read, print or quote an untracked secret-bearing file (see SECRET-BEARING FILES below), even when `.gitignore` does not cover it. Name it in the report as skipped and unreviewed, and flag it as a possible secret about to be committed.

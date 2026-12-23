@@ -67,6 +67,13 @@ Before searching for, adding or updating a package, check which registry is actu
 - Prefer the standard library; where insufficient, use well-known actively-maintained third-party libraries.
 - If you find hand-rolled code duplicating standard-library or trusted-third-party functionality, raise a GitHub issue; do not modify it inline. Before creating that issue, search existing issues, both open and closed, for the same topic and do not create a duplicate; add the `Blocked` label immediately after creating it, unless a human explicitly asked you to raise it (then ask for the priority label and apply it) or the issue is raised by the dependency security detection rule (e.g. flagged during `npm install` or from a Dependabot advisory), in which case use only the labels that rule specifies.
 
+## Dependency Vulnerability Warnings
+
+After any push, if the remote reports vulnerabilities:
+
+- Check for open Dependabot PRs covering them (`mcp__cfwf__pr_list` with `repo` and `labels` `["dependencies"]`, which lists only the open PRs carrying the `dependencies` label), and for the advisories themselves (`mcp__cfwf__repo_advisories` with `repo`).
+- If none exist, visit the repository's Dependabot page and for any manually fixable advisory create a GitHub issue labelled `Security` and `AI-Work`, naming the package, severity and fix steps.
+
 ## Fixed Package Versions
 
 - Always use **exact (pinned) version numbers** in `package.json`, no `^` or `~` prefixes.

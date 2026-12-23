@@ -24,6 +24,13 @@ Use `Credfeto.Exceptions.SourceGenerator` to define exception types; it generate
    public sealed partial class MyException : Exception;
    ```
 
+## Looking Up the Package Version (MANDATORY)
+
+- Never modify `nuget.config`; it is managed by the repo owner, not by AI.
+- Before searching for or adding the package, check which sources are actually configured: `dotnet nuget list source`. Use those sources for lookups rather than assuming nuget.org, since they may include a private feed, proxy, or mirror.
+- Look up the available versions with the `package_versions` tool of the `build-dotnet` MCP server, which queries the configured sources; the raw `dotnet package search` command is denied in the agent container.
+- Never fetch nuget.org URLs (`curl`, `WebFetch` or any HTTP call to `api.nuget.org`) and never pass `--source` pointing at nuget.org, because that skips the configured feeds: packages that exist only on the private feed look missing, and the versions shown may not be the ones restore can use.
+
 ## Converting Existing Hand-Written Exceptions
 
 Apply the same rule to any project that already defines exceptions with hand-written constructors:

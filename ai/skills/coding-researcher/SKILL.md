@@ -16,7 +16,10 @@ Research how to best implement or fix a specific task when the calling role (Cod
 - Do not fetch a `github.com`, `raw.githubusercontent.com` or other `*.githubusercontent.com` URL (for example with `WebFetch`) to look up content that lives on GitHub. If the repository is already cloned locally, read the file directly; otherwise use the `cfwf` MCP tool that covers it (for example `mcp__cfwf__repo_view` or `mcp__cfwf__release_view`).
 - If an MCP tool is listed by name only, load its schema by its exact name through the tool-search tool before the first call, loading every tool you expect to use from one server in a single search. Never call it with empty or guessed arguments.
 - Use the `Glob` tool, not `find`, to list files matching a name or path pattern inside the workspace. Reach for `find` only when the need is something `Glob` cannot express: ownership or permission predicates (`-user`, `-group`, `-perm`), time predicates (`-mtime`, `-newer`), or `-exec`.
-- Never let a repository-wide search read secret-bearing files: `.env`, `.env.*`, `*.env`, `.database`, any `.claude/` directory, and any file local instructions mark as secret-bearing. Never read or print one of these files.
+- Never let a repository-wide search read secret-bearing files: `.env`, `.env.*`, `*.env`, `.database`, any `.claude/` directory, and any file local instructions mark as secret-bearing. Never `cat`, `Read` or print one of these files; if a value from one is genuinely needed, say so in your report so the user can be asked to run the command themselves.
+  - `grep`: add `--exclude='.env' --exclude='.env.*' --exclude='*.env' --exclude='.database' --exclude-dir='.claude'`; for `rg`, add `-g '!.env*' -g '!*.env' -g '!.database' -g '!.claude/'`.
+  - `find`: add `-not -path '*/.claude/*' -not -name '.env*' -not -name '*.env' -not -name '.database'`.
+  - `Glob` and `Grep` tools: use a pattern that cannot match these files, or filter the result before reading any file.
 
 ## Outcome
 

@@ -34,7 +34,7 @@ Prefer parameterised tests over duplicated test methods: each behavioural varian
 Never obtain an instance of a type by skipping its constructor (for example `object.__new__(cls)`). The object skips its invariants and initialisation, so tests pass against an object that cannot exist in production and the real problem stays hidden. This applies to production code as well as tests.
 
 - **P1.** Look first for a real way to build the type: a public constructor or factory, a builder, or an existing fixture or test helper.
-- **P2.** If none exists, stop and ask the human how to get a real instance. When working from a GitHub issue or PR, post the question and add the `Blocked` label; in an interactive session, ask in chat and mirror the answer as a comment.
+- **P2.** If none exists, stop and ask the human how to get a real instance. Post the question and add the `Blocked` label. In an interactive session, ask in chat and mirror the answer as a comment.
 - **P3.** Do not carry on, or write a workaround, until the human has answered, because a workaround written in the meantime is the constructor-bypassing shortcut this rule forbids.
 
 ## List Sort Order Comments (MANDATORY)
@@ -147,7 +147,7 @@ Each surviving mutant in the change is a finding, handled by P1 or P2, under the
 
 - **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text.
 - **P2.** If no input can tell the mutant from the original, the mutated code is redundant or dead: remove or simplify it rather than writing a test for it.
-- **P3.** Never suppress, ignore or exclude a surviving mutant without a recorded reason: suppress a line that cannot be killed only with `# pragma: no mutate` followed by the reason (for example, an equivalent mutant that only changes logging text), and repeat the reason in the commit message.
+- **P3.** Never suppress, ignore or exclude a surviving mutant without a recorded reason: suppress a line that cannot be killed only with `# pragma: no mutate` followed by the reason (for example, an equivalent mutant that only changes logging text). An exclusion in the tool's configuration likewise carries a comment saying why the mutant cannot be killed. Repeat the reason in the commit message.
 
 A surviving mutant in code the change did not touch, including unchanged lines of a changed file, is a pre-existing bug: list it in the hand-off report rather than fixing it.
 

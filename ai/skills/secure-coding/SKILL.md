@@ -65,6 +65,7 @@ Every repository, in every language, covers its input-handling code with generat
 - A crash, hang, unbounded memory use or unexpected exception that a property-based test or fuzz run finds in code reachable from untrusted input is a security bug, not only a correctness bug: it is at least a denial of service.
 - Every failure a property-based test or fuzz run finds becomes a deterministic regression test before it is fixed: reproduce it from its seed or crash input, write an example-based regression test in the normal unit test project using the shrunk or minimised input and check that it fails, then fix the code so the regression test and the property pass, and sweep the repository for other occurrences of the same construct as for any bug. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
 - When the finding is outside the current change, raise it as a public GitHub issue (see Reporting Security Bugs Found by Agents), with the minimised input and the seed or crash file name needed to reproduce it.
+- Do not silently fix a bug that already existed outside the current change: list it in your hand-off report and let the human decide whether to fix it in the current work (an unattended run does not fix it). A pre-existing bug that causes the current CI failure, or stops the current change passing its build or tests, is in scope and is fixed as part of the current work.
 
 ## Output Sanitisation
 
