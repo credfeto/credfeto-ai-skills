@@ -211,6 +211,15 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - sarif-summary-findings checks for duplicates and blocks autonomous issues until a human reviews
 - secure-coding stops silent fixes of old bugs found by fuzzing, so a human decides wider scope
 - Orchestrator agent no longer tries to stop an in-flight git MCP call at the 30-minute deadline
+- npm-packages skill now adds every issue it raises to the Workflow project
+- coverage-ratchet skill covers a disconnected build server and re-reading PR state
+- dotnet-coding-conventions skill searches knowledge base before blocking on build server
+- dotnet-nullable-and-warnings skill adds the patched PackageReference fallback
+- agent-routing skill now includes the rebase conflict route
+- code-fixer skill now covers resolving routed rebase conflicts
+- pre-work-healthcheck skill states which rebase conflicts are reported or routed
+- git-commit skill applies the 30-minute deadline to git MCP commits
+- git-branch and git-rebase skills cover rebase conflict hand-back and COVERAGE.md conflicts
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -583,6 +592,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Long running commands skill now requires ASCII markers, not emoji, in allowlist comments
 - human-communication skill no longer repeats emoji rules in the NEEDS YOU step
 - coverage-ratchet avoids overlapping jobs and links the rule when Blocked, for safer rounds
+- Skill registry lists extra sources for code-style, code-fixer, git-branch and git-rebase
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

@@ -57,8 +57,8 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 | [dotnet-mutation-testing](../skills/dotnet-mutation-testing/SKILL.md) | `credfeto-dotnet-mutation-testing` | `dotnet.instructions.md`, `dotnet.examples.md`, `code-quality.instructions.md` |
 | [coverage-ratchet](../skills/coverage-ratchet/SKILL.md) | `credfeto-coverage-ratchet` | `coverage-ratchet.instructions.md`, `dotnet.instructions.md`, `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md` |
 | [git-commit](../skills/git-commit/SKILL.md) | `credfeto-git-commit` | `git.instructions.md`, `git-commits.instructions.md`, `git-rebasing.instructions.md`, `git.examples.md`, `language.instructions.md`, `task-workflow.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md` |
-| [git-branch](../skills/git-branch/SKILL.md) | `credfeto-git-branch` | `.ai-instructions`, `git.instructions.md`, `git-rebasing.instructions.md`, `task-workflow.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md` |
-| [git-rebase](../skills/git-rebase/SKILL.md) | `credfeto-git-rebase` | `.ai-instructions`, `git.instructions.md`, `git-rebasing.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md` |
+| [git-branch](../skills/git-branch/SKILL.md) | `credfeto-git-branch` | `.ai-instructions`, `git.instructions.md`, `git-rebasing.instructions.md`, `task-workflow.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md`, `coverage-ratchet.instructions.md` |
+| [git-rebase](../skills/git-rebase/SKILL.md) | `credfeto-git-rebase` | `.ai-instructions`, `git.instructions.md`, `git-rebasing.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md`, `coverage-ratchet.instructions.md` |
 | [pr-sync](../skills/pr-sync/SKILL.md) | `credfeto-pr-sync` | `task-workflow.instructions.md`, `git.instructions.md`, `github-cli.instructions.md`, `agent-roles.instructions.md` |
 | [github-issue](../skills/github-issue/SKILL.md) | `credfeto-github-issue` | `git.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md`, `agent-roles.instructions.md` |
 | [github-cli-pitfalls](../skills/github-cli-pitfalls/SKILL.md) | `credfeto-github-cli-pitfalls` | `github-cli.instructions.md` |
@@ -89,14 +89,14 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 | [code-reviewer-subagents](../skills/code-reviewer-subagents/SKILL.md) | `credfeto-code-reviewer-subagents` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md` |
 | [code-writer](../skills/code-writer/SKILL.md) | `credfeto-code-writer` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md` |
 | [code-tester](../skills/code-tester/SKILL.md) | `credfeto-code-tester` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md` |
-| [code-fixer](../skills/code-fixer/SKILL.md) | `credfeto-code-fixer` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md`, `code-quality.instructions.md` |
+| [code-fixer](../skills/code-fixer/SKILL.md) | `credfeto-code-fixer` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md`, `code-quality.instructions.md`, `git-rebasing.instructions.md` |
 | [repo-auditor](../skills/repo-auditor/SKILL.md) | `credfeto-repo-auditor` | `agent-roles.instructions.md` |
 | [ci-debugger](../skills/ci-debugger/SKILL.md) | `credfeto-ci-debugger` | `agent-roles.instructions.md`, `task-workflow.instructions.md` |
 | [dependency-updater](../skills/dependency-updater/SKILL.md) | `credfeto-dependency-updater` | `agent-roles.instructions.md`, `ai/global/changelog.instructions.md`, `task-workflow.instructions.md` |
 | [ci-monitor](../skills/ci-monitor/SKILL.md) | `credfeto-ci-monitor` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `tool-preferences.instructions.md`, `communication.instructions.md` |
 | [coding-researcher](../skills/coding-researcher/SKILL.md) | `credfeto-coding-researcher` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `tool-preferences.instructions.md`, `communication.instructions.md` |
 | [language-conventions](../skills/language-conventions/SKILL.md) | `credfeto-language-conventions` | `language.instructions.md` |
-| [code-style](../skills/code-style/SKILL.md) | `credfeto-code-style` | `code-quality.instructions.md` |
+| [code-style](../skills/code-style/SKILL.md) | `credfeto-code-style` | `code-quality.instructions.md`, `agent-roles.instructions.md` |
 | [dotnet-coding-conventions](../skills/dotnet-coding-conventions/SKILL.md) | `credfeto-dotnet-coding-conventions` | `dotnet.instructions.md`, `code-quality.instructions.md`, `agent-roles.instructions.md` |
 | [dotnet-analyzer-conflicts](../skills/dotnet-analyzer-conflicts/SKILL.md) | `credfeto-dotnet-analyzer-conflicts` | `analyzer-conflicts.instructions.md`, `dotnet.instructions.md`, `git.instructions.md`, `git.examples.md`, `agent-roles.instructions.md`, `github-cli.instructions.md` |
 | [dotnet-nullable-and-warnings](../skills/dotnet-nullable-and-warnings/SKILL.md) | `credfeto-dotnet-nullable-and-warnings` | `dotnet.instructions.md` |
