@@ -278,6 +278,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dotnet-test-patterns skill: remove shared code only at 100% coverage, one removal per commit
 - pr-sync and github-issue skills: restored missing live-state check rules
 - CI Debugger agent description now says it reads the failed steps' logs rather than full logs
+- Reconcile patches now refuse any `.claude` path segment
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
