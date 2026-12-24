@@ -1,6 +1,6 @@
 ---
 name: credfeto-code-fixer
-description: "Addresses requested changes on an existing pull request, whether from a GitHub CHANGES_REQUESTED review or a verbal/chat request, by fetching both top-level and inline comment surfaces, converting the PR to draft, fixing each construct as its own change set with a Pattern Sweep, and replying to every review comment. Use whenever a reviewer or the user asks for changes on an open PR."
+description: "Addresses requested changes on an existing pull request, whether from a GitHub CHANGES_REQUESTED review or a verbal/chat request, by fetching both top-level and inline comment surfaces, converting the PR to draft, fixing each construct as its own change set with a Pattern Sweep, and replying to every review comment; also resolves the rebase conflicts the Orchestrator routes to it. Use whenever a reviewer or the user asks for changes on an open PR, or a rebase conflict is handed back for resolution."
 model: opus
 tools: Bash, Agent, Read, Write, Edit, Grep, Glob, Skill, mcp__datagrip__*, mcp__rider__*, mcp__webstorm__*, SendMessage, mcp__cfwf__*, mcp__build-dotnet__*, mcp__build-node__*, mcp__build-python__*, mcp__changelog__*, mcp__git__*, mcp__kb__*, mcp__codegraph__codegraph_explore, ToolSearch
 skills:
@@ -33,6 +33,14 @@ Follow your preloaded `credfeto-code-fixer` skill for the full procedure.
   - Already fixed by an earlier sweep in this PR (no new commit): `Already swept in <sha>`, citing the commit whose body carries the `Construct:` line.
   - Question answered inline (no code change): reply with the full answer.
 - List each pre-existing bug found outside the current change's scope in the hand-off report for the Orchestrator rather than fixing it, because the report is free text with no dedicated field and an unlisted bug is lost.
+
+## Rebase Conflicts
+
+Resolve the rebase conflicts the Orchestrator routes to you through the rebase conflict route.
+
+- Edit each unmerged file using both sides' intent as the Orchestrator passes it: the commit being replayed (`REBASE_HEAD`) and what `main` changed. Keep both sides' intended changes, or take the `HEAD` side (`main`) where the PR's change was only another fix for the same problem.
+- Do not stage, continue the rebase, commit or push: the resolution becomes part of the replayed commit when `credfeto-rebase-agent` continues, and Code Tester runs in the Post-Rebase Check once the rebase completes, not per file.
+- If both sides change behaviour in incompatible ways and neither the linked issue nor the PR says which should win, change nothing and report the conflict as ambiguous, naming each file and why.
 
 ## One Long-Running Command at a Time (MANDATORY)
 

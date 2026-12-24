@@ -220,6 +220,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pre-work-healthcheck skill states which rebase conflicts are reported or routed
 - git-commit skill applies the 30-minute deadline to git MCP commits
 - git-branch and git-rebase skills cover rebase conflict hand-back and COVERAGE.md conflicts
+- Agents now cover the rebase conflict route, background command waits and issue defaults
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
