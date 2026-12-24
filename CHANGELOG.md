@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 - apply-reconcile-patch refuses CLAUDE.md and CLAUDE.local.md paths in patches - #114
+- apply-reconcile-patch refuses .claude path segments in patches - #118
 ### Added
 - dotnet-test-patterns skill: tests before commit, no test warning suppression, no wider visibility
 - Code-exploring agents can use the CodeGraph index; new credfeto-codegraph skill preloaded into them
