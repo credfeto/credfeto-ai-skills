@@ -173,6 +173,11 @@ runs:
               return 'has a CLAUDE.md or CLAUDE.local.md segment';
             }
 
+            // Claude Code discovers a nested .claude folder (skills, commands, settings) when a session works in that folder.
+            if (segments.some((segment) => segment.toLowerCase() === '.claude')) {
+              return 'has a .claude segment';
+            }
+
             // The .git segment rule already covers this; it stays explicit because .github is what this boundary protects.
             if (isWithin(filePath, '.github')) {
               return 'is under .github';
