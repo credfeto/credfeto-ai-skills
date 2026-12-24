@@ -276,7 +276,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry: list github-cli instructions as a source of instruction-maintenance
 - Agents adding Blocked must link to the section of the instruction that requires the stop
 - Orchestrator agent assigns itself before starting an issue, not when only raising one
-- Reconcile patches now refuse any `.claude` path segment
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
