@@ -46,6 +46,8 @@ GitHub's API is asynchronous: a change can take seconds, sometimes longer, to sh
 
 Before asking the human a question, or reporting that something is waiting on them (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show, because a question a command could have answered costs the human time and a stale report misleads them. Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment, and when you ask or report that something is waiting on the human, say what you checked and what it returned.
 
+Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current, because any of these can change while other work runs.
+
 After posting any comment on an issue (a plan, a question, a status comment or a reply), re-read its live state before saying anything more about it or deciding its next step, because a human may have acted on it while the comment was being written:
 
 - **P1.** Read its labels (`Blocked` especially), the comments posted since your last read, and, when the repository has a Workflow board, its board status with `cfwf workflow-status --check --repo <owner/repo> --issue <n>` (one of the remaining command-line forms). This read is for what others changed, not a check that your own comment landed, which GitHub State Lags Behind Writes above says never to do.
@@ -80,11 +82,11 @@ Every issue title, in any repository, is `prefix: text` or `prefix(name): text`.
 - **List open issues**, highest priority first: `mcp__cfwf__issue_list` with `repo`. **Search** one repository's issues: `mcp__cfwf__issue_search` with `repo`, `text` and, optionally, `state` (`open`, `closed` or `all`). `text` takes plain words only: no qualifiers, quoted phrases or `AND`/`OR`/`NOT`.
 - **Edit**: `mcp__cfwf__issue_edit` with `repo`, `issue` and `assignSelf` to assign yourself, or `title` and/or `body` (which replaces the whole body).
 - **Comment**: `mcp__cfwf__comment_add` with `repo`, `issue` and `body`. A posted comment cannot be edited, because no MCP tool covers it: post a short correcting comment instead.
-- **Read the top-level comments** with their bodies, oldest first: `mcp__cfwf__issue_comments` with `repo`, `issue` and, optionally, `since` (`<YYYY-MM-DDTHH:MM:SSZ>`) and `author`.
+- **Read the top-level comments** with their bodies, oldest first (also works for a PR's conversation comments): `mcp__cfwf__issue_view` with `repo`, `issue`, `comments` and, optionally, `since` (`<YYYY-MM-DDTHH:MM:SSZ>`) and `author`.
 - **Close** with a reason (optional comment first): `mcp__cfwf__issue_close` with `repo`, `issue`, `reason` (`completed` or `not-planned`) and, optionally, `body`. **Reopen**: `mcp__cfwf__issue_reopen` with `repo`, `issue` and, optionally, `body`.
 - **Label history** (when each label was added or removed, and by whom): `mcp__cfwf__label_history` with `repo`, `issue` or `pr`, and, optionally, `label`.
 
-`cfwf issue plan-status` lists who commented after the plan, without the bodies; read the bodies with `mcp__cfwf__issue_comments` and `since` set to the plan's time.
+`cfwf issue plan-status` lists who commented after the plan, without the bodies; read the bodies with `mcp__cfwf__issue_view` with `comments` and `since` set to the plan's time.
 
 ## Workflow Project Board (MANDATORY)
 
@@ -253,7 +255,7 @@ The same rule applies when picking up an issue: if a comment on it requests a su
 
 ## Comment Bodies (MANDATORY)
 
-Every `cfwf` tool that posts text takes it as a string parameter (`body`, `description`). Put real line breaks in that string; never write escaped `\n` sequences into it, because GitHub renders them as literal backslash-n characters, not line breaks. When text is passed through Bash instead, pass multi-line text on stdin with a HEREDOC, or write it to a file first, so real newline characters are embedded.
+Every `cfwf` tool that posts text takes it as a string parameter (`body`, `description`). Put real line breaks in that string; never write escaped `\n` sequences into it, because GitHub renders them as literal backslash-n characters, not line breaks. When text is passed through Bash instead, pass multi-line text on stdin with a HEREDOC, or write it to a file first, so real newline characters are embedded. Use ASCII markers such as `[ ]`, `[~]` and `[x]` instead of emoji in every comment and body, whichever route posts it.
 
 ## Large Multi-Component Tasks
 

@@ -116,7 +116,7 @@ When a merge or rebase produces conflicting pins for the same action (or for run
 
 Whenever you add or modify a `uses:` reference, check all actions in that file are on the latest released version:
 
-1. For each `uses:`, call `mcp__cfwf__release_view` with `repo` `<owner>/<action>` and read its tag.
+1. For each `uses:`, call `mcp__cfwf__release_list` with `repo` `<owner>/<action>` and read the tag of the release flagged latest.
 2. If behind, update in the same commit:
    - For a **SHA-pinned** action: resolve the new tag to its commit SHA (`mcp__cfwf__tag_view`, `repo` `<owner>/<action>`, `tag` `<tag>`) and update both the SHA and the trailing version comment.
    - For a **tag-pinned** action: update the tag directly.
@@ -384,7 +384,7 @@ A repository that configures a mutation testing tool may add a scheduled workflo
 - Run the tool over the whole repository, without its diff option, so `fetch-depth: 1` is enough.
 - Set the job's `timeout-minutes:` to the build time plus the mutation run's expected time with a margin, so a hang cannot hold a runner; a run the timeout stops is incomplete and its score is not used.
 - Upload the tool's HTML and JSON reports with `actions/upload-artifact` in a step with `if: always()`, so the score and the surviving mutants can be read from the run.
-- Keep `permissions:` at `contents: read`. The job never commits `COVERAGE.md`, pushes, opens a PR or raises an issue itself: the score is recorded only by the AI Coverage phase, and whoever reads the run treats each surviving mutant as a finding, adding or strengthening a test so it fails against the mutant, or removing or simplifying redundant code no input can distinguish from the original. Never suppress, ignore or exclude a surviving mutant without a recorded reason: an exclusion in the tool's configuration or an inline suppression carries a comment saying why the mutant cannot be killed, and the commit message repeats it.
+- Keep `permissions:` at `contents: read`. The job never commits `COVERAGE.md`, pushes, opens a PR or raises an issue itself: the score is recorded only by the AI Coverage phase, and whoever reads the run treats each surviving mutant as a finding, adding or strengthening a test so it fails against the mutant and passes against the original code (checking behaviour through the code under test, never the mutated expression's text), or removing or simplifying redundant code no input can distinguish from the original. Never suppress, ignore or exclude a surviving mutant without a recorded reason: an exclusion in the tool's configuration or an inline suppression carries a comment saying why the mutant cannot be killed, and the commit message repeats it.
 
 A .NET repository's whole-repo Stryker.NET run:
 

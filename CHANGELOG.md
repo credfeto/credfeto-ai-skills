@@ -41,6 +41,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - credfeto-coding-researcher skill for researching how to implement or fix a task
 - Code style skill now states the asynchronous code rules for any language
 - code-style forbids skipping constructors, so tests cannot pass on impossible objects
+- GitHub issue skill: re-read state before reporting it and use ASCII markers in posted text
+- PR review loop skill: raise outstanding human actions in the NEEDS YOU block
+- Code writer skill: say how to treat crashes, hangs and out-of-scope fuzz findings
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -221,6 +224,21 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - git-commit skill applies the 30-minute deadline to git MCP commits
 - git-branch and git-rebase skills cover rebase conflict hand-back and COVERAGE.md conflicts
 - Agents now cover the rebase conflict route, background command waits and issue defaults
+- Test patterns skill: reproduce fuzz failures first, and remove dead code, not test it
+- CI monitor skill: use an accepted check wait timeout and keep waiting while checks are pending
+- Coding researcher and tool preference skills: name the correct release lookup tool
+- PR sync skill: drop a tool the instructions do not define, so PR state checks do not stall
+- Git branch skill: state the Rebase Agent long-running command rule once, for a clearer checklist
+- GitHub issue and plan approval skills: read comments with the current tool so approvals are seen
+- GitHub CLI pitfalls skill: correct check wait limits and repository search tool
+- Workflow, hooks and long-running command skills: name current release and comment tools
+- PR review loop skill: add security review fallback when raw git is denied
+- PR review loop skill: treat composite actions as non-code and narrow the Phase B mirroring
+- Repo auditor skill: stop flagging unchanged code for ill-fitting framework exceptions
+- Coverage ratchet skill: background installs and tests, and wait correctly for build jobs
+- Coverage ratchet and .NET conventions skills: mark environment blocks so they can be cleared
+- Coverage ratchet skill: stop work while Blocked and raise human actions in NEEDS YOU
+- .NET nullable and warnings skill: verify and comment on the PR after a vulnerability fix
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -594,6 +612,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - human-communication skill no longer repeats emoji rules in the NEEDS YOU step
 - coverage-ratchet avoids overlapping jobs and links the rule when Blocked, for safer rounds
 - Skill registry lists extra sources for code-style, code-fixer, git-branch and git-rebase
+- GitHub workflows skill: say what a test that kills a mutant must check
+- Numbering conventions skill: mark the rules mandatory so they are not read as optional
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

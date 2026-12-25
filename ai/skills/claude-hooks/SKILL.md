@@ -274,8 +274,8 @@ the session ends:
   `Track requests to extend the command-allowlist` and `state` `open`,
   never by a remembered issue number. Then check whether its comments already list the same
   command, or an allow rule that would cover it, reading them with
-  `mcp__cfwf__issue_comments` with `repo` `credfeto/credfeto-orchestrator` and `issue` set to the
-  number found by title. If either read fails, go straight to P2; a duplicate request is harmless.
+  `mcp__cfwf__issue_view` with `repo` `credfeto/credfeto-orchestrator`, `issue` set to the
+  number found by title and `comments`. If either read fails, go straight to P2; a duplicate request is harmless.
 - **P2.** Otherwise, comment on that issue
   (`mcp__cfwf__comment_add` with `repo` `credfeto/credfeto-orchestrator`, `issue` set to the number
   found by title, and `body`) with the exact denied command, why the task needs it, and the
@@ -364,7 +364,7 @@ URL (e.g. via `WebFetch`). Instead:
 - If the repo is already cloned locally, read the file directly (e.g. the `Read`/`Glob`/`Grep` tools)
   rather than going over the network at all.
 - Otherwise, use the `cfwf` MCP tool that covers it (`mcp__cfwf__pr_view`, `mcp__cfwf__pr_diff`,
-  `mcp__cfwf__issue_view`, `mcp__cfwf__repo_view`, `mcp__cfwf__release_view`, etc.).
+  `mcp__cfwf__issue_view`, `mcp__cfwf__repo_view`, `mcp__cfwf__release_list`, etc.).
 
 This keeps lookups authenticated, respects the configured API proxy, and avoids relying on
 public URL access the account may not actually have.

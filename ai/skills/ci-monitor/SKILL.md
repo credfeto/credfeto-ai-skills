@@ -21,7 +21,7 @@ description: Wait for a PR's required CI checks in an interactive session and ac
 
 ## Step 1: Wait for the Checks
 
-Call `mcp__cfwf__pr_checks_wait` with `repo`, `pr` and, optionally, `timeoutMinutes`. Pass `timeoutMinutes` (at most 120) when one of the repo's normal CI runs takes longer than the 30-minute default.
+Call `mcp__cfwf__pr_checks_wait` with `repo`, `pr` and, optionally, `timeoutMinutes`. `timeoutMinutes` accepts a whole number from 1 to 5 (default 3), so never pass a larger value. When a wait returns **Pending** at its limit, call it again until the checks settle; this is the tool's own documented way to keep waiting, not a hand-built wait loop.
 
 The tool judges the PR's required checks (every check when the base branch requires none), re-reading them every 30 seconds until they settle or the time limit is reached. It reports a failure at once, accepts an all-pass only when two reads in a row of the same head commit agree, and keeps waiting while checks are pending or none have reported yet. It only reads, so it needs no wake-up, time limit or stop of its own, and it never needs stopping.
 
@@ -67,7 +67,7 @@ A required check failed, including a cancelled one.
 
 ### Pending or No Checks
 
-The time limit was reached. For **Pending**, tell the human which required checks are still pending, from the last read the result reported (a configured required check that never reported shows as pending, usually a path-filtered or skipped workflow). For **No checks**, tell the human that no checks reported at all, so they know which workflow to look at.
+The time limit was reached. For **Pending**, tell the human which required checks are still pending, from the last read the result reported (a configured required check that never reported shows as pending, usually a path-filtered or skipped workflow), and call `mcp__cfwf__pr_checks_wait` again until the checks settle. For **No checks**, tell the human that no checks reported at all, so they know which workflow to look at.
 
 ### Error
 

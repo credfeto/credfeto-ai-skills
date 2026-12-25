@@ -3,7 +3,7 @@ name: credfeto-numbering-conventions
 description: Format assumption, open-question, and plan/procedure-step lists with the correct marker (lower-case alpha for assumptions, `Q`-prefixed for open questions, `P`-prefixed for plan/procedure steps), keep numbers counting up within a work item rather than restarting, present labelled items in ascending label order, write them as bulleted labels rather than literal ordered-list markers in committed Markdown so nested content survives, and give any step referenced from another list or file a named HTML anchor instead of a positional reference. Use whenever producing this kind of list in an instruction file, an issue/PR comment (e.g. an `## Implementation Plan` comment), or live chat, or when writing or editing a cross-reference to a specific step.
 ---
 
-# Numbering and Cross-Reference Conventions
+# Numbering and Cross-Reference Conventions (MANDATORY)
 
 Applies everywhere a list of this kind is produced: in instruction files, and in an issue/PR comment or live chat (for example an `## Implementation Plan` comment).
 

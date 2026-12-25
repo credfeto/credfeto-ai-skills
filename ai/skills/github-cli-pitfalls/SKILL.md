@@ -28,7 +28,7 @@ Never hand-assemble a complex or multi-step operation from repeated calls, such 
 - One issue per distinct need. Search first with `mcp__cfwf__issue_search` with `repo` `credfeto/credfeto-orchestrator`, `text` `cfwf <keywords>` and `state` `all`. If an open or closed issue already covers the need, do not raise another; if a closed one was declined, follow its outcome.
 - Title it `tool(cfwf): <What is needed>`: always the `tool(cfwf)` prefix, never a Conventional Commits type, with the first word after the prefix capitalised (for example `tool(cfwf): Tool to list a PR's closing issues`), unless a local title rule takes precedence. Say what the operation is, what it is for, and where it is needed. `mcp__cfwf__issue_create` adds the new issue to the "Workflow" project itself, as Not Started.
 
-To wait for a PR's checks, which only the CI Monitor role does, call `mcp__cfwf__pr_checks_wait` with `repo`, `pr` and, optionally, `timeoutMinutes`. It judges the PR's required checks (every check when the base branch requires none), re-reading them every 30 seconds until they settle or its time limit (default 30 minutes, at most 120) is reached. It reports a failure at once, accepts an all-pass only when two reads in a row of the same head commit agree, and keeps waiting while checks are pending or none have reported yet. It only reads, so it never needs stopping. Judge it by the outcome its result reports, never by guessing from partial check output:
+To wait for a PR's checks, which only the CI Monitor role does, call `mcp__cfwf__pr_checks_wait` with `repo`, `pr` and, optionally, `timeoutMinutes`. It judges the PR's required checks (every check when the base branch requires none), re-reading them every 30 seconds until they settle or its time limit (`timeoutMinutes`, a whole number from 1 to 5, default 3) is reached. When the limit is reached with checks still pending, the result is **Pending**: call `mcp__cfwf__pr_checks_wait` again, which is the tool's own documented way to keep waiting and not a hand-assembled wait loop. It reports a failure at once, accepts an all-pass only when two reads in a row of the same head commit agree, and keeps waiting while checks are pending or none have reported yet. It only reads, so it never needs stopping. Judge it by the outcome its result reports, never by guessing from partial check output:
 
 - **Passed**: every required check passed, confirmed on two reads of the same head.
 - **Failed**: a required check failed (a cancelled one counts as failed).
@@ -72,7 +72,7 @@ Set labels at creation time with `labels` on `mcp__cfwf__issue_create`, and read
 
 - One repository's issues or pull requests, by words in the title or body: `mcp__cfwf__issue_search` with `repo`, `text` and, optionally, `state` (`open`, `closed` or `all`); `mcp__cfwf__pr_search` with `repo`, `text` and, optionally, `state` (`open`, `closed`, `merged` or `all`) and `limit`.
 - One repository's code (its default branch, as GitHub indexes it), returning matching paths, never content: `mcp__cfwf__code_search` with `repo`, `text` and, optionally, `limit`.
-- One owner's repositories, by words in the name or description: `mcp__cfwf__repo_search` with `owner`, `text` and, optionally, `includeArchived` and `limit`.
+- One owner's repositories, by words in the name or description: `mcp__cfwf__repo_list` with `owner`, `text` and, optionally, `includeArchived`.
 
 `text` takes plain words only: no qualifiers, quoted phrases or `AND`/`OR`/`NOT`, as the tool's schema describes.
 
