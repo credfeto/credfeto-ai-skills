@@ -73,7 +73,7 @@ Before searching for, adding or updating a package, check which registry is actu
 After any push, if the remote reports vulnerabilities:
 
 - Check for open Dependabot PRs covering them (`mcp__cfwf__pr_list` with `repo` and `labels` `["dependencies"]`, which lists only the open PRs carrying the `dependencies` label), and for the advisories themselves (`mcp__cfwf__repo_advisories` with `repo`).
-- If none exist, visit the repository's Dependabot page and for any manually fixable advisory create a GitHub issue labelled `Security` and `AI-Work`, naming the package, severity and fix steps.
+- If none exist, read the repository's Dependabot alerts with `mcp__cfwf__repo_dependabot_alerts` and for any manually fixable advisory create a GitHub issue labelled `Security` and `AI-Work`, naming the package, severity and fix steps.
 
 ## Fixed Package Versions
 

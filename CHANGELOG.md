@@ -240,6 +240,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Coverage ratchet skill: stop work while Blocked and raise human actions in NEEDS YOU
 - .NET nullable and warnings skill: verify and comment on the PR after a vulnerability fix
 - CI Monitor agent waits for checks in 1 to 5 minute calls, the only limits the wait tool accepts
+- github-workflows skill puts fuzz finding regression tests in the unit test project
+- github-issue skill reads Dependabot alerts with mcp__cfwf__repo_dependabot_alerts
+- dependency-updater skill counts only build-dotnet MCP jobs as long-running commands
+- npm-packages skill reads Dependabot alerts with mcp__cfwf__repo_dependabot_alerts
+- git-commit skill reads Dependabot alerts with mcp__cfwf__repo_dependabot_alerts
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -615,6 +620,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry lists extra sources for code-style, code-fixer, git-branch and git-rebase
 - GitHub workflows skill: say what a test that kills a mutant must check
 - Numbering conventions skill: mark the rules mandatory so they are not read as optional
+- git commit, branch and rebase skills search the knowledge base before adding Blocked
+- git-commit skill completes the git fetch rule and covers foreground command timeouts
+- pre-work-healthcheck skill has Code Writer remove measurement commands from COVERAGE.md
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
