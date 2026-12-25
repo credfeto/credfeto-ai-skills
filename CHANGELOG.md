@@ -239,6 +239,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Coverage ratchet and .NET conventions skills: mark environment blocks so they can be cleared
 - Coverage ratchet skill: stop work while Blocked and raise human actions in NEEDS YOU
 - .NET nullable and warnings skill: verify and comment on the PR after a vulnerability fix
+- CI Monitor agent waits for checks in 1 to 5 minute calls, the only limits the wait tool accepts
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
