@@ -110,6 +110,8 @@ Include the issue number when applicable: `fix/123-null-pointer-on-login`.
 
 For branches fixing multiple issues, reference each issue number in the individual commit message bodies.
 
+For a large multi-handler or multi-app task split into sub-issues (one per handler, app or component), use the sub-issue number in branch names and commit messages.
+
 ## Before Creating a Branch
 
 Check for existing work (MANDATORY):

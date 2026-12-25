@@ -89,6 +89,8 @@ If a hook, formatter, commit message validation, linting or formatting rule, or 
 - **Never bypass commit message validation.**
 - **Never change linting or formatting rules to force a commit through.**
 - **Never modify ignore files to force a commit through.**
+- Never commit a fixed seed to make a property-based test pass; a fixed seed belongs only in the regression test written for a finding.
+- Commit a fuzz harness's small seed corpus of valid inputs beside it, but never commit the corpus a fuzz run grows or its crash files; a crash input reaches the repository only inside the regression test written for it.
 
 ### Unexpected reformatting during commit
 
@@ -144,7 +146,7 @@ A commit produced by the Pattern Sweep rule (searching the whole repository for 
 - Every background command is time-boxed to 30 minutes, enforced by the main session rather than by the role that started the command. If the deadline passes, the main session reports the overrun (to the human in an interactive session, or as a comment on the work item without the `Blocked` label in an unattended run) and stops a background shell command; the role then wakes with a non-zero exit code and reports that the command was stopped at the deadline. An in-flight git MCP call cannot be stopped this way; the overrun is reported and the call's own result is judged when it returns.
 - A foreground command that reaches the tool's timeout is moved to the background, not killed; wait for its completion notification as for any other background command.
 - A long stretch with no new output is normal and is not a hang. Do not interpret silence as a failure and manually cancel or kill the command on that basis. Never stop waiting for the completion notification.
-- A role never stops a background command it started with `TaskStop`, and never hands back while it is still running; wait for its completion notification. A sub-agent may end its turn while a background command it started is still running, because the harness wakes it once with the exit code, but it never reports or hands back before that. The main session of an unattended run must not end its turn while such a command is running, because that ends the run and can leave the command killed; when it must wait for a background Bash command, it runs `cfwf-task-wait --output <file> --timeout 570` in the foreground with the Bash tool's `timeout` set to 600000, as its own Bash call, repeating it while it exits 4 (still running).
+- A role never stops a background command it started with `TaskStop`, and never hands back while it is still running; wait for its completion notification. A sub-agent may end its turn while a background command it started is still running, because the harness wakes it once with the exit code, but it never reports or hands back before that. The main session of an unattended run must not end its turn while such a command is running, because that ends the run and can leave the command killed; when it must wait for a background Bash command, it runs `cfwf-task-wait --output <file> --timeout 570` in the foreground with the Bash tool's `timeout` set to 600000, as its own Bash call, repeating it while it exits 4 (still running). Exit 0 means the command has finished, not that it passed: judge the command by its own exit code.
 - A killed run does not just fail; it skips the target process's own cleanup, leaving orphaned temp directories, lock files, or half-applied state behind.
 
 ## 8. File Names and Git File Lists (MANDATORY)

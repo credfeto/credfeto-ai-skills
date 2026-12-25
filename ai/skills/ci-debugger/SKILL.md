@@ -27,6 +27,32 @@ description: Diagnose a failing CI check by reading the failed steps' logs and f
 11. If a required CLI tool is not found, stop immediately and ask the user to install it. Never search for the binary in alternative locations, manipulate `PATH` to find it, or attempt to install it without being asked. The exception is pre-commit hook tools: do not assume one is missing because `command -v` returns nothing in the current shell; stage your changes, run the hook directly, and only block if it actually fails.
 12. After posting any comment on a PR, re-read its live state (labels, `Blocked` especially, the comments posted since your last read and, when the repository has a Workflow board, its board status with `cfwf workflow-status --check --repo <owner/repo> --pr <n>`) before saying anything more about it or deciding the next step, and act at once on any human approval or answer it shows. A board read that fails or returns nothing is not "not approved": treat the status as unknown, decide from the labels and comments you could read, and read the board again at the next step.
 
+## IDE MCP Code Analysis (MANDATORY)
+
+Best-effort use any MCP IDE integration that is configured **and connected** for the modified files' language (e.g. Rider for .NET, WebStorm for TypeScript/JavaScript, DataGrip for SQL) to confirm those files are clean of compiler and analyzer errors and warnings. It adds to the language's own build and analyzer checks and never replaces them.
+
+- Best-effort, not blocking: if no MCP is configured for the language, or a configured one fails to connect, skip this check for that step and carry on with the normal build and analyzer tooling.
+- On a PR, comment naming the tool and why it was unavailable (not configured, or configured but failed to connect), so a human can see the gap. Never add `Blocked` for this alone.
+- For SQL, including SQL embedded in another language's string literals (which the host language's IDE MCP checks), ignore unresolved object inspections that arise only because the IDE's data source does not match the branch's schema, and errors that come only from a wrong or unset dialect. Every other inspection counts, the repository's SQL linter wins where the two conflict, and every object name must still match the schema in the repository's migration scripts or DACPAC.
+
+## Pattern Sweep (MANDATORY)
+
+After fixing a bug, search the entire repository for other occurrences of the same construct (the same API misuse, boundary condition, missing guard, duplicated helper or insecure call), not just the symptom, because a fix applied to one site while the same construct survives elsewhere is incomplete.
+
+- Run one sweep, with one sweep commit, per construct, and finish it before the next construct is started. Skip it if a commit already in this PR carries a `Construct:` line for the same construct and no later commit reintroduced it.
+- Sweep in the working tree before the build and test run, so one run covers both the fix and the sweep, then commit the fix first and the sweep second, building once between the two commits so the fix commit stands on its own. Anything a fix-touched file depends on is part of the fix.
+- Staging is by whole file: files touched only by the sweep form the sweep commit; sweep hunks and covering tests in files the fix touches go into the fix commit.
+- The sweep changes only the matching sites and the tests that cover them. Apply it in full whatever its size; never stop, add `Blocked` or defer it because of its size. Leave as-is a hit that the build-time static analyser stack already enforces differently.
+
+The sweep commit:
+
+- Uses the Conventional Commits type of the fix commit, with a title that states it is a sweep (e.g. `fix: apply null-guard fix to remaining call sites`).
+- Carries a `Construct: <one line naming the construct searched for>` line.
+- References every fix commit SHA it derives from and, where one exists, the review comment or finding.
+- Lists every file touched, one line per file, each stating why that site matches.
+
+A fix commit that carries sweep hunks has the same `Construct:` line and per-file lines. When the sweep finds nothing, the fix commit body carries the `Construct:` line and `Swept: none`, and there is no sweep commit.
+
 ## Environment/Infrastructure Block Marker (MANDATORY, PRs only)
 
 A NuGet restore error such as `NU1603` or `NU1605` is a dependency problem in the repository, not an environment/infrastructure problem, so fix it in the PR instead of blocking.

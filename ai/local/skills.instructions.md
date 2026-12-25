@@ -86,12 +86,12 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 | [agent-routing](../skills/agent-routing/SKILL.md) | `credfeto-agent-routing` | `task-workflow.instructions.md`, `agent-roles.instructions.md` |
 | [issue-plan-approval](../skills/issue-plan-approval/SKILL.md) | `credfeto-issue-plan-approval` | `agent-roles.instructions.md` |
 | [pr-review-loop](../skills/pr-review-loop/SKILL.md) | `credfeto-pr-review-loop` | `agent-roles.instructions.md`, `coverage-ratchet.instructions.md`, `code-quality.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md` |
-| [code-reviewer-subagents](../skills/code-reviewer-subagents/SKILL.md) | `credfeto-code-reviewer-subagents` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md` |
+| [code-reviewer-subagents](../skills/code-reviewer-subagents/SKILL.md) | `credfeto-code-reviewer-subagents` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md`, `code-quality.instructions.md` |
 | [code-writer](../skills/code-writer/SKILL.md) | `credfeto-code-writer` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md` |
 | [code-tester](../skills/code-tester/SKILL.md) | `credfeto-code-tester` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md` |
 | [code-fixer](../skills/code-fixer/SKILL.md) | `credfeto-code-fixer` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md`, `code-quality.instructions.md`, `git-rebasing.instructions.md` |
-| [repo-auditor](../skills/repo-auditor/SKILL.md) | `credfeto-repo-auditor` | `agent-roles.instructions.md` |
-| [ci-debugger](../skills/ci-debugger/SKILL.md) | `credfeto-ci-debugger` | `agent-roles.instructions.md`, `task-workflow.instructions.md` |
+| [repo-auditor](../skills/repo-auditor/SKILL.md) | `credfeto-repo-auditor` | `agent-roles.instructions.md`, `code-quality.instructions.md` |
+| [ci-debugger](../skills/ci-debugger/SKILL.md) | `credfeto-ci-debugger` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `git-commits.instructions.md` |
 | [dependency-updater](../skills/dependency-updater/SKILL.md) | `credfeto-dependency-updater` | `agent-roles.instructions.md`, `ai/global/changelog.instructions.md`, `task-workflow.instructions.md` |
 | [ci-monitor](../skills/ci-monitor/SKILL.md) | `credfeto-ci-monitor` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `tool-preferences.instructions.md`, `communication.instructions.md` |
 | [coding-researcher](../skills/coding-researcher/SKILL.md) | `credfeto-coding-researcher` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `tool-preferences.instructions.md`, `communication.instructions.md` |

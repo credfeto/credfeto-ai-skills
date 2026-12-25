@@ -24,6 +24,14 @@ Scans the full repository rather than a diff; no branch or PR is required, and f
 6. In a .NET repository, run any build, test or coverage check through the build-dotnet MCP tools and never with the raw `dotnet` commands, which the agent container denies, waiting for each job with `job_result`, never by polling `job_status`. When the server is not connected, stop and report it rather than run a raw command.
 7. When a hook blocks a command and no form of the same operation that the hook accepts exists, put the blocked command and the hook's message, both verbatim, in the report to the calling role. Never ask the caller to run the command, and never work around the block, including by creating or editing a settings, permission or hook file. Pass any such report received from a sub-agent on unchanged in your own report.
 
+## IDE MCP Code Analysis (MANDATORY)
+
+Best-effort use any MCP IDE integration that is configured **and connected** for a group's language (e.g. Rider for .NET, WebStorm for TypeScript/JavaScript, DataGrip for SQL) to confirm its files are clean of compiler and analyzer errors and warnings. It adds to the language's own build and analyzer checks and never replaces them.
+
+- Best-effort, not blocking: if no MCP is configured for the language, or a configured one fails to connect, skip this check for that step and carry on with the normal build and analyzer tooling.
+- When working on a PR, comment naming the tool and why it was unavailable (not configured, or configured but failed to connect). Never add `Blocked` for this alone.
+- For SQL, including SQL embedded in another language's string literals (which the host language's IDE MCP checks), ignore unresolved object inspections that arise only because the IDE's data source does not match the branch's schema, and errors that come only from a wrong or unset dialect. Every other inspection counts, the repository's SQL linter wins where the two conflict, and every object name must still match the schema in the repository's migration scripts or DACPAC.
+
 ## Sub-Agent Lenses
 
 Each lens applies the same false-positive-minimising critical instructions and finding categories it would use reviewing a diff, just against the group's full file set instead of only newly changed lines. Each reports `{"clean": true}` or `{"clean": false, "findings": [{"file": "...", "line": ..., "issue": "...", "suggestion": "..."}]}`.

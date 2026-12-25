@@ -105,3 +105,5 @@ Do not install `coverlet.collector`, `coverlet.msbuild`, or any VSTest data coll
 4. Move to the next file.
 
 For complex files, commit + push + update after each round; do not wait until fully complete.
+
+Build and test before every commit with the `build` and `test` tools of the `build-dotnet` MCP server. Pre-commit hooks may make commits slow; wait for them to complete before assuming failure.

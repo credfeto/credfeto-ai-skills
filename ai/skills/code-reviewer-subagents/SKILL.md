@@ -23,6 +23,23 @@ description: Review a diff for merge-readiness by launching seven parallel sub-a
 14. If a required CLI tool is not found, stop immediately and ask the user to install it. Never search for the binary in alternative locations, manipulate `PATH` to find it, or attempt to install it without being asked.
 15. After posting any comment on an issue or PR, re-read that item's live state (labels, `Blocked` especially, the comments posted since your last read and, when the repository has a Workflow board, its board status with `cfwf workflow-status --check`) before saying anything more about it or deciding the next step, and act at once on any human approval or answer it shows. A board read that fails or returns nothing is not "not approved": treat the status as unknown and read it again at the next step.
 
+### IDE MCP Code Analysis (MANDATORY)
+
+Best-effort use any MCP IDE integration that is configured **and connected** for the changed files' language (e.g. Rider for .NET, WebStorm for TypeScript/JavaScript, DataGrip for SQL) to confirm those files are clean of compiler and analyzer errors and warnings. It adds to the language's own build and analyzer checks and never replaces them.
+
+- Best-effort, not blocking: if no MCP is configured for the language, or a configured one fails to connect, skip this check for that step and carry on with the normal build and analyzer tooling.
+- On a PR, comment naming the tool and why it was unavailable (not configured, or configured but failed to connect), so a human can see the gap. Never add `Blocked` for this alone.
+- For SQL, including SQL embedded in another language's string literals (which the host language's IDE MCP checks), ignore unresolved object inspections that arise only because the IDE's data source does not match the branch's schema, and errors that come only from a wrong or unset dialect. Every other inspection counts, the repository's SQL linter wins where the two conflict, and every object name must still match the schema in the repository's migration scripts or DACPAC.
+
+### Pattern Sweep for a Fix
+
+For each fix, search the entire repository for other occurrences of the same construct (the same API misuse, boundary condition, missing guard, duplicated helper or insecure call), not just the symptom.
+
+- Run one sweep per construct, in the working tree, before handing off, so one build and test run covers both the fix and the sweep. Skip it if a commit already in this PR carries a `Construct:` line for the same construct and no later commit reintroduced it.
+- Apply the sweep in full whatever its size; never stop, add `Blocked` or defer it because of its size. Leave as-is a hit that the build-time static analyser stack already enforces differently.
+- The sweep changes only the matching sites and the tests that cover them.
+- The sweep record is: a `Construct:` line naming the construct searched for, the finding or comment reference, and one line per file the sweep touched saying why that site matches, each marked sweep-only or fix-touched, or `Swept: none` when nothing was found.
+
 ### Posting a Finding on a PR
 
 Use the `cfwf` MCP server's tools (`mcp__cfwf__*`) for every GitHub operation, always passing `repo` (`<owner>/<repo>`) explicitly. The `cfwf` command line is retired for agents, apart from the few forms still allowed, such as `cfwf workflow-status --check`. If the `cfwf` MCP server is not connected, or no tool covers the operation, stop and report the gap rather than fall back to a command-line form. For an operation no tool covers, also ask for one with an issue on `credfeto/credfeto-orchestrator` titled `tool(cfwf): <What is needed>`, searching its open and closed issues first so each need is raised only once.

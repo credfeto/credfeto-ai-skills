@@ -245,6 +245,17 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dependency-updater skill counts only build-dotnet MCP jobs as long-running commands
 - npm-packages skill reads Dependabot alerts with mcp__cfwf__repo_dependabot_alerts
 - git-commit skill reads Dependabot alerts with mcp__cfwf__repo_dependabot_alerts
+- dotnet-coverage skill requires build and test before each commit
+- claude-hooks skill requires quoting exact git output before diagnosing a failure
+- git-commit skill says a finished cfwf-task-wait does not mean the command passed
+- git-commit skill forbids committing fixed seeds, grown fuzz corpora and crash files
+- git-branch skill uses the sub-issue number in branch names and commit messages
+- pr-review-loop skill covers resuming after CI, live checks, hook blocks and approvals
+- Code writer, tester and fixer skills say IDE analysis is best-effort and never blocks
+- code-writer and code-fixer skills say when a pre-commit failure justifies stopping
+- code-writer and code-tester skills name the fuzzing or mutation testing tools to propose
+- dependency-updater skill adds the rules for background commands and missing tools
+- ci-debugger, reviewer and auditor skills define the IDE analysis and sweep steps they use
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -623,6 +634,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - git commit, branch and rebase skills search the knowledge base before adding Blocked
 - git-commit skill completes the git fetch rule and covers foreground command timeouts
 - pre-work-healthcheck skill has Code Writer remove measurement commands from COVERAGE.md
+- code-cleanup-commits skill says where a missing sort order comment goes
+- secure-coding skill adds fuzz input, seed, issue search and exposed bug rules
+- coverage-ratchet skill searches the knowledge base when a failure voids a measurement
+- performance-benchmarking skill builds and tests .NET through the build-dotnet MCP tools
+- dotnet-nullable-and-warnings skill says how to fix a vulnerable NuGet dependency
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
