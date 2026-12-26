@@ -1,0 +1,75 @@
+---
+name: credfeto-instruction-maintenance
+description: Add or change AI instruction and memory files correctly, covering where a change belongs, the consistency check across all instruction files and indexes, how a rule is written, keeping the index current, committing on a branch, the matching knowledge-base note, and escalating template rule gaps. Use when asked to remember something, when something is learned during work, when adding, changing, reorganising or removing an instruction rule or file, or when a gap in the global template rules is found.
+---
+
+# Instruction File Maintenance
+
+## Where Instructions Live (MANDATORY)
+
+- Rather than writing to your own memory, write to the appropriate instruction file referred to by `.ai-instructions`, so all instructions are stored in a single place. Create AI instructions in markdown files in `ai/local`.
+- Whenever an instruction to remember something is given, update the appropriate memory file and its index.
+- If you learn something while doing work, update the memory file and its index so it is retained, and commit the change with a clear commit message.
+- `ai/global` is maintained in `credfeto/cs-template`, its canonical source: all edits must originate there. `.ai-instructions` should only be edited there too.
+- Local instructions take precedence over global instructions. If local memory and `.ai-instructions` are inconsistent, stop and ask for clarification.
+
+## Routing a Change (MANDATORY)
+
+- Changes to shared global instruction files (`ai/global/**`): raise an issue in `credfeto/cs-template`.
+- Changes specific to FunFair server projects: raise an issue in `funfair-tech/funfair-server-template` instead.
+- Otherwise, make the change directly in the current repository.
+
+## Template Rule Gaps (Non-Template Repositories)
+
+When working outside `credfeto/cs-template` and a gap in the global template rules is found:
+
+- **P1.** Do not apply the change locally.
+- **P2.** Create an issue in `credfeto/cs-template` with `mcp__cfwf__issue_create`. The title is `prefix: text` or `prefix(name): text`; a local title rule takes precedence where one exists.
+- **P3.** Include the source repository, the current behaviour or gap, the proposed rule text and the reason for template propagation. When raising the issue autonomously, search open and closed issues first and add `Blocked` immediately after creating it.
+- **P4.** Note the issue URL in any relevant commit or PR description.
+- **P5.** Continue work without waiting for the template issue to be resolved.
+
+## Files and Indexes
+
+- Rule files are named `<category>.instructions.md` and code reference files `<category>.examples.md`. All rules for a category are listed in its file.
+- Every file maintains a backlink to its index.
+- Keep the index up to date when adding or removing files.
+- In `credfeto/cs-template`, `ai/local` holds no instruction files other than its index.
+
+## Check Consistency (MANDATORY)
+
+Whenever adding a new rule:
+
+- Read every existing instruction file and the index and check for consistency.
+- Update anything that conflicts with, duplicates, or is made stale by the new rule.
+- Take the opportunity to reorganise how rules are categorised: split files that have grown too broad, merge files that cover the same topic, and rename files whose category label no longer fits. Apply this in whichever of `ai/global` or `ai/local` is relevant to the current work.
+
+## Writing a Rule (MANDATORY)
+
+- Write each instruction as the current rule and the reason it holds.
+- Do not narrate history: what an earlier version of a tool or rule did, or the incident that prompted the change. Put that in the commit message or the knowledge-base learning note instead.
+- Never reference an issue or pull request, past or present, in this repository or any other, from an instruction (`#123`, `owner/repo#123` or a URL to one). The only exception is when the instruction itself tells the agent to add content to that issue or pull request.
+- If a memory file's description diverges from the source code, update it to reflect the code.
+- If there is a massive difference between memory and the instruction files, stop and ask for clarification.
+
+## Committing (MANDATORY)
+
+- Commit memory file updates on a branch, never directly to `main`.
+- If the update relates to a code change, commit it on the same branch as that change.
+- For purely administrative updates (reorganising or correcting existing instructions), create a dedicated branch.
+- When rebasing from `main`, take the current branch's changes and merge the changes from `main` into the current fileset.
+
+## Knowledge-Base Note (MANDATORY)
+
+Whenever a memory file is updated to record a new learning, also record a human-readable note in the knowledge-base MCP (the `kb` server, tools `mcp__kb__*`):
+
+- Search for an existing note on the same thing and update it instead of adding a duplicate.
+- Write plain prose, titled `learning: <description>`: what was learned, why it mattered and what prompted it. Never copy rule wording into the note; memory files stay in AI-rule format and notes in human prose.
+- Name the note's title in the commit message that updates the memory file.
+- If the server is not connected, put the note text in your hand-off or final report.
+- Never open issues or pull requests in `credfeto/credfeto-notes`: it is curated by hand.
+
+## After Instructions Change
+
+- Re-evaluate memory against the changed files.
+- Re-evaluate all open branches and PRs against the new rules, and fix any non-compliance before continuing, treating it the same as a CI failure.

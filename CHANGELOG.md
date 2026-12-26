@@ -44,6 +44,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - GitHub issue skill: re-read state before reporting it and use ASCII markers in posted text
 - PR review loop skill: raise outstanding human actions in the NEEDS YOU block
 - Code writer skill: say how to treat crashes, hangs and out-of-scope fuzz findings
+- Instruction-maintenance skill for changing AI instruction and memory files consistently
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -256,6 +257,13 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-writer and code-tester skills name the fuzzing or mutation testing tools to propose
 - dependency-updater skill adds the rules for background commands and missing tools
 - ci-debugger, reviewer and auditor skills define the IDE analysis and sweep steps they use
+- ci-debugger skill now carries the mandatory commit rules and pre-commit failure handling
+- dependency-updater skill now runs pre-commit and pre-commit-check in the background
+- code-fixer skill wording on running .NET checks through build-dotnet MCP tools is now clear
+- long-running-commands skill uses the UK spelling artefact in its timeout guidance
+- github-workflows skill allowlists cosign-installer and treats fuzz crashes as security bugs
+- pre-work-healthcheck skill gains the NuGet configuration and package lookup restore rules
+- sarif-summary-findings skill now shows how to escalate unlisted analyzer conflicts
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

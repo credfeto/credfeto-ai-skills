@@ -53,6 +53,24 @@ The sweep commit:
 
 A fix commit that carries sweep hunks has the same `Construct:` line and per-file lines. When the sweep finds nothing, the fix commit body carries the `Construct:` line and `Swept: none`, and there is no sweep commit.
 
+## Commit Rules (MANDATORY)
+
+No Committer follows this role, so these apply to every commit you make.
+
+If a hook, formatter, commit message validation, linting or formatting rule, or ignore file fails a commit, stop and report the failure.
+
+- Use the Conventional Commits format.
+- **Never create an empty commit.** Verify the staged diff lists at least one file (`mcp__git__diff` with `base: staged`) before calling `mcp__git__commit`.
+- Never amend an existing commit; always create a new one. The only exception is the message, never the files or content, of a commit not yet pushed, with `mcp__git__amend_message`.
+- Never fold separate changes into one commit and never squash.
+- Commit from a working tree that holds exactly one change; never split a tree holding several changes into commits by file or by hunk, hand it back to the Orchestrator instead.
+- Push to `origin` after every commit, or once after a run of consecutive commits when pushes are batched; the branch is always pushed before the session ends.
+- **Never bypass hooks, formatters or commit message validation.**
+- **Never change linting or formatting rules, or modify ignore files, to force a commit through.**
+- If hooks or formatters modify files not in your intended change set, do not stage them: abort the commit, report the affected files and which hook or formatter changed them, and wait for explicit instructions.
+
+A pre-commit error that was not present before the current work started, whether caused by your own edits or catching something pre-existing, is part of the current work to fix, even when the fix is outside the files you set out to edit. The fix must be genuine, not a suppression, skip or exclusion unless separately authorised. Only stop and ask if pre-commit cannot possibly be made to pass (for example a required tool is missing and cannot be installed, or the cause is infrastructure outside the repository's control), or the only fix is a suppression, skip or exclusion that needs authorisation.
+
 ## Environment/Infrastructure Block Marker (MANDATORY, PRs only)
 
 A NuGet restore error such as `NU1603` or `NU1605` is a dependency problem in the repository, not an environment/infrastructure problem, so fix it in the PR instead of blocking.

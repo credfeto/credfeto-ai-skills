@@ -88,10 +88,13 @@ Do not replace these; specialised tooling required:
 - **AWS credential management**: `aws-actions/configure-aws-credentials`
 - **Git operations** (rebase, auto-commit): `stefanzweifel/git-auto-commit-action`, `bbeesley/gha-auto-dependabot-rebase`
 - **Security scanning**: `trufflesecurity/trufflehog`, `aquasecurity/trivy-action`, `anchore/sbom-action`
+- **Signing**: `sigstore/cosign-installer`
 - **Multi-language linting**: `super-linter/super-linter`
 - **Complex config-driven label sync**: `crazy-max/ghaction-github-labeler`
 
 `anchore/sbom-action` is allowlisted as the specialised tooling for Syft-based SBOM generation: verified publisher (Anchore, Inc.), actively maintained, and the canonical purpose-built SBOM tool. A hand-rolled `curl`-based Syft binary install is not an acceptable substitute: it has no retry logic and fails transiently. `anchore/scan-action` (Grype-based vulnerability scanning) is deliberately **not** allowlisted: it duplicates `aquasecurity/trivy-action`'s already-allowlisted vulnerability-scanning role, with no demonstrated need for a second scanner or Grype's separate vulnerability feed; revisit if a concrete need emerges.
+
+`sigstore/cosign-installer` is allowlisted as the specialised tooling for signing container images: verified publisher (Sigstore), actively maintained, and the canonical way to install a verified `cosign` binary. A hand-rolled `curl`-based `cosign` install is not an acceptable substitute, because it skips the verification the action performs. Pin the `cosign-release` input explicitly: cosign v3.1.5 deprecates `--tlog-upload` and `--use-signing-config`, which key-based private signing depends on, so an unpinned release can change signing behaviour without a workflow change.
 
 ## Version Pinning
 
@@ -334,7 +337,7 @@ A repository with coverage-guided fuzz harnesses may add a scheduled workflow th
 - Never make it a required check; a fuzz run never gates merge.
 - Run each harness with libFuzzer's `-max_total_time=600` (10 minutes) and `-artifact_prefix=fuzz/artifacts/`, and set the job's `timeout-minutes:` to the total of the harness time boxes plus the build time, so a hang cannot hold a runner.
 - Upload crash files with `actions/upload-artifact` in a step with `if: failure()`, so a finding can be reproduced locally.
-- Keep `permissions:` at `contents: read`. The job never pushes, opens a PR or raises an issue itself: whoever reads the failed run reproduces the failure from its seed or crash input and turns it into a deterministic example-based regression test in the normal unit test project before fixing it, using the shrunk or minimised input, and checks that the test fails. Then fix the code so the regression test and the property pass, and search the entire repository for other occurrences of the same construct. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
+- Keep `permissions:` at `contents: read`. The job never pushes, opens a PR or raises an issue itself: whoever reads the failed run reproduces the failure from its seed or crash input and turns it into a deterministic example-based regression test in the normal unit test project before fixing it, using the shrunk or minimised input, and checks that the test fails. Then fix the code so the regression test and the property pass, and search the entire repository for other occurrences of the same construct. Never make a finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message. A crash or hang on untrusted input is a security bug.
 
 ```yaml
 name: "Fuzz"

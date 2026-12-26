@@ -182,6 +182,8 @@ Use the `build-dotnet` MCP tools for every build, test, coverage and check run, 
 
 Restore errors `NU1603` and `NU1605` are dependency problems in the repository, not package-feed or infrastructure failures: fix them in your own PR and never add `Blocked` for them. Search the knowledge base for the error code before attempting the fix, and add or update the note once it is fixed.
 
+Never modify `nuget.config`; it is managed by the repo owner, not by AI. Before searching for or adding a package, check which sources are configured with `dotnet nuget list source`, and use those sources rather than assuming nuget.org. Look up a package's available versions (MSBuild SDK packages in `global.json` included) with the `package_versions` tool of the `build-dotnet` MCP server, asking for pre-release versions only when the task explicitly needs one. Never fetch nuget.org URLs (`curl`, `WebFetch` or any HTTP call to `api.nuget.org`) and never pass `--source` pointing at nuget.org, because that skips the configured feeds.
+
 - `NU1603` (a dependency's requested version is not found and another was resolved instead) and `NU1901` to `NU1904` (a package has a known vulnerability): update the dependency chain to its latest versions rather than pinning at the old one.
   - Find the direct `PackageReference` that pulls the chain in, because either package named may itself be transitive. Update that direct reference to its latest version first, then restore again.
   - Only if that does not clear the error or warning, add a direct `PackageReference` to the dependency. For `NU1603`, use its latest version, never below the resolved version. For `NU1901` to `NU1904`, use a patched version and add it only to the project that reports the warning.
