@@ -264,6 +264,15 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - github-workflows skill allowlists cosign-installer and treats fuzz crashes as security bugs
 - pre-work-healthcheck skill gains the NuGet configuration and package lookup restore rules
 - sarif-summary-findings skill now shows how to escalate unlisted analyzer conflicts
+- git-branch and git-rebase skills: post-rebase Blocked comment cites its stop condition
+- pre-work-healthcheck skill: post-rebase Blocked comment cites the stop condition
+- dotnet-coverage skill: coverage gap issues are unassigned and added to the Workflow board
+- npm-packages skill: restore full maintenance health review wording
+- code-cleanup-commits skill: limit the no-hit sweep status comment to review loop Phase A
+- secure-coding skill: unattended runs raise and note pre-existing bugs
+- python skill: pre-existing bugs that break the build or tests are in scope
+- instruction-maintenance skill: complete template gap issue and local index rules
+- Skill registry: list github-cli instructions as a source of instruction-maintenance
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

@@ -24,8 +24,8 @@ description: Add or change AI instruction and memory files correctly, covering w
 When working outside `credfeto/cs-template` and a gap in the global template rules is found:
 
 - **P1.** Do not apply the change locally.
-- **P2.** Create an issue in `credfeto/cs-template` with `mcp__cfwf__issue_create`. The title is `prefix: text` or `prefix(name): text`; a local title rule takes precedence where one exists.
-- **P3.** Include the source repository, the current behaviour or gap, the proposed rule text and the reason for template propagation. When raising the issue autonomously, search open and closed issues first and add `Blocked` immediately after creating it.
+- **P2.** Create an issue in `credfeto/cs-template` with `mcp__cfwf__issue_create`, with `priority` `Medium`, `labels` `["AI-Work"]` and no assignee. The title is `prefix: text` or `prefix(name): text`; a local title rule takes precedence where one exists. The issue must be on the Workflow project board linked to that repository, added immediately after creation.
+- **P3.** Include the source repository, the current behaviour or gap, the proposed rule text and the reason for template propagation. When raising the issue autonomously, search open and closed issues first and add `Blocked` immediately after creating it. When a human explicitly asked for the issue, do not add `Blocked`; ask for the priority label instead and apply it.
 - **P4.** Note the issue URL in any relevant commit or PR description.
 - **P5.** Continue work without waiting for the template issue to be resolved.
 
@@ -35,6 +35,7 @@ When working outside `credfeto/cs-template` and a gap in the global template rul
 - Every file maintains a backlink to its index.
 - Keep the index up to date when adding or removing files.
 - In `credfeto/cs-template`, `ai/local` holds no instruction files other than its index.
+- `ai/local/index.md` is not modified in `credfeto/cs-template`, but other repositories may modify it as needed. The rules above its `Instruction Files` heading are global rules.
 
 ## Check Consistency (MANDATORY)
 

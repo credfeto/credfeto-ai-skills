@@ -108,7 +108,7 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 | [codegraph](../skills/codegraph/SKILL.md) | `credfeto-codegraph` | `codegraph.instructions.md` |
 | [cloudformation](../skills/cloudformation/SKILL.md) | `credfeto-cloudformation` | `cloudformation.instructions.md` |
 | [security-review](../skills/security-review/SKILL.md) | `credfeto-security-review` | `ai/local/upstream-sources.instructions.md`, `ai/global/tool-preferences.instructions.md`, `ai/upstream/anthropics-claude-code-security-review/commands/security-review.md`, `ai/upstream/cloudflare-security-audit-skill/skills/security-audit/DIFF-REVIEW.md`, `ai/upstream/agamm-claude-code-owasp/skills/owasp-security/SKILL.md`, `ai/upstream/getsentry-skills/skills/security-review/SKILL.md` |
-| [instruction-maintenance](../skills/instruction-maintenance/SKILL.md) | `credfeto-instruction-maintenance` | `.ai-instructions`, `index.md`, `ai/local/index.md`, `learnings.instructions.md`, `learnings.examples.md`, `task-workflow.instructions.md`, `git.instructions.md`, `git.examples.md` |
+| [instruction-maintenance](../skills/instruction-maintenance/SKILL.md) | `credfeto-instruction-maintenance` | `.ai-instructions`, `index.md`, `ai/local/index.md`, `learnings.instructions.md`, `learnings.examples.md`, `task-workflow.instructions.md`, `git.instructions.md`, `git.examples.md`, `github-cli.instructions.md` |
 
 ## Installation
 

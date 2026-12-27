@@ -11,7 +11,7 @@ Adding any new npm package requires explicit human approval after a full securit
 
 - **Provenance**: the source repository and publisher/maintainer identity, confirming the registry listing genuinely matches the claimed upstream project (guard against typosquatting and dependency confusion).
 - **Known vulnerabilities**: published advisories/CVEs for the exact proposed version and its transitive dependencies.
-- **Maintenance health**: last release date, responsiveness to security issues, whether the project is archived or unmaintained.
+- **Maintenance health**: last release date, responsiveness to reported security issues, whether the project is archived, deprecated, or effectively unmaintained.
 - **Licence**: confirm it is compatible with the project.
 - **Footprint**: what it pulls in transitively, and whether that is proportionate to the problem being solved.
 
