@@ -44,9 +44,9 @@ GitHub's API is asynchronous: a change can take seconds, sometimes longer, to sh
 
 ## Check Live State Before Asking or Reporting (MANDATORY)
 
-Before asking the human a question, or reporting that something is waiting on them (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show, because a question a command could have answered costs the human time and a stale report misleads them. Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment, and when you ask or report that something is waiting on the human, say what you checked and what it returned.
+Before asking the human a question, or reporting that something is waiting on them (an approval, a review, a merge, a manual step), gather the answer yourself from what a command can show, because a question a command could have answered costs the human time and a stale report misleads them. What a command can show includes live GitHub state, read with the `cfwf` MCP tools, and the repository itself and the instruction files. Ask only for what no command can show, such as a design choice, an approval, a priority or a fact about the human's own environment, and when you ask or report that something is waiting on the human, say what you checked and what it returned.
 
-Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current, because any of these can change while other work runs.
+Read state that can change (the review decision, the merge state, auto-merge and check states) immediately before reporting it, without polling, and never present an earlier read as current, because any of these can change while other work runs. An all-passed check result is accepted only if it is still true on the next check after it was first seen, so a single all-passed sighting is never reported as passed; when no second sighting is available, report it as seen once and not yet confirmed.
 
 After posting any comment on an issue (a plan, a question, a status comment or a reply), re-read its live state before saying anything more about it or deciding its next step, because a human may have acted on it while the comment was being written:
 

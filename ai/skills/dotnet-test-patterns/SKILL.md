@@ -463,7 +463,7 @@ Prefer parameterised tests over duplicated test methods: each behavioural varian
 ## Test Scope and Warnings
 
 - Write unit tests before every commit; every new behaviour must have corresponding tests. 100% code coverage must be maintained.
-- Remove unreachable code rather than writing tests around it. Make the removal a separate commit from test changes, after running tests on the entire handler or app, with one method or function per commit.
+- Remove unreachable code rather than writing tests around it. Make the removal a separate commit from test changes, after running tests on the entire handler or app, with one method or function per commit. Remove shared code only after the entire codebase has 100% coverage, with each removal its own commit.
 - Build and test before every commit with the `build` and `test` tools of the `build-dotnet` MCP server; the raw `dotnet build` and `dotnet test` commands are denied in the agent container.
 - Test projects are not exempt from the warning-suppression rules: never use `#pragma warning disable <ID>`, `<NoWarn>`, `<WarningsNotAsErrors>` or `[SuppressMessage]` in test code without explicit written permission from the repo owner.
 - Do not widen a type or member's visibility (`private` to `internal`, `internal` to `public`) solely to make a null-argument path testable. If the only reason to reach a member from a test is to pass `null` (typically via the null-forgiving operator `!`) against a non-nullable parameter, that call is not a real scenario any compiler-checked caller can produce, so there is nothing to test.

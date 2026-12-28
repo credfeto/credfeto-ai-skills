@@ -275,6 +275,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry: list github-cli instructions as a source of instruction-maintenance
 - Agents adding Blocked must link to the section of the instruction that requires the stop
 - Orchestrator agent assigns itself before starting an issue, not when only raising one
+- dotnet-test-patterns skill: remove shared code only at 100% coverage, one removal per commit
+- pr-sync and github-issue skills: restored missing live-state check rules
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -658,6 +660,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - coverage-ratchet skill searches the knowledge base when a failure voids a measurement
 - performance-benchmarking skill builds and tests .NET through the build-dotnet MCP tools
 - dotnet-nullable-and-warnings skill says how to fix a vulnerable NuGet dependency
+- code-tester skill: re-read an issue or PR's live state after posting a comment on it
+- instruction-maintenance skill: added numbered-list rules and issue_create board note
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
