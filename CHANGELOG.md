@@ -279,7 +279,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dotnet-test-patterns skill: remove shared code only at 100% coverage, one removal per commit
 - pr-sync and github-issue skills: restored missing live-state check rules
 - CI Debugger agent description now says it reads the failed steps' logs rather than full logs
-- Reconcile patches now refuse any `.claude` path segment
 - check-base-commit no longer fails ESLint no-useless-assignment
 - Pylint lint job no longer fails on the unresolvable yaml import
 ### Changed
