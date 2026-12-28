@@ -74,7 +74,7 @@ runs:
               return `❌ ${branch} is at ${actual}, which does not descend from ${expected} where the patch was made (history rewritten?)`;
             }
 
-            let entries = [];
+            let entries;
             try {
               entries = fs.readdirSync(patchDirectory, { withFileTypes: true });
             } catch (error) {

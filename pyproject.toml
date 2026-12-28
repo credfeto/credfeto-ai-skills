@@ -11,6 +11,10 @@ test = [
     "coverage",
 ]
 
+# The lint job installs only Pylint, so third-party imports cannot be resolved there
+[tool.pylint.messages_control]
+disable = ["import-error"]
+
 [tool.pytest.ini_options]
 testpaths = [
     ".github/actions/check-agents",
