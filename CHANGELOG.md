@@ -46,6 +46,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - PR review loop skill: raise outstanding human actions in the NEEDS YOU block
 - Code writer skill: say how to treat crashes, hangs and out-of-scope fuzz findings
 - Instruction-maintenance skill for changing AI instruction and memory files consistently
+- dotnet-nullable-and-warnings skill now covers NU1603 and NU1605 restore errors
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -281,6 +282,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - CI Debugger agent description now says it reads the failed steps' logs rather than full logs
 - check-base-commit no longer fails ESLint no-useless-assignment
 - Pylint lint job no longer fails on the unresolvable yaml import
+- instruction-maintenance skill now states issue title prefix and item labelling rules
+- pre-work-healthcheck skill runs npm, bun and pre-commit commands in the background
+- Skill registry lists the hooks rules as a source of github-cli-pitfalls
+- code-reviewer-subagents skill runs test and hook commands in the background without timeout
+- ci-debugger skill states when to skip a pattern sweep and when the branch must be pushed
+- dependency-updater skill adds missing rules on hooks, label sync, board reads and timeouts
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

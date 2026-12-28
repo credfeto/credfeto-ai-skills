@@ -24,7 +24,7 @@ description: Add or change AI instruction and memory files correctly, covering w
 When working outside `credfeto/cs-template` and a gap in the global template rules is found:
 
 - **P1.** Do not apply the change locally.
-- **P2.** Create an issue in `credfeto/cs-template` with `mcp__cfwf__issue_create`, with `priority` `Medium`, `labels` `["AI-Work"]` and no assignee. The title is `prefix: text` or `prefix(name): text`; a local title rule takes precedence where one exists. The issue must be on the Workflow project board linked to that repository immediately after creation; `mcp__cfwf__issue_create` puts it there itself, as Not Started, so there is nothing more to run.
+- **P2.** Create an issue in `credfeto/cs-template` with `mcp__cfwf__issue_create`, with `priority` `Medium`, `labels` `["AI-Work"]` and no assignee. The title is `prefix: text` or `prefix(name): text`, with the prefix and name in lower case; a local title rule takes precedence where one exists, otherwise use the prefix a specific global rule gives, or failing that a Conventional Commits type that matches the work. The issue must be on the Workflow project board linked to that repository immediately after creation; `mcp__cfwf__issue_create` puts it there itself, as Not Started, so there is nothing more to run.
 - **P3.** Include the source repository, the current behaviour or gap, the proposed rule text and the reason for template propagation. When raising the issue autonomously, search open and closed issues first and add `Blocked` immediately after creating it. When a human explicitly asked for the issue, do not add `Blocked`; ask for the priority label instead and apply it.
 - **P4.** Note the issue URL in any relevant commit or PR description.
 - **P5.** Continue work without waiting for the template issue to be resolved.
@@ -55,6 +55,8 @@ Whenever adding a new rule:
 
 ## Numbered Lists and Step References (MANDATORY)
 
+- Label assumptions with a lower-case alpha sequence (`a.`, `b.`), open questions `Q1.`, `Q2.` and plan or procedure steps `P1.`, `P2.`. A committed instruction file with self-contained procedures numbers each list from `P1`.
+- Present labelled items in a list or table in ascending label order, never regrouped out of sequence, because a reader scanning for the last label assumes the list ends there. To group items, add a column or tag for the group rather than reordering the rows.
 - In committed Markdown files, write `P`, `Q` and alpha steps as bullets with a bold label (`- **P1.** text`), never as literal ordered-list markers, so nested content stays attached to its step. Indent nested content 2 spaces under a `-` marker. Never use `P0`.
 - Never reference a step by its number from another list or file. Give the target step a named anchor, `<a id="...">`, inline at the start of its text and named after its content, and link to it. A reference to a sibling step within the same list needs no anchor.
 - CI fails a PR that starts a list item with a literal numbered marker in `ai/global/*.instructions.md` or `.ai-instructions`, or that leaves a named anchor under `ai/` with no incoming link or a `#fragment` link with no matching heading or anchor. Fix the Markdown rather than working around the check.

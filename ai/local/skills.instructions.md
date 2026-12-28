@@ -61,7 +61,7 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 | [git-rebase](../skills/git-rebase/SKILL.md) | `credfeto-git-rebase` | `.ai-instructions`, `git.instructions.md`, `git-rebasing.instructions.md`, `agent-roles.instructions.md`, `code-quality.instructions.md`, `coverage-ratchet.instructions.md` |
 | [pr-sync](../skills/pr-sync/SKILL.md) | `credfeto-pr-sync` | `task-workflow.instructions.md`, `git.instructions.md`, `github-cli.instructions.md`, `agent-roles.instructions.md` |
 | [github-issue](../skills/github-issue/SKILL.md) | `credfeto-github-issue` | `git.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md`, `agent-roles.instructions.md` |
-| [github-cli-pitfalls](../skills/github-cli-pitfalls/SKILL.md) | `credfeto-github-cli-pitfalls` | `github-cli.instructions.md` |
+| [github-cli-pitfalls](../skills/github-cli-pitfalls/SKILL.md) | `credfeto-github-cli-pitfalls` | `github-cli.instructions.md`, `claude-hooks.instructions.md` |
 | [github-workflows](../skills/github-workflows/SKILL.md) | `credfeto-github-workflows` | `github-workflows.instructions.md`, `github-workflows.examples.md`, `git-rebasing.instructions.md`, `code-quality.instructions.md`, `agent-roles.instructions.md`, `coverage-ratchet.instructions.md`, `dotnet.instructions.md` |
 | [shell-scripts](../skills/shell-scripts/SKILL.md) | `credfeto-shell-scripts` | `shell-scripts.instructions.md`, `shell-scripts.examples.md` |
 | [firewall-rules](../skills/firewall-rules/SKILL.md) | `credfeto-firewall-rules` | `shell.firewall.instructions.md`, `shell.firewall.examples.md` |

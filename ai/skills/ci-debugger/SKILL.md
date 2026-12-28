@@ -39,10 +39,11 @@ Best-effort use any MCP IDE integration that is configured **and connected** for
 
 After fixing a bug, search the entire repository for other occurrences of the same construct (the same API misuse, boundary condition, missing guard, duplicated helper or insecure call), not just the symptom, because a fix applied to one site while the same construct survives elsewhere is incomplete.
 
-- Run one sweep, with one sweep commit, per construct, and finish it before the next construct is started. Skip it if a commit already in this PR carries a `Construct:` line for the same construct and no later commit reintroduced it.
+- Run one sweep, with one sweep commit, per construct, and finish it before the next construct is started. Skip it if a commit already in this PR carries a `Construct:` line for the same construct and no later commit reintroduced it; a site a later review round deliberately reverted is not reintroduced.
 - Sweep in the working tree before the build and test run, so one run covers both the fix and the sweep, then commit the fix first and the sweep second, building once between the two commits so the fix commit stands on its own. Anything a fix-touched file depends on is part of the fix.
 - Staging is by whole file: files touched only by the sweep form the sweep commit; sweep hunks and covering tests in files the fix touches go into the fix commit.
 - The sweep changes only the matching sites and the tests that cover them. Apply it in full whatever its size; never stop, add `Blocked` or defer it because of its size. Leave as-is a hit that the build-time static analyser stack already enforces differently.
+- Files touched only by the sweep are exempt from incidental clean-up of unrelated issues. A bug noticed there is a pre-existing bug (step 7), and anything else noticed there gets a GitHub issue.
 
 The sweep commit:
 
@@ -64,7 +65,7 @@ If a hook, formatter, commit message validation, linting or formatting rule, or 
 - Never amend an existing commit; always create a new one. The only exception is the message, never the files or content, of a commit not yet pushed, with `mcp__git__amend_message`.
 - Never fold separate changes into one commit and never squash.
 - Commit from a working tree that holds exactly one change; never split a tree holding several changes into commits by file or by hunk, hand it back to the Orchestrator instead.
-- Push to `origin` after every commit, or once after a run of consecutive commits when pushes are batched; the branch is always pushed before the session ends.
+- Push to `origin` after every commit, or once after a run of consecutive commits when pushes are batched; the branch is always pushed before PR Submitter or CI Monitor runs and before the session ends.
 - **Never bypass hooks, formatters or commit message validation.**
 - **Never change linting or formatting rules, or modify ignore files, to force a commit through.**
 - If hooks or formatters modify files not in your intended change set, do not stage them: abort the commit, report the affected files and which hook or formatter changed them, and wait for explicit instructions.
