@@ -1,0 +1,40 @@
+--- # PR: fail when a vendored skill changes without its rules in ai/local/upstream-sources.instructions.md
+# Maintain in repo: credfeto-ai-skills
+name: "PR: Check Vendored Skills"
+
+# check-vendored-skill-rules is a required check, so pull_request has no paths filter: a filtered-out pull request would
+# never report it and would wait on it forever. labeled and unlabeled re-run it when the reconcile-only label changes.
+on:
+  pull_request:
+    # Sort order: alphabetical, ascending
+    types: [edited, labeled, opened, reopened, synchronize, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{github.workflow}}-${{github.ref}}"
+  cancel-in-progress: true
+
+jobs:
+  # The job key is the required check's name (no name: override), so keep it unique across workflows.
+  # @@required: merge
+  check-vendored-skill-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Sort order: execution order
+    steps:
+      # The full history is needed to find the merge base with the base branch.
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: "Check vendored skills changed with their rules"
+        shell: bash
+        env:
+          BASE_REF: ${{github.base_ref}}
+          PR_AUTHOR: ${{github.event.pull_request.user.login}}
+          RECONCILE_ONLY: ${{contains(github.event.pull_request.labels.*.name, 'reconcile-only')}}
+        run: sh .github/scripts/check-vendored-skill-rules.sh "${BASE_REF}"
