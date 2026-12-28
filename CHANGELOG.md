@@ -276,6 +276,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry: list github-cli instructions as a source of instruction-maintenance
 - Agents adding Blocked must link to the section of the instruction that requires the stop
 - Orchestrator agent assigns itself before starting an issue, not when only raising one
+- check-base-commit no longer fails ESLint no-useless-assignment
+- Pylint lint job no longer fails on the unresolvable yaml import
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
