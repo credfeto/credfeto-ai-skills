@@ -13,21 +13,21 @@ Skills are self-contained, procedural extracts of the instruction files: `.ai-in
 - Each skill lives in `ai/skills/<skill>/SKILL.md`, named in exactly that case: `.github/scripts/check-no-shell-git.sh` refuses `Skill.md`, `skill.md` and any other casing, which a case-insensitive file system would still load.
 - Nothing under `ai/skills` may be a symbolic link, neither a `SKILL.md` nor a skill folder nor any other file: `.github/scripts/check-no-shell-git.sh` refuses every link without following it, because the installer and Claude Code follow it and would load content the check never read.
 - `SKILL.md` must start with YAML frontmatter containing exactly:
-  - `name: credfeto-<skill>` — must match the installed folder name (lowercase letters, numbers, and hyphens only).
-  - `description:` — imperative or third person, one paragraph, stating **what the skill does** and **when to use it** (the trigger conditions). This is the only text the model sees when deciding whether to load the skill, so triggers matter more than detail.
+  - `name: credfeto-<skill>` - must match the installed folder name (lowercase letters, numbers, and hyphens only).
+  - `description:` - imperative or third person, one paragraph, stating **what the skill does** and **when to use it** (the trigger conditions). This is the only text the model sees when deciding whether to load the skill, so triggers matter more than detail.
   - `allowed-tools:` only when that skill's adaptation rules under [Vendored Upstream Sources](upstream-sources.instructions.md#vendored-upstream-sources) require it, listing exactly the tools those rules name, because it pre-approves those tools whenever the skill runs.
 - Supporting files (scripts, templates) may sit alongside `SKILL.md` in the same folder and are installed with it.
 - [install](../skills/install) installs every folder containing a `SKILL.md` into `~/.claude/skills/credfeto-<skill>` and removes any skill it installed on an earlier run (recorded in `~/.claude/skills/.credfeto-ai-skills-skills`) that no longer has a source folder, leaving other `credfeto-*` skills alone. With `--system` it does the same in the managed folder `/etc/claude-code/.claude/skills` using `sudo`, keeping a separate manifest there. It discovers skills automatically: adding a new skill requires no installer change.
 
 ## Generation Rules
 
-1. **Skills are generated from instruction files — the instruction files are the source of truth.** Never invent rules in a skill that do not exist in an instruction file; if a rule is missing, add it to the instruction file first (following the source routing rules in `ai/global/task-workflow.instructions.md`), then regenerate the skill.
+1. **Skills are generated from instruction files - the instruction files are the source of truth.** Never invent rules in a skill that do not exist in an instruction file; if a rule is missing, add it to the instruction file first (following the source routing rules in `ai/global/task-workflow.instructions.md`), then regenerate the skill.
 2. **Skills must be self-contained.** They are installed to `~/.claude/skills`, outside any repository, so they must not contain repo-relative links to `ai/global` or `ai/local` files. Inline everything the skill needs, including any helper scripts (e.g. the git identity check).
 3. **Extract procedures, not categories.** A skill is a workflow with a clear trigger ("about to commit", "collecting coverage"), not a dump of a whole instruction file. One instruction file may feed several skills; one skill may draw from several instruction files.
 4. **Keep MANDATORY markers and never-do rules verbatim in intent.** Wording may be adapted for the skill context, but no rule may be weakened, dropped, or contradicted.
 5. **A skill contains only what its source instruction files state.** No rule, instruction or wording may appear in a skill without a source. When a source stops requiring something, remove that requirement from the skill and reword the surrounding text so it reads as if the requirement had never existed; a skill is the current rule set, so it carries no notes about what was removed.
 6. All of a skill's own prose must be UK English, consistent with `ai/global/language.instructions.md`, and every `SKILL.md` must pass `markdownlint`; the reconcile workflow fails the run otherwise. Text kept word for word from a vendored upstream source is not the skill's own prose: see [Vendored Upstream Sources](upstream-sources.instructions.md#vendored-upstream-sources).
-7. Shell scripts in `ai/skills` must follow `ai/global/shell-scripts.instructions.md` — `#!/bin/sh` preferred, `shellcheck` and `checkbashisms` clean, and the `die`/`success`/`info` output helpers.
+7. Shell scripts in `ai/skills` must follow `ai/global/shell-scripts.instructions.md` - `#!/bin/sh` preferred, `shellcheck` and `checkbashisms` clean, and the `die`/`success`/`info` output helpers.
 8. **A skill may name vendored upstream files under `ai/upstream/` as sources.** Its registry row lists each one by path, and on every run the reconcile agent regenerates the skill from those files as adapted by that skill's rules under [Vendored Upstream Sources](upstream-sources.instructions.md#vendored-upstream-sources). Those adaptation rules count as source instruction text for rules 1 and 5, so text taken from a vendored file has a source; nothing else from that file may appear in the skill. This lets a skill reuse a maintained third-party method while the pin in `ai/upstream/sources.md` keeps every upstream change behind a reviewed pull request.
 
 ## Vendored Upstream Sources
@@ -36,10 +36,10 @@ The adaptation rules for every skill that names a file under `ai/upstream/` as a
 
 ## Update Rules
 
-- **When a source instruction file changes, update the affected skills in the same branch** — treat a stale skill the same as failing CI. Use the registry below to find which skills are affected.
+- **When a source instruction file changes, update the affected skills in the same branch** - treat a stale skill the same as failing CI. Use the registry below to find which skills are affected.
 - **When adding or removing a skill**, update the registry below and re-run `ai/skills/install` locally to verify installation. Removing a skill deletes its whole `ai/skills/<skill>/` folder; nothing else in `ai/skills` (in particular `install`) is removed with it.
-- When reviewing skills, diff them against their source instruction files; if a skill and its source disagree, the instruction file wins — regenerate the skill.
-- Skill changes follow the normal rules: commit on a branch (never `main`), conventional commit message, push after every commit. Skill changes **do** get changelog entries — see [changelog.instructions.md](changelog.instructions.md), which overrides the global AI-instruction-files skip rule for this repository.
+- When reviewing skills, diff them against their source instruction files; if a skill and its source disagree, the instruction file wins - regenerate the skill.
+- Skill changes follow the normal rules: commit on a branch (never `main`), conventional commit message, push after every commit. Skill changes **do** get changelog entries - see [changelog.instructions.md](changelog.instructions.md), which overrides the global AI-instruction-files skip rule for this repository.
 
 ## Skill Registry
 
