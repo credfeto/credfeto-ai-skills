@@ -111,7 +111,7 @@ Before any operation that can discard uncommitted work (`mcp__git__restore` with
 - Reference issue numbers in commit messages and branch names when applicable.
 - For branches fixing multiple issues, reference each issue number in the individual commit message bodies.
 - Commit messages must be written in UK English.
-- Do not use em dash characters (`—`) in commit messages; use a comma, colon, semicolon, or separate sentences instead.
+- Do not use em dash characters (` - `) in commit messages; use a comma, colon, semicolon, or separate sentences instead.
 - Never suppress, ignore or exclude a surviving mutant without a recorded reason: the exclusion or inline suppression carries a comment saying why the mutant cannot be killed, and the commit message repeats it.
 - Never make a property-based test or fuzz finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain; then correct the generator and say why in the commit message.
 
