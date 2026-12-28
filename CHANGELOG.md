@@ -47,6 +47,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Code writer skill: say how to treat crashes, hangs and out-of-scope fuzz findings
 - Instruction-maintenance skill for changing AI instruction and memory files consistently
 - dotnet-nullable-and-warnings skill now covers NU1603 and NU1605 restore errors
+- CI check failing PRs that change a vendored SKILL.md without its protected rules (#121)
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
