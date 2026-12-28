@@ -53,6 +53,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-reviewer-subagents skill defines pattern sweep scope so unrelated problems are only recorded
 - issue-plan-approval skill blocks an issue with its question in one call; only humans approve cards
 - code-writer and code-tester skills cover extra fuzz harness cases and waiting on background commands
+- Check that skill registry upstream sources match the protected upstream rules
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
