@@ -34,6 +34,11 @@ Skills are self-contained, procedural extracts of the instruction files: `.ai-in
 
 The adaptation rules for every skill that names a file under `ai/upstream/` as a source, including each such skill's own rules, live in [upstream-sources.instructions.md](upstream-sources.instructions.md), which no reconcile agent may edit, so they change only through a reviewed pull request. Load and follow that file for such a skill; where it conflicts with this file, it wins.
 
+A pull request that changes the `ai/skills/<skill>/SKILL.md` of a skill with a `### <skill>` section in that file must change that section too: the required `check-vendored-skill-rules` check ([pull-request-check-vendored-skills.yml](../../.github/workflows/pull-request-check-vendored-skills.yml), running `.github/scripts/check-vendored-skill-rules.sh`) compares the section at the merge base and at the pull request's head, and fails with an error on the skill file when only the skill changed, because a hand edit the rules do not record is lost the next time the skill is regenerated. Record the change in the skill's section rather than editing the skill alone. Every `###` heading in that file must be a skill folder name under `ai/skills/`, because the check reads each one as the skill whose rules follow and fails on any other heading text.
+
+- **`reconcile-only` label override:** add the `reconcile-only` label to a pull request that only re-applies the recorded rules to a vendored skill without changing them; the check then passes without comparing anything.
+- Pull requests opened by `skills-reconciler[bot]` or `agents-reconciler[bot]` are exempt in the same way.
+
 ## Update Rules
 
 - **When a source instruction file changes, update the affected skills in the same branch** - treat a stale skill the same as failing CI. Use the registry below to find which skills are affected.
