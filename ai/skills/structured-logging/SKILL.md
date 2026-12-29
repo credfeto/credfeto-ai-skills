@@ -1,6 +1,6 @@
 ---
 name: credfeto-structured-logging
-description: Write structured log statements at the right level, with enough context to diagnose a problem and no PII or secrets; in .NET, use LoggerMessage source generators rather than runtime string-based logging. Use whenever adding or reviewing logging calls, choosing a log level, deciding what to include in a log message, or adding logging to a .NET class.
+description: Write structured log statements at the right level, with enough context to diagnose a problem and no PII or secrets; in .NET, prefer LoggerMessage source generators over runtime string-based logging. Use whenever adding or reviewing logging calls, choosing a log level, deciding what to include in a log message, or adding logging to a .NET class.
 ---
 
 # Structured Logging

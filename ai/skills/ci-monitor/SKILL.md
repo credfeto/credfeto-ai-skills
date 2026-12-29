@@ -43,6 +43,8 @@ While the PR is a draft (for example after CI Debugger converted it back to fix 
 - A failed state, which includes a cancelled, timed-out or stale check, is a failure and is never reported as passed, completed or successful, even when the cancellation looks like infrastructure (for example `The job was not acquired by Runner of type hosted even after multiple attempts`). Route it to CI Debugger as for **Failed** below, because CI Debugger decides whether it is infrastructure.
 - Every report (including the final one) lists each required check with its exact state, and the per-state totals must add up to the number of required checks.
 - Never describe a pending count as a cascade or restart unless the check states show one, because CI Debugger's own re-runs also show as pending.
+- Read check states immediately before reporting them, and never present an earlier read as current, because they can change while other work runs.
+- Before asking the human a question, or reporting that something is waiting on them, gather what a command can show yourself, ask only for what no command can show, and say what you checked and what it returned.
 
 ## Step 2: Act on the Outcome
 

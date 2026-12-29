@@ -65,7 +65,7 @@ JSON cannot hold comments, so the sort order is stated here: keys are in alphabe
 
 Each surviving mutant in the change is a finding, handled by P1 or P2, under the rule in P3:
 
-- **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text.
+- **P1.** Add a test, or strengthen an existing test's assertions, so the test fails against the mutant and passes against the original code. The test checks behaviour through the code under test, never the mutated expression's text, and is never an unfalsifiable test (one that passes whatever the production code does).
 - **P2.** If no input can tell the mutant from the original, the mutated code is redundant or dead: remove or simplify it rather than writing a test for it.
 - **P3.** Never suppress, ignore or exclude a surviving mutant without a recorded reason: an exclusion in the tool's configuration or an inline suppression carries a comment saying why the mutant cannot be killed (for example, an equivalent mutant that only changes logging text), and the commit message repeats it.
 

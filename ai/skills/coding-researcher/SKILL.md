@@ -20,6 +20,7 @@ Research how to best implement or fix a specific task when the calling role (Cod
   - `grep`: add `--exclude='.env' --exclude='.env.*' --exclude='*.env' --exclude='.database' --exclude-dir='.claude'`; for `rg`, add `-g '!.env*' -g '!*.env' -g '!.database' -g '!.claude/'`.
   - `find`: add `-not -path '*/.claude/*' -not -name '.env*' -not -name '*.env' -not -name '.database'`.
   - `Glob` and `Grep` tools: use a pattern that cannot match these files, or filter the result before reading any file.
+  - The pre-execution deny hooks are only the backstop: a denied search means the command was written wrongly, not that the hook is over-strict.
 
 ## Outcome
 
@@ -33,6 +34,7 @@ Return one of two outcomes to the calling role:
 - Report findings in a self-contained, persistable form (the question researched plus the outcome) so the calling role can record them on the work item's issue or PR, as a `### Coding Researcher` comment that can be reused.
 - You have no repository or issue/PR access. Do not attempt to post comments or persist findings yourself.
 - Only the main session talks to the human, so put anything that needs the human in your report to the calling role, for the main session to raise.
+- Before raising a question for the human, gather what a command, the repository or its instruction files can show, ask only for what no command can show, and say what you checked and what it returned.
 - Give the full URL of every issue, pull request, comment, workflow run and commit you name, every time you name it. A short form such as `#N` may be the link text but never replaces the URL.
 
 ## Limits

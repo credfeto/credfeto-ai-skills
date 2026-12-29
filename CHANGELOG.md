@@ -289,6 +289,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-reviewer-subagents skill runs test and hook commands in the background without timeout
 - ci-debugger skill states when to skip a pattern sweep and when the branch must be pushed
 - dependency-updater skill adds missing rules on hooks, label sync, board reads and timeouts
+- pre-work-healthcheck skill now covers MCP format runs and the BuildCheck commit requirement
+- structured-logging skill trigger now prefers LoggerMessage generators rather than requiring them
+- dotnet-mutation-testing skill now rejects unfalsifiable tests as a fix for surviving mutants
+- coverage-ratchet skill now searches the knowledge base for lint failures too
+- ci-monitor skill now reports only freshly read check states and asks only what commands cannot show
+- coding-researcher skill now checks what it can before asking, and rewrites denied searches
+- instruction-maintenance skill now includes the learning note template and plain-language rule
+- pr-review-loop skill now asks in chat first, records chat approvals and trusts logins only
+- code-reviewer-subagents skill now runs each cfwf command on its own to avoid refusals
+- code-fixer skill now runs each cfwf command on its own to avoid refusals
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

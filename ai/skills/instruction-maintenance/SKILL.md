@@ -73,10 +73,22 @@ Whenever adding a new rule:
 Whenever a memory file is updated to record a new learning, also record a human-readable note in the knowledge-base MCP (the `kb` server, tools `mcp__kb__*`):
 
 - Search for an existing note on the same thing and update it instead of adding a duplicate.
-- Write plain prose, titled `learning: <description>`: what was learned, why it mattered and what prompted it. Never copy rule wording into the note; memory files stay in AI-rule format and notes in human prose.
+- Write plain prose, titled `learning: <description>`: what was learned, why it mattered and what prompted it. Explain it as you would to a person unfamiliar with the AI rule files, without instruction-file rule syntax. Never copy rule wording into the note; memory files stay in AI-rule format and notes in human prose.
 - Name the note's title in the commit message that updates the memory file.
 - If the server is not connected, put the note text in your hand-off or final report.
 - Never open issues or pull requests in `credfeto/credfeto-notes`: it is curated by hand.
+
+Add the note with the knowledge-base server's note tool, using this title and body:
+
+```text
+Title: learning: <short, human-readable description of what was learned>
+
+**Context**: <repo and task where this came up>
+
+**What we learned**: <plain-language explanation, no rule-file syntax>
+
+**Why it matters**: <impact; what it prevents or improves going forward>
+```
 
 ## After Instructions Change
 
