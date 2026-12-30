@@ -54,5 +54,6 @@ After fixing a bug, or accepting a finding from `/simplify`, `/code-review`, `/s
 
 - Run one sweep per construct, in the working tree, before handing off, so one build and test run covers both the fix and the sweep (the simplify phase sweeps once, after `/simplify` makes no further changes). Skip it if a commit already in this PR carries a `Construct:` line for the same construct and no later commit reintroduced it.
 - Apply the sweep in full whatever its size; never stop, add `Blocked` or defer it because of its size. Leave as-is a hit that the build-time static analyzer stack already enforces differently.
-- The sweep changes only the matching sites and the tests that cover them.
+- The sweep changes only the matching sites and the tests that cover them. Anything a fix-touched file depends on is part of the fix, not the sweep.
+- Files touched only by the sweep are exempt from incidental file cleanup. List a bug noticed there as a pre-existing bug in the hand-off report; for anything else noticed there, raise a GitHub issue labelled `AI-Work`, unless an open issue already covers it.
 - The sweep record in the hand-off report is: a `Construct:` line naming the construct searched for, the finding or comment reference, and one line per file the sweep touched saying why that site matches, each marked sweep-only or fix-touched, or `Swept: none` when nothing was found.

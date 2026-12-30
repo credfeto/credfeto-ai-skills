@@ -190,6 +190,8 @@ When working outside `credfeto/cs-template` and a gap in the global template rul
 - **P4.** Note the issue URL in any relevant commit or PR description.
 - **P5.** Continue work without waiting for the template issue to be resolved.
 
+When raising this issue autonomously (no human directly asked for it), search both open and closed issues for the same topic first and do not create a duplicate, then add the `Blocked` label immediately after creating it, so it is held for human review before being acted upon; the issue body must name that AI-initiated issues rule, as a link to its section. When a human explicitly asked you to raise it, do not add `Blocked`: ask for the priority label instead and apply it.
+
 Call `mcp__cfwf__issue_create` with these arguments:
 
 ```text

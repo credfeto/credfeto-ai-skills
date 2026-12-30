@@ -150,7 +150,7 @@ If already on the correct, existing work branch for this task (i.e. resuming wor
   - Level (`ahead` and `behind` both `0`): rebase.
   - Any mismatch (ahead, behind or diverged, with either count non-zero, or no `origin` branch, where the compare reports that the ref does not name a commit): the local branch is not what was pushed, so stop and ask the human, quoting the compare result, as Force-Pushing a Rebased Branch P4 requires; never rebase, push or fast-forward to get round it, because nothing has been built or tested yet at this point.
 
-A branch just created fresh from an up-to-date `main` doesn't need this; it starts current by construction.
+A branch just created fresh from an up-to-date `main` doesn't need this; it starts current by construction. When starting work on a new branch, run the pre-work baseline check (`pre-commit-check`, in the background, judged by its exit code) before any work on the issue or PR. A resumed branch that needed no rebase does not run it, because the commit hook covers it.
 
 Whenever rebasing from `main`, take the current branch's changes, but merge the changes in from `main` into the current fileset.
 

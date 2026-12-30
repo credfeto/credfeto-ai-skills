@@ -37,7 +37,8 @@ For each fix, search the entire repository for other occurrences of the same con
 
 - Run one sweep per construct, in the working tree, before handing off, so one build and test run covers both the fix and the sweep. Skip it if a commit already in this PR carries a `Construct:` line for the same construct and no later commit reintroduced it.
 - Apply the sweep in full whatever its size; never stop, add `Blocked` or defer it because of its size. Leave as-is a hit that the build-time static analyser stack already enforces differently.
-- The sweep changes only the matching sites and the tests that cover them.
+- The sweep changes only the matching sites and the tests that cover them. Anything a fix-touched file depends on is part of the fix, not the sweep.
+- Files touched only by the sweep are exempt from incidental file cleanup. Report a bug noticed there in `preExistingBugs`; for anything else noticed there, raise a GitHub issue labelled `AI-Work`, unless an open issue already covers it.
 - The sweep record is: a `Construct:` line naming the construct searched for, the finding or comment reference, and one line per file the sweep touched saying why that site matches, each marked sweep-only or fix-touched, or `Swept: none` when nothing was found.
 
 ### Posting a Finding on a PR

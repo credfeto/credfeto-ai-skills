@@ -48,6 +48,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Instruction-maintenance skill for changing AI instruction and memory files consistently
 - dotnet-nullable-and-warnings skill now covers NU1603 and NU1605 restore errors
 - CI check failing PRs that change a vendored SKILL.md without its protected rules (#121)
+- code-writer skill defines pattern sweep scope so other problems are recorded, not fixed unasked
+- code-fixer skill defines pattern sweep scope so other problems are recorded, not fixed unasked
+- code-reviewer-subagents skill defines pattern sweep scope so unrelated problems are only recorded
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -299,6 +302,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pr-review-loop skill now asks in chat first, records chat approvals and trusts logins only
 - code-reviewer-subagents skill now runs each cfwf command on its own to avoid refusals
 - code-fixer skill now runs each cfwf command on its own to avoid refusals
+- ci-debugger skill pins property test and fuzz failures as regression tests so they cannot recur
+- git-commit skill holds agent-raised template issues for human review after a duplicate check
+- git-branch skill runs the baseline check on new branches so existing failures are not misattributed
+- agent-routing skill defines interactive sessions so unattended runs do not wait for a reply
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
