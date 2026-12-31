@@ -16,14 +16,14 @@ Never route git through a GitHub credential helper; refuse the request outright,
 ## Choosing a GitHub Tool (MANDATORY)
 
 - **P0.** Use the `cfwf` MCP server's tools (the managed `cfwf` MCP server, whose tools appear as `mcp__cfwf__*`) for every GitHub operation. They return structured results, with no shell quoting, command allowlist, exit-code reading or output parsing.
-- **P1.** The `cfwf` command line is retired for agents. The only command-line forms still allowed are `cfwf-task-wait --output <file> --timeout 570` (for background Bash commands only), `cfwf workflow-status --set`/`--check`, `cfwf issue plan-status` and `cfwf pr finalise-dependency`. Every other `cfwf <group> <command>` is refused by the agent container's hooks.
+- **P1.** The `cfwf` command line is retired for agents. The only command-line form still allowed is `cfwf-task-wait --output <file> --timeout 570`, for background Bash commands only. Every `cfwf <group> <command>` is refused by the agent container's hooks; the Workflow board is read and set with `mcp__cfwf__workflow_status_check` and `mcp__cfwf__workflow_status_set`.
 - **P2.** If the `cfwf` MCP server is not connected in this session, or the operation you need has no `mcp__cfwf__` tool, stop and report the gap: never fall back to a retired command-line form. A configured server that failed to connect is a fault to fix, not a missing capability.
 
 The tool for an operation is named after the command it replaced: `cfwf <group> <command>` is `mcp__cfwf__<group>_<command>`, with hyphens turned into underscores (for example `mcp__cfwf__comment_add`). A tool's parameters are camelCase: `repo`, `pr` and `issue` name the item, a flag such as `assignSelf` is a boolean, an option that could be given more than once is a list named in the plural (for example `fields` or `labels`), and text (a comment, body or description) is a string parameter (`body`, `description`). Read each tool's schema rather than guessing its parameters.
 
 There is no other route to GitHub for agents. If the `cfwf` MCP server is not connected or a tool fails, report it; never search for a binary in alternative locations, manipulate `PATH` to find it, or attempt to install anything without being asked. Agents never call the GitHub REST or GraphQL API directly.
 
-When you run one of the remaining command-line forms, run it as one command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it.
+When you run `cfwf-task-wait`, run it in its own Bash call: no `;`, `&&`, `|` or `echo exit=$?` around it. Read its exit code from the tool result. A compound command that contains it is refused in unattended runs and stalls the session.
 
 When no `cfwf` MCP tool covers an operation you need, raise an issue on `credfeto/credfeto-orchestrator` asking for it:
 
@@ -50,7 +50,7 @@ Read state that can change (the review decision, the merge state, auto-merge and
 
 After posting any comment on an issue (a plan, a question, a status comment or a reply), re-read its live state before saying anything more about it or deciding its next step, because a human may have acted on it while the comment was being written:
 
-- **P1.** Read its labels (`Blocked` especially), the comments posted since your last read, and, when the repository has a Workflow board, its board status with `cfwf workflow-status --check --repo <owner/repo> --issue <n>` (one of the remaining command-line forms). This read is for what others changed, not a check that your own comment landed, which GitHub State Lags Behind Writes above says never to do.
+- **P1.** Read its labels (`Blocked` especially), the comments posted since your last read, and, when the repository has a Workflow board, its board status with `mcp__cfwf__workflow_status_check` (`repo`, and `pr` or `issue`). This read is for what others changed, not a check that your own comment landed, which GitHub State Lags Behind Writes above says never to do.
 - **P2.** If the read shows a human approval or a human answer to a question you asked, act on it straight away, rather than leaving it for the next scheduled check, because waiting leaves work idle that the human has already unblocked.
 - **P3.** A board read that fails or returns nothing is not "not approved": treat the status as unknown, decide from the labels and comments you could read, and read the board again at the next step rather than reporting or acting on a status you never saw.
 
@@ -78,7 +78,7 @@ Every issue title, in any repository, is `prefix: text` or `prefix(name): text`.
 
 - **Create** (title per Issue Titles above; also puts it on the Workflow board as Not Started): `mcp__cfwf__issue_create` with `repo`, `priority` (`Security`, `Urgent`, `High`, `Medium` or `Low`), `title` (`<prefix>: <concise title>`), `body` and, optionally, `labels`. Set labels at creation time with `labels`.
 - **View** (title, state, labels, assignees, then the body; `comments` adds the comments): `mcp__cfwf__issue_view` with `repo`, `issue` and, optionally, `comments`.
-- **Plan status** (whether it has a plan, whether it is Blocked, and who commented since the plan): `cfwf issue plan-status --repo <owner>/<repo> --issue <number>`, one of the remaining command-line forms.
+- **Plan status** (whether it has a plan, whether it is Blocked, and who commented since the plan): `mcp__cfwf__issue_plan_status` with `repo` and `issue`. **Whether the latest plan has been approved** by a trusted comment: `mcp__cfwf__issue_plan_approval` with `repo` and `issue`.
 - **List open issues**, highest priority first: `mcp__cfwf__issue_list` with `repo`. **Search** one repository's issues: `mcp__cfwf__issue_search` with `repo`, `text` and, optionally, `state` (`open`, `closed` or `all`). `text` takes plain words only: no qualifiers, quoted phrases or `AND`/`OR`/`NOT`.
 - **Edit**: `mcp__cfwf__issue_edit` with `repo`, `issue` and `assignSelf` to assign yourself, or `title` and/or `body` (which replaces the whole body).
 - **Comment**: `mcp__cfwf__comment_add` with `repo`, `issue` and `body`. A posted comment cannot be edited, because no MCP tool covers it: post a short correcting comment instead.
@@ -86,19 +86,15 @@ Every issue title, in any repository, is `prefix: text` or `prefix(name): text`.
 - **Close** with a reason (optional comment first): `mcp__cfwf__issue_close` with `repo`, `issue`, `reason` (`completed` or `not-planned`) and, optionally, `body`. **Reopen**: `mcp__cfwf__issue_reopen` with `repo`, `issue` and, optionally, `body`.
 - **Label history** (when each label was added or removed, and by whom): `mcp__cfwf__label_history` with `repo`, `issue` or `pr`, and, optionally, `label`.
 
-`cfwf issue plan-status` lists who commented after the plan, without the bodies; read the bodies with `mcp__cfwf__issue_view` with `comments` and `since` set to the plan's time.
+`mcp__cfwf__issue_plan_status` lists who commented after the plan, without the bodies; read the bodies with `mcp__cfwf__issue_view` with `comments` and `since` set to the plan's time.
 
 ## Workflow Project Board (MANDATORY)
 
-Every issue raised, in any repository and via any flow (deliverable issues, ad-hoc intake tracking issues, AI-initiated issues, sub-issues), must be added to the "Workflow" GitHub project linked to that repository, immediately after creation. `mcp__cfwf__issue_create` does this itself, as Not Started, so there is nothing more to run. Only for an issue created some other way, add it immediately after creation, and only then:
+Every issue raised, in any repository and via any flow (deliverable issues, ad-hoc intake tracking issues, AI-initiated issues, sub-issues), must be added to the "Workflow" GitHub project linked to that repository, immediately after creation. `mcp__cfwf__issue_create` does this itself, as Not Started, so there is nothing more to run. Only for an issue created some other way, add it immediately after creation, and only then, with `mcp__cfwf__workflow_status_set` with `repo`, `issue` and `status` `Not Started`. It overwrites the status of an item already on the board, so never re-run it on an existing issue to "make sure".
 
-```bash
-cfwf workflow-status --set --repo <owner>/<repo> --issue <number> --status "Not Started"
-```
+Agents never set **Approved**, and `mcp__cfwf__workflow_status_set` refuses that move, because only a human may approve a plan.
 
-`--set` overwrites the status of an item already on the board, so never re-run it on an existing issue to "make sure".
-
-Board updates are best-effort. If the board-setting tool or command is unavailable or denied in the session, skip that board update silently and carry on with the rest of the step. Never treat it as a blocker, never ask a question or add `Blocked` because of it, and never mention it in the final report, because the board only tracks the work and a missed move is corrected by the next step that sets it. This covers only the board write itself: a lifecycle tool that moves the board is still required for its other effects.
+Board updates are best-effort. If the board-setting tool is unavailable or denied in the session, skip that board update silently and carry on with the rest of the step. Never treat it as a blocker, never ask a question or add `Blocked` because of it, and never mention it in the final report, because the board only tracks the work and a missed move is corrected by the next step that sets it. This covers only the board write itself: a lifecycle tool that moves the board is still required for its other effects.
 
 ## Issue Creation Flow (MANDATORY when asked to create or update an issue)
 

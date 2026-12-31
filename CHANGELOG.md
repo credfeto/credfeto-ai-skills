@@ -51,6 +51,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-writer skill defines pattern sweep scope so other problems are recorded, not fixed unasked
 - code-fixer skill defines pattern sweep scope so other problems are recorded, not fixed unasked
 - code-reviewer-subagents skill defines pattern sweep scope so unrelated problems are only recorded
+- issue-plan-approval skill blocks an issue with its question in one call; only humans approve cards
+- code-writer and code-tester skills cover extra fuzz harness cases and waiting on background commands
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -306,6 +308,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - git-commit skill holds agent-raised template issues for human review after a duplicate check
 - git-branch skill runs the baseline check on new branches so existing failures are not misattributed
 - agent-routing skill defines interactive sessions so unattended runs do not wait for a reply
+- pr-sync, github-issue and issue-plan-approval skills use MCP tools, not retired cfwf commands
+- coverage-ratchet, pr-review-loop and ci-debugger skills use MCP board tools, not retired commands
+- Code writer, tester, fixer and reviewer skills no longer use retired cfwf command lines
+- Coverage and .NET skills require Blocked comments to link to the rule's section
+- coverage-ratchet skill proposes an unconfigured mutation tool instead of installing it
+- git-commit skill allows stopping a background command that has overrun the 30-minute deadline
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -691,6 +699,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dotnet-nullable-and-warnings skill says how to fix a vulnerable NuGet dependency
 - code-tester skill: re-read an issue or PR's live state after posting a comment on it
 - instruction-maintenance skill: added numbered-list rules and issue_create board note
+- github-cli-pitfalls and claude-hooks skills allow only cfwf-task-wait on the command line
+- instruction-maintenance skill names the MCP tools for blocking and prioritising template issues
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
@@ -699,6 +709,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Committer agent drops an unsourced rule about committing only what was handed over
 - repo-auditor skill: removed build-dotnet MCP tool rule with no source in its instruction file
 - Skills: ide-mcp-code-analysis no longer mentions DataGrip
+- claude-hooks skill no longer lists the cache-gh-lookups hook
 ### Deployment Changes
 
 <!--

@@ -163,18 +163,18 @@ Switch branches in the existing working directory (`mcp__git__switch`) instead.
 ## `cfwf` Calls Under the Hooks (MANDATORY)
 
 - Run every GitHub operation through the `cfwf` MCP tools (`mcp__cfwf__*`). The `cfwf` command line
-  is retired for agents: the only command-line forms still allowed are
-  `cfwf-task-wait --output <file> --timeout 570` (for background Bash commands only),
-  `cfwf workflow-status --set`/`--check`, `cfwf issue plan-status` and `cfwf pr finalise-dependency`;
-  every other `cfwf <group> <command>` is refused by the hooks. If the `cfwf` MCP server is not
-  connected, or no tool covers the operation, stop and report the gap rather than fall back to a
-  retired command-line form.
-- When running one of those remaining command-line forms, run one `cfwf` command per Bash call, on its own: no `;`, `&&`, `|` or `echo exit=$?` around it.
-  Read its exit code from the tool result. A compound command that contains `cfwf` is refused in
-  unattended runs and stalls the session. When you need several facts about a PR at once, call
-  `mcp__cfwf__pr_status` once instead of several tools. The hooks reject some shell shapes outright, such as
-  `env`/`unset` wrappers, so run `cfwf` directly and scope it with its own flags (for example
-  `--repo <owner>/<repo>`) rather than wrapping it to set or clear a variable.
+  is retired for agents: the only command-line form still allowed is
+  `cfwf-task-wait --output <file> --timeout 570`, for background Bash commands only; every
+  `cfwf <group> <command>` is refused by the hooks. The Workflow board is read and set with
+  `mcp__cfwf__workflow_status_check` and `mcp__cfwf__workflow_status_set`. If the `cfwf` MCP server
+  is not connected, or no tool covers the operation, stop and report the gap rather than fall back
+  to a retired command-line form.
+- When you run `cfwf-task-wait`, run it in its own Bash call: no `;`, `&&`, `|` or `echo exit=$?`
+  around it. Read its exit code from the tool result. A compound command that contains it is refused
+  in unattended runs and stalls the session. When you need several facts about a PR at once, call
+  `mcp__cfwf__pr_status` once instead of several tools. The hooks reject some shell shapes outright,
+  such as `env`/`unset` wrappers, so run `cfwf-task-wait` directly and scope it with its own flags
+  rather than wrapping it to set or clear a variable.
 
 ## Deleting or Renaming Tracked Files (MANDATORY)
 
@@ -395,7 +395,6 @@ that hook rather than at their own position, since they have none:
 | `enforce-ssh-host-and-key` | Any `ssh` call other than exactly `ssh user@host command...` with no flags, and one when no usable key is loaded in the forwarded ssh-agent | `ssh` has a blanket allow entry; the danger is in the destination, not the verb, which a permission-rule prefix pattern cannot scope. Restricts the host to a private-network suffix and requires the agent to hold a working key first, since this container never mounts raw private key files. |
 | `enforce-curl-host` | Any `curl` call outside a closed grammar: only an exact-spelling allowlist of flags (`-fsSL`, `-sf`, `-f`, `-s`, `-S`, `-L`, `-v`, `--fail`, `--silent`, `--show-error`, `--location`, plus `-o`/`--output`, `-w`/`--write-out` and `-m`/`--max-time` with their values) and exactly one literal `http`/`https` URL, whose host is not one of the hosts the managed settings deny through `WebFetch(domain:...)` entries; non-literal words and `{}`/`[]` in the URL (curl globbing) block | `curl` has a blanket allow entry; the danger is in the destination, not the verb, and a permission-rule prefix pattern cannot express "any host except these". |
 | `enforce-background-for-long-running-commands` | `git commit`, `pre-commit` (direct invocation), `pre-commit-check` (this template's wrapper around it), `npm test`, `npm ci`, `npm install`, and `bun test` unless the call sets `run_in_background: true` | See the long-running-commands skill for why none of these have a safe foreground timeout. |
-| `cache-gh-lookups` | Nothing: it never blocks and always exits 0. It runs last in the Bash chain and acts only on a whole command that is exactly `gh api user --jq '.login'`, which it rewrites (allowing it with updated input) into a read of `${XDG_CACHE_HOME:-$HOME/.cache}/orchestrator/global/user.json`, filling that cache on a miss; every other command passes through unchanged | Saves a repeated GitHub API call for the authenticated login. No agent response is needed. |
 | `block-github-mcp-write-tools` | The GitHub MCP tools that write to a repository directly (`create_or_update_file`, `delete_file`, `push_files`, `merge_pull_request` and `update_pull_request_branch`), registered against the `mcp__github__.*` matcher; the message says to use local git commands instead | These tools write through the GitHub API, so their changes never pass through the local git hooks (pre-commit, commit-msg, pre-push) that every commit must pass. The hook fails closed. |
 | `block-config-skills` | The skills that edit Claude Code's own settings, permissions, hooks, keybindings or skill definitions (`update-config`, `fewer-permission-prompts`, `keybindings-help`, `init`, `plugin-authoring` and `skill-creator`), registered against the Skill and SlashCommand matchers; the skill name is normalised before it is compared, and the hook fails closed | A skill can run as a forked agent with its own file-editing tools, so a role never given Edit or Write could still change its own configuration through one. This is a second layer behind the `Skill(...)` deny entries in the managed settings; a human typing the slash command directly is not affected. |
 
