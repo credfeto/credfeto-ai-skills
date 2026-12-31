@@ -314,6 +314,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Coverage and .NET skills require Blocked comments to link to the rule's section
 - coverage-ratchet skill proposes an unconfigured mutation tool instead of installing it
 - git-commit skill allows stopping a background command that has overrun the 30-minute deadline
+- Agents use cfwf MCP tools for plan status and Workflow board, not the retired cfwf CLI
+- Orchestrator agent never sets Approved and checks a human made unexplained GitHub state changes
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
