@@ -9,13 +9,15 @@ on:
   pull_request:
   push:
     branches: [main]
+    # Sort order: alphabetical, ascending, case-insensitive
     paths:
-      - "install"
-      - "ai/skills/install"
-      - "ai/agents/install"
-      - "test/**"
+      - ".github/actions/apply-reconcile-patch/**"
       - ".github/scripts/**"
       - ".github/workflows/test-shell-scripts.yml"
+      - "ai/agents/install"
+      - "ai/skills/install"
+      - "install"
+      - "test/**"
 
 permissions:
   contents: read
@@ -30,6 +32,7 @@ jobs:
   test-shell-scripts:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Sort order: execution order
     steps:
       - name: "Checkout"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,6 +49,11 @@ jobs:
           bats --version
           shellcheck --version
           checkbashisms --version
+
+      # test/apply-reconcile-patch.bats runs the action's script with the runner's preinstalled node.
+      - name: "Check node is installed"
+        shell: bash
+        run: node --version
 
       - name: "Shellcheck"
         shell: bash
