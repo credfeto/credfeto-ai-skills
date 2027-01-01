@@ -3,12 +3,16 @@
 # so Claude Code can discover them as personal skills, or with --system into
 # /etc/claude-code/.claude/skills using sudo so they are managed skills for every user.
 
-die() {
+error() {
     if [ -t 2 ]; then
         printf '\n\033[31m✗\033[0m %s\n' "$*" >&2
     else
         printf '\n✗ %s\n' "$*" >&2
     fi
+}
+
+die() {
+    error "$*"
     exit 1
 }
 
@@ -88,8 +92,29 @@ fi
 
 NEW_MANIFEST="${MANIFEST}.new"
 MANIFEST_DRAFT=""
+PREVIOUS_MANIFEST=""
+RUN_COMPLETE=""
 WORK_DIR=""
 target_dir=""
+
+# sudo does not raise the privilege of a shell redirection, so the draft is built where this user can write.
+write_manifest() {
+    run cp "${MANIFEST_DRAFT}" "${NEW_MANIFEST}" || return 1
+    make_world_readable a+r "${NEW_MANIFEST}" || return 1
+    run mv "${NEW_MANIFEST}" "${MANIFEST}"
+}
+
+# Skills a failed run already installed must be recorded, or none would be removed once their source is gone.
+# The previous names are kept too, because a failed run may not have reinstalled or removed them yet.
+# A run that installed nothing leaves the previous record as it was, which also covers a failed read of it.
+record_partial_install() {
+    [ -z "${RUN_COMPLETE}" ] && [ -s "${MANIFEST_DRAFT}" ] || return 0
+    for previous_name in ${PREVIOUS_MANIFEST}; do
+        grep -Fqx -- "${previous_name}" "${MANIFEST_DRAFT}" && continue
+        printf '%s\n' "${previous_name}" >> "${MANIFEST_DRAFT}" || return 1
+    done
+    write_manifest
+}
 
 # The previous copy is only deleted once it is known to be put back, so a failed restore never loses it.
 restore_interrupted_install() {
@@ -102,20 +127,14 @@ restore_interrupted_install() {
 
 cleanup() {
     restore_interrupted_install
+    record_partial_install || error "could not record the skills installed so far in ${MANIFEST}"
     [ -z "${MANIFEST_DRAFT}" ] || rm -f "${MANIFEST_DRAFT}"
 }
 
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
-# sudo does not raise the privilege of a shell redirection, so the system manifest is built where this user can write.
-if [ -n "${SYSTEM}" ]; then
-    MANIFEST_DRAFT=$(mktemp) || die "could not create a temporary manifest"
-else
-    MANIFEST_DRAFT="${NEW_MANIFEST}"
-fi
-
-PREVIOUS_MANIFEST=""
+MANIFEST_DRAFT=$(mktemp) || die "could not create a temporary manifest"
 
 # A failed read must stop the run, or stale skills would be kept and then dropped from the new manifest.
 # The test runs through sudo because this user may not be able to see inside a locked-down managed root.
@@ -150,10 +169,9 @@ for skill_dir in "${SKILLS_SOURCE_DIR}"/*/; do
         run mv "${target_dir}" "${WORK_DIR}/old" || die "could not move aside existing ${target_dir}"
     fi
     run mv "${WORK_DIR}/new" "${target_dir}" || die "could not move ${skill_name} into ${target_dir}"
+    printf '%s\n' "${skill_name}" >> "${MANIFEST_DRAFT}" || die "could not write ${MANIFEST_DRAFT}"
     run rm -rf "${WORK_DIR}" || die "could not remove ${WORK_DIR}"
     WORK_DIR=""
-
-    printf '%s\n' "${skill_name}" >> "${MANIFEST_DRAFT}" || die "could not write ${MANIFEST_DRAFT}"
 
     INSTALLED=$((INSTALLED + 1))
 done
@@ -168,12 +186,8 @@ for previous_name in ${PREVIOUS_MANIFEST}; do
     run rm -rf "${TARGET_ROOT}/credfeto-${previous_name}" || die "could not remove credfeto-${previous_name}"
 done
 
-if [ -n "${SYSTEM}" ]; then
-    run cp "${MANIFEST_DRAFT}" "${NEW_MANIFEST}" || die "could not write ${NEW_MANIFEST}"
-    make_world_readable a+r "${NEW_MANIFEST}" || die "could not make ${NEW_MANIFEST} world-readable"
-fi
-
-# Replaced only after a complete run, so a failed run keeps the previous record.
-run mv "${NEW_MANIFEST}" "${MANIFEST}" || die "could not update ${MANIFEST}"
+# A complete run records exactly what it installed, so the stale skills it removed are dropped.
+write_manifest || die "could not update ${MANIFEST}"
+RUN_COMPLETE="yes"
 
 success "Installed ${INSTALLED} skill(s) to ${TARGET_ROOT}"
