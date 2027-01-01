@@ -349,6 +349,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-writer skill: run a .NET fuzz harness only when a local instruction or work item asks for it
 - code-review skill: report committed secret files and why no base ref was usable
 - issue-plan-approval skill: check live state before asking and record later prompts on the issue
+- Orchestrator agent names /code-review in the analyser conflict rule, as its sources do
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
