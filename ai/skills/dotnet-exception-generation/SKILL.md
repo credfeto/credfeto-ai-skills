@@ -30,6 +30,7 @@ Use `Credfeto.Exceptions.SourceGenerator` to define exception types; it generate
 - Before searching for or adding the package, check which sources are actually configured: `dotnet nuget list source`. Use those sources for lookups rather than assuming nuget.org, since they may include a private feed, proxy, or mirror.
 - Look up the available versions with the `package_versions` tool of the `build-dotnet` MCP server, which queries the configured sources; the raw `dotnet package search` command is denied in the agent container.
 - Never fetch nuget.org URLs (`curl`, `WebFetch` or any HTTP call to `api.nuget.org`) and never pass `--source` pointing at nuget.org, because that skips the configured feeds: packages that exist only on the private feed look missing, and the versions shown may not be the ones restore can use.
+- If no `build-dotnet` tools are available in a role that is granted them, the server failed to start or connect: stop the task, comment on the issue or PR that the `build-dotnet` MCP server is not connected, and add `Blocked`. Never work around it with a raw command or a script that runs one.
 
 ## Converting Existing Hand-Written Exceptions
 

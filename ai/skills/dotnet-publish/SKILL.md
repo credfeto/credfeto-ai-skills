@@ -7,7 +7,7 @@ description: Enable trimming and AOT publishing on .NET executable projects in t
 
 When working on a .NET project that produces a publishable executable (`OutputType=Exe` or `OutputType=WinExe`), follow these steps **in order**.
 
-Verify builds with the `build` tool of the `build-dotnet` MCP server; the raw `dotnet build` command is denied in the agent container. `dotnet publish` has no MCP tool and stays available.
+Verify builds with the `build` tool of the `build-dotnet` MCP server; the raw `dotnet build` command is denied in the agent container. `dotnet publish` has no MCP tool and stays available. A role that is not granted the `build-dotnet` tools hands the build to a role that has them. If a role that is granted them has none, the server failed to start or connect: stop, comment on the issue or PR that the `build-dotnet` MCP server is not connected, and add `Blocked`; never work around it with a raw command or a script that runs one.
 
 ## 1. Enable Trimming First
 

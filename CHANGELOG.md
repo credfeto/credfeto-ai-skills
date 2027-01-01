@@ -316,6 +316,17 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - git-commit skill allows stopping a background command that has overrun the 30-minute deadline
 - Agents use cfwf MCP tools for plan status and Workflow board, not the retired cfwf CLI
 - Orchestrator agent never sets Approved and checks a human made unexplained GitHub state changes
+- Six .NET skills now say what to do without the build tools, so agents do not use denied commands
+- Health-check skill now says how the 30-minute limit is enforced, so stuck commands get reported
+- npm-packages skill: fix bugs that block CI as part of the work and leave later issues unassigned
+- Pattern sweep cleanup skill now checks for an existing issue first, avoiding duplicate issues
+- Plan approval skill now raises human actions in the NEEDS YOU block, so they are not missed
+- Review-loop skill: correct coverage file and CI result rules, so checks are not misreported
+- Reviewer, writer, tester and fixer skills now check live state before asking or reporting
+- Code-fixer skill marks a missing build server as environmental, so the block can clear itself
+- CI debugger skill no longer waits for checks after a push, so sessions are not held up
+- Hooks skill now requires plain ASCII in Bash text, so commands are not rejected
+- Instruction upkeep skill now says not to file duplicate issues for the same rule gap
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

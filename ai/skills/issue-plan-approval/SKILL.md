@@ -72,7 +72,7 @@ mcp__cfwf__issue_post_plan  repo: <owner/repo>  issue: <number>  body: <the plan
 
 The body must contain a line that is exactly `## Implementation Plan`. A refusal writes nothing, and the result names the rule it broke: fix the body, or report the refusal, rather than posting the plan another way.
 
-In an interactive session, also raise the pending approval and any open `Q` questions in chat, in the NEEDS YOU block at the top of the reply; the plan is still posted and `Blocked` still added as above, because the plan comment is the record approval is judged against.
+In an interactive session, also raise the pending approval and any open `Q` questions in chat, in the NEEDS YOU block at the top of the reply; the plan is still posted and `Blocked` still added as above, because the plan comment is the record approval is judged against. Wherever the human is still the one who has to act (an approval, an answer, a manual step), raise it in that NEEDS YOU block at the top of the reply, not only at the end of each status update.
 
 When asking a question in an issue comment and waiting for an answer before continuing, post the question and add `Blocked` in one call, `mcp__cfwf__issue_block` (`repo`, `issue`, `body`), which leaves the board as it is. In an interactive session, ask in chat first and post the question this way only if it is still unanswered when the session would otherwise stop; an unattended run posts it and adds `Blocked` straight away.
 

@@ -321,6 +321,13 @@ This applies to every tool (`npm`, `dotnet`, `bun`, `pip`, `git` and so on), not
 - A tool-specific directory option (such as `npm --prefix <dir>`) is allowed only
   where that tool's own instructions say so, and only for a directory inside the allowed roots.
 
+## Text Passed Through Bash (MANDATORY)
+
+Text passed through Bash (a commit message, or text written to a file for another tool) must be plain
+ASCII only, because the `reject-obfuscated-commands` hook rejects any command containing non-ASCII
+bytes. Pass multi-line text on stdin with a HEREDOC, or write it to a file first, so real newline
+characters are embedded.
+
 ## Prefer Glob Over find for Simple File Listing (MANDATORY)
 
 Use the `Glob` tool, not `find`, to list files matching a name/path pattern inside the workspace - it

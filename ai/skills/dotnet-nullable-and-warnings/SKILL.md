@@ -35,3 +35,11 @@ Restore errors `NU1603` and `NU1605` are dependency problems in the repository, 
   - Comment on the PR naming the missing package version (`<Dep> A`) for `NU1603`, or the vulnerable package version and its advisory for `NU1901` to `NU1904`, and the update made, so a reviewer can see why a package changed.
 - `NU1605` (`Detected package downgrade: <Dep> from <newer> to <older>`): a direct reference to `<Dep>` is lower than the version a dependency now needs. Raise the direct reference to `<newer>`. A direct reference to a package that is also a transitive dependency (such as `System.Security.Cryptography.Pkcs`) is usually a security pin over a vulnerable transitive version: raise it, never remove it, because removing it brings the vulnerable version back.
 - After the fix, run the `restore` and `build` tools of the `build-dotnet` MCP server again and confirm the error or warning is gone and no new `NU1901` to `NU1904` warning appears.
+
+### Package Lookups and Build Tools (MANDATORY)
+
+- Never modify `nuget.config`; it is managed by the repo owner, not by AI.
+- Before searching for or adding a package, check which sources are actually configured (`dotnet nuget list source`) and use those rather than assuming nuget.org, since they may include a private feed, proxy, or mirror.
+- Look up a package's available versions with the `package_versions` tool of the `build-dotnet` MCP server, which queries the configured sources. Ask for pre-release versions only when the task explicitly needs a pre-release.
+- Never fetch nuget.org URLs (`curl`, `WebFetch` or any HTTP call to `api.nuget.org`) and never pass `--source` pointing at nuget.org, because that skips the configured feeds.
+- The raw `dotnet package search`, `dotnet restore` and `dotnet build` commands are denied in the agent container. A role that is not granted the `build-dotnet` tools hands the build to a role that has them. If no `build-dotnet` tools are available in a role that is granted them, the server failed to start or connect: stop the task, comment on the issue or PR that the `build-dotnet` MCP server is not connected, and add `Blocked`. Never work around it with a raw command or a script that runs one.
