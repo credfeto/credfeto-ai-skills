@@ -734,6 +734,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dependency-updater skill: check current state before asking or reporting a wait on the user
 - Skill registry: add missing source files for five skills
 - PR review loop Phase B runs credfeto-code-review instead of built-in /code-review - #123
+- security-review skill: tool fallbacks, chunked patch reads, empty-result rule, LS dropped - #117
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

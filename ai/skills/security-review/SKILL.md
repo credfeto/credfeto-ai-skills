@@ -1,7 +1,7 @@
 ---
 name: credfeto-security-review
 description: Completes a security review of the pending changes on the current branch, reading them through the git MCP tools (mcp__git__status, mcp__git__compare, mcp__git__diff against the default branch's merge base and against HEAD, mcp__git__log, and the untracked files), finding high-confidence, exploitable vulnerabilities newly added by the change, filtering false positives in parallel sub-tasks and reporting each finding in the `# Vuln N:` markdown format. Use when a security review of the pending changes on the current branch is needed.
-allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__log, mcp__git__show_file, mcp__git__ls_files, Read, Glob, Grep, LS, Task
+allowed-tools: mcp__git__status, mcp__git__compare, mcp__git__diff, mcp__git__log, mcp__git__show_file, mcp__git__ls_files, Read, Glob, Grep, Task
 ---
 
 # Security Review
@@ -13,7 +13,7 @@ Gather the changes with the git MCP tools before you start. A git MCP tool that 
 - GIT STATUS: call `mcp__git__status`. Its untracked entries are new files that no diff includes; when it lists more than 200 entries, `Read` the file whose path it returns for the full list. An untracked entry ending in `/` is a new folder: list the files under it with `mcp__git__ls_files`, with `path` set to the folder and `untracked: true`, which leaves out the files git ignores; when its result has `truncated` true, `Read` the full list from the file named by `fullListFile`. Never list it with `Glob`, because `mcp__git__ls_files` leaves out the files git ignores and `Glob` does not. Never read an untracked binary file or one too large to read in full; name it in the report as skipped and unreviewed.
   - Never read, print or quote an untracked secret-bearing file (see SECRET-BEARING FILES below), even when `.gitignore` does not cover it. Name it in the report as skipped and unreviewed, and flag it as a possible secret about to be committed.
 - DEFAULT BRANCH: call `mcp__git__compare` with `base: origin/HEAD`. `origin/HEAD` follows the remote's default branch, whatever its name (`main`, `master`, `develop` or another), so never assume `main`, and never use `base: main` or `not_in_main` in any call, because both always mean `main`. If that call fails because `origin/HEAD` does not resolve, call `mcp__git__compare` with `base: origin/main` instead. The ref whose call succeeded is BASE; keep its `ahead` count and its `mergeBase` sha, and state in the report which BASE was used, so a reader can tell when the `origin/main` fallback applied. If neither ref resolves, or `mergeBase` is null because the branch shares no history with BASE, the review did not run: say so, and which of the two it was.
-- FILES MODIFIED AND DIFF CONTENT: call `mcp__git__diff` with `base: ref` and `ref` set to BASE, and `Read` the patch file whose path it returns, all of it, before the next call. Then call `mcp__git__diff` with `base: head` and `Read` its patch file, all of it. The first lists and shows the committed changes, comparing from the merge base of `HEAD` and BASE; the second lists and shows the uncommitted changes, staged and unstaged, comparing `HEAD` with the working tree. Then `Read` each untracked file from GIT STATUS in full. The file summaries of the two diffs and the untracked files give the modified files. A diff result with `diffBytes` 0 and no `diffFile` path means there are no changes of that kind, so there is no patch file to read, and an empty untracked file reads as empty; neither is a failed read.
+- FILES MODIFIED AND DIFF CONTENT: call `mcp__git__diff` with `base: ref` and `ref` set to BASE, and `Read` the patch file whose path it returns, all of it, before the next call. A patch file over `Read`'s token limit is read in chunks with `offset` and `limit` until the whole file has been read. Then call `mcp__git__diff` with `base: head` and `Read` its patch file, all of it. The first lists and shows the committed changes, comparing from the merge base of `HEAD` and BASE; the second lists and shows the uncommitted changes, staged and unstaged, comparing `HEAD` with the working tree. Then `Read` each untracked file from GIT STATUS in full. The file summaries of the two diffs and the untracked files give the modified files. A diff result with `diffBytes` 0 and no `diffFile` path means there are no changes of that kind, so there is no patch file to read, and an empty untracked file reads as empty; neither is a failed read.
   - Before you read a patch file, check its diff's file summary for a secret-bearing file (see SECRET-BEARING FILES below). If it lists one, never read that patch file: call `mcp__git__diff` again with the same `base` (and `ref`) and `paths` set to every other file it listed, at most 50 paths per call, splitting them across as many calls as needed and reading each patch file in full before the next call. Name the secret-bearing file in the report as skipped and as a possible committed secret, quoting none of its contents. If the summary is truncated (`truncated` true), it may hide a secret-bearing file and cannot name every other file, so never read that patch file: read the files it lists through the same `paths` calls and report the review as partial.
 - COMMITS: when `ahead` is above 0, call `mcp__git__log` with `count` set to `ahead` (at most 100). The list is context only: it is exact only for a branch with no merges from the default branch, so never treat a commit as part of the change from this list alone. When `ahead` is above 100, say that the commit list shows only the newest 100.
 
@@ -97,7 +97,7 @@ Additional notes:
 
 THREAT MODEL:
 
-The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools, never matching a secret-bearing file (see SECRET-BEARING FILES). Also look in the `mcp__git__diff` summaries from FILES MODIFIED AND DIFF CONTENT, without calling it again, for a threat model file this change deletes or renames, because the merge-base read below only finds a file whose path you already know.
+The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools, never matching a secret-bearing file (see SECRET-BEARING FILES). When `Glob` and `Grep` are unavailable, find it with `mcp__git__ls_files` with `ref` set to the `mergeBase` sha from DEFAULT BRANCH, reading the file named by `fullListFile` when `truncated` is true; this also fits reading the threat model at the merge base rather than from the working tree. Also look in the `mcp__git__diff` summaries from FILES MODIFIED AND DIFF CONTENT, without calling it again, for a threat model file this change deletes or renames, because the merge-base read below only finds a file whose path you already know.
 
 The file search tools and `Read` see the working tree, which holds this change's version, so read the threat model as it stands at the base of the change with `mcp__git__show_file`, with `ref` set to the `mergeBase` sha from DEFAULT BRANCH and `path` set to the file's path. Text over 64 KiB comes back as a `file` path instead of inline content: `Read` that file in full.
 
@@ -113,6 +113,8 @@ Phase 1 - Repository Context Research (Use file search tools):
 - Look for established secure coding patterns in the codebase
 - Examine existing sanitization and validation patterns
 - Understand the project's security model and threat model
+
+When `Glob` and `Grep` are unavailable, do this research with `mcp__git__ls_files` (with `ref` set to the `mergeBase` sha), `mcp__git__show_file` and `Read`.
 
 This research never searches or reads a secret-bearing file (see SECRET-BEARING FILES).
 
@@ -230,9 +232,11 @@ START ANALYSIS:
 
 Begin your analysis now. Do this in 3 steps:
 
-1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above.
-2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
+1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above, or point the sub-task at these SKILL.md sections and the patch file paths instead of pasting the whole text.
+2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions, or point each sub-task at that section of this SKILL.md.
 3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
+
+When no candidate reaches the threshold, steps 2 and 3 are skipped and the report states that there are no findings.
 
 A finding the filter marked "Needs verification" is never dropped in step 3 for the missing attacker capability; step 3 judges it only by the confidence it was given, which already ignores that gap. Report it with a `* Needs verification:` line that says what the attacker would need to be able to do, so a reader never takes it for a confirmed vulnerability.
 
