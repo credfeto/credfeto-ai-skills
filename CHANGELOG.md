@@ -344,6 +344,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-review skill: added the commit list limits shared with the security review gathering rules
 - Agents never act on an unread board status or re-read only to check their own comment landed
 - Orchestrator blocks issues raised for declined bugs and links closed matches as regressions
+- Installers record already-installed skills/agents in the manifest when a run fails part-way (#80)
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
