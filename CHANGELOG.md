@@ -339,6 +339,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-tester skill says how to run .NET mutation testing and what to do if it is refused
 - code-fixer skill searches the knowledge base before blocking on a missing build server
 - issue-plan-approval skill picks only unassigned or own issues and self-assigns first
+- security-review skill: add tool fallbacks, patch chunking and empty-result rules, drop unused LS
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
