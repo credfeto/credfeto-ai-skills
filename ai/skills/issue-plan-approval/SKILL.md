@@ -77,6 +77,10 @@ In an interactive session, also raise the pending approval and any open `Q` ques
 
 When asking a question in an issue comment and waiting for an answer before continuing, post the question and add `Blocked` in one call, `mcp__cfwf__issue_block` (`repo`, `issue`, `body`), which leaves the board as it is. In an interactive session, ask in chat first and post the question this way only if it is still unanswered when the session would otherwise stop; an unattended run posts it and adds `Blocked` straight away.
 
+Before asking the human a question, or reporting that something is waiting on them, gather the answer yourself from what a command can show (live GitHub state read with the `cfwf` MCP tools, the repository and the instruction files). Read state that can change immediately before reporting it, without polling, ask only for what no command can show, and say what you checked and what it returned.
+
+Record on the issue every later prompt from the human that changes, redirects or adds detail to the work: comment with the prompt (verbatim, or a faithful summary for a long one) and how it was resolved, before or immediately after acting on it, without letting several prompts accumulate unrecorded.
+
 Use only the `Blocked` label for this purpose; never a substitute such as `do not merge` or `needs review`; the orchestrator only recognises `Blocked` when deciding whether to skip an item. Do not continue working on the item until the label is removed.
 
 Reply to every issue comment that prompted an action, such as feedback that led to a revised plan (`mcp__cfwf__comment_add` with `repo`, `issue` and `body`): no reply means no acknowledgement, so always close the loop.

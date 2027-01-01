@@ -344,6 +344,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-review skill: added the commit list limits shared with the security review gathering rules
 - Agents never act on an unread board status or re-read only to check their own comment landed
 - Orchestrator blocks issues raised for declined bugs and links closed matches as regressions
+- repo-auditor skill: re-check an issue or PR after commenting and act on any human approval or answer
+- pre-work-healthcheck skill: state what a bot-created PR title and body must contain on takeover
+- code-writer skill: run a .NET fuzz harness only when a local instruction or work item asks for it
+- code-review skill: report committed secret files and why no base ref was usable
+- issue-plan-approval skill: check live state before asking and record later prompts on the issue
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -740,6 +745,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - PR review loop Phase B runs credfeto-code-review instead of built-in /code-review - #123
 - security-review skill: tool fallbacks, chunked patch reads, empty-result rule, LS dropped - #117
 - Agents preload git, tool-preference and hook skills; Orchestrator and lenses tool-preferences - #92
+- PR review loop Phase B runs /code-review --comment again, matching the role instructions
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
