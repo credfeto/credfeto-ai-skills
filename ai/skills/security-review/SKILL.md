@@ -97,7 +97,7 @@ Additional notes:
 
 THREAT MODEL:
 
-The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools, never matching a secret-bearing file (see SECRET-BEARING FILES). When `Glob` and `Grep` are unavailable, find it with `mcp__git__ls_files` with `ref` set to the `mergeBase` sha from DEFAULT BRANCH, reading the file named by `fullListFile` when `truncated` is true; this also fits reading the threat model at the merge base rather than from the working tree. Also look in the `mcp__git__diff` summaries from FILES MODIFIED AND DIFF CONTENT, without calling it again, for a threat model file this change deletes or renames, because the merge-base read below only finds a file whose path you already know.
+The repository's threat model file, when one exists, is strong guidance on where to look first, which candidates to drop and how to validate a candidate. Search for it with the file search tools, never matching a secret-bearing file (see SECRET-BEARING FILES). Also look in the `mcp__git__diff` summaries from FILES MODIFIED AND DIFF CONTENT, without calling it again, for a threat model file this change deletes or renames, because the merge-base read below only finds a file whose path you already know.
 
 The file search tools and `Read` see the working tree, which holds this change's version, so read the threat model as it stands at the base of the change with `mcp__git__show_file`, with `ref` set to the `mergeBase` sha from DEFAULT BRANCH and `path` set to the file's path. Text over 64 KiB comes back as a `file` path instead of inline content: `Read` that file in full.
 
@@ -113,8 +113,6 @@ Phase 1 - Repository Context Research (Use file search tools):
 - Look for established secure coding patterns in the codebase
 - Examine existing sanitization and validation patterns
 - Understand the project's security model and threat model
-
-When `Glob` and `Grep` are unavailable, do this research with `mcp__git__ls_files` (with `ref` set to the `mergeBase` sha), `mcp__git__show_file` and `Read`.
 
 This research never searches or reads a secret-bearing file (see SECRET-BEARING FILES).
 
@@ -232,11 +230,9 @@ START ANALYSIS:
 
 Begin your analysis now. Do this in 3 steps:
 
-1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above, or point the sub-task at these SKILL.md sections and the patch file paths instead of pasting the whole text.
-2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions, or point each sub-task at that section of this SKILL.md.
+1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above.
+2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
 3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
-
-When no candidate reaches the threshold, steps 2 and 3 are skipped and the report states that there are no findings.
 
 A finding the filter marked "Needs verification" is never dropped in step 3 for the missing attacker capability; step 3 judges it only by the confidence it was given, which already ignores that gap. Report it with a `* Needs verification:` line that says what the attacker would need to be able to do, so a reader never takes it for a confirmed vulnerability.
 
