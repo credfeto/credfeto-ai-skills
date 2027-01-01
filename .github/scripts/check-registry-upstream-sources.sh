@@ -62,7 +62,6 @@ annotate_file_error() {
 
 registry_file="ai/local/skills.instructions.md"
 rules_file="ai/local/upstream-sources.instructions.md"
-rules_pointer="ai/local/upstream-sources.instructions.md"
 
 # A missing file must fail rather than read as a registry or rules file that names nothing.
 [ -f "${registry_file}" ] || die "Could not find ${registry_file}"
@@ -182,8 +181,8 @@ while IFS= read -r skill; do
         skill_failed=1
     fi
 
-    if [ -s "${row_files}" ] && ! printf '%s\n' "${row_sources}" | backticked_paths | grep -Fxq -- "${rules_pointer}"; then
-        annotate_file_error "${registry_file}" "The ${skill} row in ${registry_file} names ai/upstream files but not ${rules_pointer}, which holds their adaptation rules"
+    if [ -s "${row_files}" ] && ! printf '%s\n' "${row_sources}" | backticked_paths | grep -Fxq -- "${rules_file}"; then
+        annotate_file_error "${registry_file}" "The ${skill} row in ${registry_file} names ai/upstream files but not ${rules_file}, which holds their adaptation rules"
         skill_failed=1
     fi
 
