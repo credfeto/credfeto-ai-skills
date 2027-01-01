@@ -22,7 +22,9 @@
 #     edit ai/upstream, so upstream text reaches a skill only after review.
 #   - skills-agent runs the skills agent and uploads its changes as a patch.
 #   - skills-apply validates that patch, applies it, runs the skill guards and
-#     pushes.
+#     pushes. One guard, .github/scripts/check-registry-upstream-sources.sh,
+#     fails unless every skill registry row names the same ai/upstream files
+#     as that skill's section in ai/local/upstream-sources.instructions.md.
 #   - agents-agent and agents-apply do the same for agents, starting from the
 #     commit skills-apply pushed, so agents are always reconciled against that
 #     run's skills.
@@ -260,6 +262,7 @@ on:
       - ".github/actions/check-agents/**"
       - ".github/scripts/check-no-shell-git.sh"
       - ".github/scripts/check-reconciled-names.sh"
+      - ".github/scripts/check-registry-upstream-sources.sh"
       - ".github/scripts/check-stale-markers.sh"
       - ".github/scripts/sync-upstream-sources.sh"
       - "ai/agents/config.yaml"
@@ -767,6 +770,12 @@ jobs:
       - name: "Check skills run no shell commands or raw git"
         shell: bash
         run: sh .github/scripts/check-no-shell-git.sh ai/skills
+
+      # Read from .github, which the patch cannot change, so an edited registry row cannot name an ai/upstream file
+      # that the protected rules in ai/local/upstream-sources.instructions.md do not cover.
+      - name: "Check registry upstream sources match the protected rules"
+        shell: bash
+        run: sh .github/scripts/check-registry-upstream-sources.sh
 
       - name: "Setup AI reconcile tools"
         uses: ./.github/actions/setup-ai-reconcile
