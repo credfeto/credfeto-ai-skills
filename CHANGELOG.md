@@ -327,6 +327,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - CI debugger skill no longer waits for checks after a push, so sessions are not held up
 - Hooks skill now requires plain ASCII in Bash text, so commands are not rejected
 - Instruction upkeep skill now says not to file duplicate issues for the same rule gap
+- Orchestrator agent now requires the branch to be pushed before the session ends
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
