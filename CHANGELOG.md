@@ -329,6 +329,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Instruction upkeep skill now says not to file duplicate issues for the same rule gap
 - Orchestrator agent now requires the branch to be pushed before the session ends
 - Upstream sync replaces em and en dashes with hyphens, so vendored files stay dash-free
+- human-communication skill: limit the placeholder URL rule to examples in instruction files
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -716,6 +717,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - instruction-maintenance skill: added numbered-list rules and issue_create board note
 - github-cli-pitfalls and claude-hooks skills allow only cfwf-task-wait on the command line
 - instruction-maintenance skill names the MCP tools for blocking and prioritising template issues
+- codegraph skill: state how to load a deferred codegraph_explore tool through tool search
+- dotnet-nullable-and-warnings skill: version lookups cover global.json SDKs and default to releases
+- Code writer, tester and reviewer skills: handle a disconnected build-dotnet MCP server
+- coverage-ratchet skill: include the Stryker.NET rules for the whole-repo mutation run
+- dependency-updater skill: check current state before asking or reporting a wait on the user
+- Skill registry: add missing source files for five skills
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill

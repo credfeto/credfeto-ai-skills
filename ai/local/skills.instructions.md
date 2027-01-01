@@ -89,11 +89,11 @@ A pull request that changes the `ai/skills/<skill>/SKILL.md` of a skill with a `
 | [long-running-commands](../skills/long-running-commands/SKILL.md) | `credfeto-long-running-commands` | `task-workflow.instructions.md`, `claude-hooks.instructions.md`, `agent-roles.instructions.md`, `github-cli.instructions.md` |
 | [numbering-conventions](../skills/numbering-conventions/SKILL.md) | `credfeto-numbering-conventions` | `task-workflow.instructions.md` |
 | [agent-routing](../skills/agent-routing/SKILL.md) | `credfeto-agent-routing` | `task-workflow.instructions.md`, `agent-roles.instructions.md` |
-| [issue-plan-approval](../skills/issue-plan-approval/SKILL.md) | `credfeto-issue-plan-approval` | `agent-roles.instructions.md` |
+| [issue-plan-approval](../skills/issue-plan-approval/SKILL.md) | `credfeto-issue-plan-approval` | `agent-roles.instructions.md`, `task-workflow.instructions.md` |
 | [pr-review-loop](../skills/pr-review-loop/SKILL.md) | `credfeto-pr-review-loop` | `agent-roles.instructions.md`, `coverage-ratchet.instructions.md`, `code-quality.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md` |
-| [code-reviewer-subagents](../skills/code-reviewer-subagents/SKILL.md) | `credfeto-code-reviewer-subagents` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md`, `code-quality.instructions.md` |
-| [code-writer](../skills/code-writer/SKILL.md) | `credfeto-code-writer` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md` |
-| [code-tester](../skills/code-tester/SKILL.md) | `credfeto-code-tester` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md` |
+| [code-reviewer-subagents](../skills/code-reviewer-subagents/SKILL.md) | `credfeto-code-reviewer-subagents` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md`, `code-quality.instructions.md`, `dotnet.instructions.md` |
+| [code-writer](../skills/code-writer/SKILL.md) | `credfeto-code-writer` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `dotnet.instructions.md` |
+| [code-tester](../skills/code-tester/SKILL.md) | `credfeto-code-tester` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `dotnet.instructions.md` |
 | [code-fixer](../skills/code-fixer/SKILL.md) | `credfeto-code-fixer` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md`, `code-quality.instructions.md`, `git-rebasing.instructions.md` |
 | [repo-auditor](../skills/repo-auditor/SKILL.md) | `credfeto-repo-auditor` | `agent-roles.instructions.md`, `code-quality.instructions.md` |
 | [ci-debugger](../skills/ci-debugger/SKILL.md) | `credfeto-ci-debugger` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `git-commits.instructions.md` |
@@ -110,7 +110,7 @@ A pull request that changes the `ai/skills/<skill>/SKILL.md` of a skill with a `
 | [human-communication](../skills/human-communication/SKILL.md) | `credfeto-human-communication` | `communication.instructions.md` |
 | [ide-mcp-code-analysis](../skills/ide-mcp-code-analysis/SKILL.md) | `credfeto-ide-mcp-code-analysis` | `code-quality.instructions.md` |
 | [sarif-summary-findings](../skills/sarif-summary-findings/SKILL.md) | `credfeto-sarif-summary-findings` | `code-quality.instructions.md`, `analyzer-conflicts.instructions.md`, `git.instructions.md`, `git.examples.md` |
-| [codegraph](../skills/codegraph/SKILL.md) | `credfeto-codegraph` | `codegraph.instructions.md` |
+| [codegraph](../skills/codegraph/SKILL.md) | `credfeto-codegraph` | `codegraph.instructions.md`, `tool-preferences.instructions.md` |
 | [cloudformation](../skills/cloudformation/SKILL.md) | `credfeto-cloudformation` | `cloudformation.instructions.md` |
 | [security-review](../skills/security-review/SKILL.md) | `credfeto-security-review` | `ai/local/upstream-sources.instructions.md`, `ai/global/tool-preferences.instructions.md`, `ai/upstream/anthropics-claude-code-security-review/commands/security-review.md`, `ai/upstream/cloudflare-security-audit-skill/skills/security-audit/DIFF-REVIEW.md`, `ai/upstream/agamm-claude-code-owasp/skills/owasp-security/SKILL.md`, `ai/upstream/getsentry-skills/skills/security-review/SKILL.md` |
 | [instruction-maintenance](../skills/instruction-maintenance/SKILL.md) | `credfeto-instruction-maintenance` | `.ai-instructions`, `index.md`, `ai/local/index.md`, `learnings.instructions.md`, `learnings.examples.md`, `task-workflow.instructions.md`, `git.instructions.md`, `git.examples.md`, `github-cli.instructions.md` |
