@@ -190,7 +190,19 @@ fail_git_on() {
 }
 
 @test "a clean file is copied unchanged, keeping non-ASCII text, inner blank lines and leading whitespace" {
-    assert_normalised '\n---\n  indented\n\n\ncaf\303\251 \342\200\224 end\n' '\n---\n  indented\n\n\ncaf\303\251 \342\200\224 end\n'
+    assert_normalised '\n---\n  indented\n\n\ncaf\303\251 \342\200\231 \342\206\222 end\n' '\n---\n  indented\n\n\ncaf\303\251 \342\200\231 \342\206\222 end\n'
+}
+
+@test "em dashes and en dashes become plain hyphens, keeping the text around them" {
+    assert_normalised 'a \342\200\224 b\n1\342\200\2233\n\342\200\224\342\200\223\n' 'a - b\n1-3\n--\n'
+}
+
+@test "a dash at a line end becomes a hyphen and trailing whitespace after it is still stripped" {
+    assert_normalised 'end \342\200\224  \r\nnext \342\200\223\n' 'end -\nnext -\n'
+}
+
+@test "other characters that share the dashes' leading bytes pass through unchanged" {
+    assert_normalised '\342\200\222 \342\200\225 \342\200\230\n' '\342\200\222 \342\200\225 \342\200\230\n'
 }
 
 @test "trailing spaces and tabs are stripped from every line, and whitespace-only lines become empty" {
@@ -219,7 +231,7 @@ fail_git_on() {
 }
 
 @test "a normalised file is unchanged by a second sync" {
-    assert_normalised 'a \r\nb\n\n' 'a\nb\n'
+    assert_normalised 'a \r\nb \342\200\224 c\n\n' 'a\nb - c\n'
     cp "${DEST}/owner-repo/file.md" "${FAKE_UPSTREAM}/owner/repo/${ONE}/file.md"
 
     run sh "${SCRIPT}" "${MANIFEST}" "${DEST}"

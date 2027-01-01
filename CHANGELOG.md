@@ -328,6 +328,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Hooks skill now requires plain ASCII in Bash text, so commands are not rejected
 - Instruction upkeep skill now says not to file duplicate issues for the same rule gap
 - Orchestrator agent now requires the branch to be pushed before the session ends
+- Upstream sync replaces em and en dashes with hyphens, so vendored files stay dash-free
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
