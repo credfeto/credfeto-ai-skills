@@ -113,6 +113,7 @@ A pull request that changes the `ai/skills/<skill>/SKILL.md` of a skill with a `
 | [codegraph](../skills/codegraph/SKILL.md) | `credfeto-codegraph` | `codegraph.instructions.md`, `tool-preferences.instructions.md` |
 | [cloudformation](../skills/cloudformation/SKILL.md) | `credfeto-cloudformation` | `cloudformation.instructions.md` |
 | [security-review](../skills/security-review/SKILL.md) | `credfeto-security-review` | `ai/local/upstream-sources.instructions.md`, `ai/global/tool-preferences.instructions.md`, `ai/upstream/anthropics-claude-code-security-review/commands/security-review.md`, `ai/upstream/cloudflare-security-audit-skill/skills/security-audit/DIFF-REVIEW.md`, `ai/upstream/agamm-claude-code-owasp/skills/owasp-security/SKILL.md`, `ai/upstream/getsentry-skills/skills/security-review/SKILL.md` |
+| [code-review](../skills/code-review/SKILL.md) | `credfeto-code-review` | `agent-roles.instructions.md`, `tool-preferences.instructions.md`, `github-cli.instructions.md`, `ai/local/upstream-sources.instructions.md` (the `credfeto-security-review` gathering rules it shares) |
 | [instruction-maintenance](../skills/instruction-maintenance/SKILL.md) | `credfeto-instruction-maintenance` | `.ai-instructions`, `index.md`, `ai/local/index.md`, `learnings.instructions.md`, `learnings.examples.md`, `task-workflow.instructions.md`, `git.instructions.md`, `git.examples.md`, `github-cli.instructions.md` |
 
 ## Installation

@@ -55,6 +55,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-writer and code-tester skills cover extra fuzz harness cases and waiting on background commands
 - Check that skill registry upstream sources match the protected upstream rules
 - Bats test harness for the apply-reconcile-patch path validator (#115)
+- credfeto-code-review skill reviews changes via git and cfwf MCP tools, posts inline findings - #123
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -731,6 +732,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - coverage-ratchet skill: include the Stryker.NET rules for the whole-repo mutation run
 - dependency-updater skill: check current state before asking or reporting a wait on the user
 - Skill registry: add missing source files for five skills
+- PR review loop Phase B runs credfeto-code-review instead of built-in /code-review - #123
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
