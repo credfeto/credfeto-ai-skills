@@ -339,6 +339,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-tester skill says how to run .NET mutation testing and what to do if it is refused
 - code-fixer skill searches the knowledge base before blocking on a missing build server
 - issue-plan-approval skill picks only unassigned or own issues and self-assigns first
+- security-review skill: add tool fallbacks, patch chunking and empty-result rules, drop unused LS
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -733,6 +734,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - dependency-updater skill: check current state before asking or reporting a wait on the user
 - Skill registry: add missing source files for five skills
 - PR review loop Phase B runs credfeto-code-review instead of built-in /code-review - #123
+- security-review skill: tool fallbacks, chunked patch reads, empty-result rule, LS dropped - #117
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
