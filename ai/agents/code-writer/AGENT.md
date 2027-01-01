@@ -5,6 +5,9 @@ model: opus
 tools: Read, Write, Edit, Grep, Glob, Bash, Agent, Skill, mcp__datagrip__*, mcp__rider__*, mcp__webstorm__*, SendMessage, mcp__cfwf__comment_add, mcp__cfwf__issue_view, mcp__cfwf__issue_comments, mcp__cfwf__pr_view, mcp__cfwf__pr_comments, mcp__cfwf__repo_file, mcp__build-dotnet__*, mcp__build-node__*, mcp__build-python__*, mcp__changelog__*, mcp__git__*, mcp__kb__*, mcp__codegraph__codegraph_explore, ToolSearch
 skills:
   - credfeto-code-writer
+  - credfeto-git-branch
+  - credfeto-tool-preferences
+  - credfeto-claude-hooks
   - credfeto-code-style
   - credfeto-ide-mcp-code-analysis
   - credfeto-learnings-capture

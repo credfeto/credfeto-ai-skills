@@ -5,6 +5,7 @@ model: opus
 tools: Read, Grep, Glob, Skill, mcp__codegraph__codegraph_explore, ToolSearch
 skills:
   - credfeto-codegraph
+  - credfeto-tool-preferences
 ---
 
 # Code Reviewer Lens: Reuse

@@ -5,6 +5,7 @@ model: opus
 tools: Bash, Agent, Skill, ScheduleWakeup, Read, Grep, Glob, SendMessage, TaskStop, mcp__datagrip__*, mcp__rider__*, mcp__webstorm__*, mcp__cfwf__*, mcp__build-dotnet__*, mcp__build-node__*, mcp__build-python__*, mcp__changelog__*, mcp__git__*, mcp__kb__*, mcp__codegraph__codegraph_explore, ToolSearch
 skills:
   - credfeto-agent-routing
+  - credfeto-tool-preferences
   - credfeto-issue-plan-approval
   - credfeto-pr-review-loop
   - credfeto-pr-sync

@@ -80,6 +80,17 @@
 # configuration to work around a hook or permission block. check_agents.py
 # fails if any of them lists Skill.
 
+# Every agent that holds the whole git MCP (mcp__git__*) and edits, reviews or
+# audits code, or submits PRs (code-writer, code-fixer, ci-debugger,
+# code-reviewer, repo-auditor, pr-submitter and dependency-updater), preloads
+# credfeto-git-branch, credfeto-tool-preferences and credfeto-claude-hooks,
+# straight after its role skill, so it knows the git MCP's read tools, which
+# tool to prefer and how to read a hook denial without loading them first.
+# Those of them that may commit a fix themselves (code-fixer, ci-debugger,
+# code-reviewer and dependency-updater) also preload credfeto-git-commit,
+# after credfeto-git-branch. The Orchestrator and the seven code-reviewer-*
+# lens agents preload credfeto-tool-preferences only.
+
 tool_groups:
   # Sort order: alphabetical, ascending, case-insensitive (this order is also
   # the order of the expanded names in each AGENT.md tools: line)
@@ -118,6 +129,7 @@ orchestrator:
     - ToolSearch
   skills:
     - credfeto-agent-routing
+    - credfeto-tool-preferences
     - credfeto-issue-plan-approval
     - credfeto-pr-review-loop
     - credfeto-pr-sync
@@ -164,6 +176,9 @@ code-writer:
     - ToolSearch
   skills:
     - credfeto-code-writer
+    - credfeto-git-branch
+    - credfeto-tool-preferences
+    - credfeto-claude-hooks
     - credfeto-code-style
     - credfeto-ide-mcp-code-analysis
     - credfeto-learnings-capture
@@ -225,6 +240,10 @@ code-reviewer:
     - ToolSearch
   skills:
     - credfeto-code-reviewer-subagents
+    - credfeto-git-branch
+    - credfeto-git-commit
+    - credfeto-tool-preferences
+    - credfeto-claude-hooks
     - credfeto-ide-mcp-code-analysis
     - credfeto-learnings-capture
     - credfeto-github-cli-pitfalls
@@ -236,6 +255,7 @@ code-reviewer-reuse:
   tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
   skills:
     - credfeto-codegraph
+    - credfeto-tool-preferences
 
 code-reviewer-quality:
   name: "Code Reviewer: Quality"
@@ -243,6 +263,7 @@ code-reviewer-quality:
   tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
   skills:
     - credfeto-code-style
+    - credfeto-tool-preferences
     - credfeto-codegraph
 
 code-reviewer-efficiency:
@@ -251,6 +272,7 @@ code-reviewer-efficiency:
   tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
   skills:
     - credfeto-codegraph
+    - credfeto-tool-preferences
 
 code-reviewer-correctness:
   name: "Code Reviewer: Correctness"
@@ -258,6 +280,7 @@ code-reviewer-correctness:
   tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
   skills:
     - credfeto-error-handling
+    - credfeto-tool-preferences
     - credfeto-codegraph
 
 code-reviewer-security:
@@ -266,6 +289,7 @@ code-reviewer-security:
   tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
   skills:
     - credfeto-secure-coding
+    - credfeto-tool-preferences
     - credfeto-codegraph
 
 code-reviewer-test-quality:
@@ -274,6 +298,7 @@ code-reviewer-test-quality:
   tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
   skills:
     - credfeto-codegraph
+    - credfeto-tool-preferences
 
 code-reviewer-compliance:
   name: "Code Reviewer: Compliance"
@@ -281,6 +306,7 @@ code-reviewer-compliance:
   tools: [Read, Grep, Glob, Skill, "mcp__codegraph__codegraph_explore", ToolSearch]
   skills:
     - credfeto-language-conventions
+    - credfeto-tool-preferences
     - credfeto-codegraph
 
 repo-auditor:
@@ -306,6 +332,9 @@ repo-auditor:
     - ToolSearch
   skills:
     - credfeto-repo-auditor
+    - credfeto-git-branch
+    - credfeto-tool-preferences
+    - credfeto-claude-hooks
     - credfeto-ide-mcp-code-analysis
     - credfeto-learnings-capture
     - credfeto-github-cli-pitfalls
@@ -336,6 +365,10 @@ code-fixer:
     - ToolSearch
   skills:
     - credfeto-code-fixer
+    - credfeto-git-branch
+    - credfeto-git-commit
+    - credfeto-tool-preferences
+    - credfeto-claude-hooks
     - credfeto-ide-mcp-code-analysis
     - credfeto-learnings-capture
     - credfeto-github-cli-pitfalls
@@ -389,6 +422,10 @@ ci-debugger:
     - ToolSearch
   skills:
     - credfeto-ci-debugger
+    - credfeto-git-branch
+    - credfeto-git-commit
+    - credfeto-tool-preferences
+    - credfeto-claude-hooks
     - credfeto-ide-mcp-code-analysis
     - credfeto-learnings-capture
     - credfeto-github-cli-pitfalls
@@ -432,6 +469,9 @@ pr-submitter:
   tools: [Bash, "mcp__cfwf__*", "mcp__git__*", ToolSearch]
   skills:
     - credfeto-pr-sync
+    - credfeto-git-branch
+    - credfeto-tool-preferences
+    - credfeto-claude-hooks
     - credfeto-github-cli-pitfalls
 
 ci-monitor:
@@ -464,6 +504,10 @@ dependency-updater:
     - ToolSearch
   skills:
     - credfeto-dependency-updater
+    - credfeto-git-branch
+    - credfeto-git-commit
+    - credfeto-tool-preferences
+    - credfeto-claude-hooks
     - credfeto-learnings-capture
     - credfeto-github-cli-pitfalls
     - credfeto-codegraph

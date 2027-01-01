@@ -5,6 +5,7 @@ model: fable
 tools: Read, Grep, Glob, Skill, mcp__codegraph__codegraph_explore, ToolSearch
 skills:
   - credfeto-error-handling
+  - credfeto-tool-preferences
   - credfeto-codegraph
 ---
 
