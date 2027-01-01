@@ -3,12 +3,16 @@
 # so Claude Code can discover them as personal agents, or with --system into
 # /etc/claude-code/.claude/agents using sudo so they are managed agents for every user.
 
-die() {
+error() {
     if [ -t 2 ]; then
         printf '\n\033[31m✗\033[0m %s\n' "$*" >&2
     else
         printf '\n✗ %s\n' "$*" >&2
     fi
+}
+
+die() {
+    error "$*"
     exit 1
 }
 
@@ -87,17 +91,38 @@ if [ -n "${SYSTEM}" ]; then
 fi
 
 NEW_MANIFEST="${MANIFEST}.new"
-
-# sudo does not raise the privilege of a shell redirection, so the system manifest is built where this user can write.
-if [ -n "${SYSTEM}" ]; then
-    MANIFEST_DRAFT=$(mktemp) || die "could not create a temporary manifest"
-    trap 'rm -f "${MANIFEST_DRAFT}"' EXIT
-    trap 'exit 1' HUP INT TERM
-else
-    MANIFEST_DRAFT="${NEW_MANIFEST}"
-fi
-
+MANIFEST_DRAFT=""
 PREVIOUS_MANIFEST=""
+RUN_COMPLETE=""
+
+# sudo does not raise the privilege of a shell redirection, so the draft is built where this user can write.
+write_manifest() {
+    run cp "${MANIFEST_DRAFT}" "${NEW_MANIFEST}" || return 1
+    make_world_readable a+r "${NEW_MANIFEST}" || return 1
+    run mv "${NEW_MANIFEST}" "${MANIFEST}"
+}
+
+# Agents a failed run already installed must be recorded, or none would be removed once their source is gone.
+# The previous names are kept too, because a failed run may not have reinstalled or removed them yet.
+# A run that installed nothing leaves the previous record as it was, which also covers a failed read of it.
+record_partial_install() {
+    [ -z "${RUN_COMPLETE}" ] && [ -s "${MANIFEST_DRAFT}" ] || return 0
+    for previous_name in ${PREVIOUS_MANIFEST}; do
+        grep -Fqx -- "${previous_name}" "${MANIFEST_DRAFT}" && continue
+        printf '%s\n' "${previous_name}" >> "${MANIFEST_DRAFT}" || return 1
+    done
+    write_manifest
+}
+
+cleanup() {
+    record_partial_install || error "could not record the agents installed so far in ${MANIFEST}"
+    [ -z "${MANIFEST_DRAFT}" ] || rm -f "${MANIFEST_DRAFT}"
+}
+
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+MANIFEST_DRAFT=$(mktemp) || die "could not create a temporary manifest"
 
 # A failed read must stop the run, or stale agents would be kept and then dropped from the new manifest.
 # The test runs through sudo because this user may not be able to see inside a locked-down managed root.
@@ -123,8 +148,8 @@ for agent_dir in "${AGENTS_SOURCE_DIR}"/*/; do
     info "Installing ${agent_name} as credfeto-${agent_name}..."
 
     run cp "${agent_dir}AGENT.md" "${target_file}" || die "could not copy ${agent_name} to ${target_file}"
-    make_world_readable a+r "${target_file}" || die "could not make ${target_file} world-readable"
     printf '%s\n' "${agent_name}" >> "${MANIFEST_DRAFT}" || die "could not write ${MANIFEST_DRAFT}"
+    make_world_readable a+r "${target_file}" || die "could not make ${target_file} world-readable"
 
     INSTALLED=$((INSTALLED + 1))
 done
@@ -139,12 +164,8 @@ for previous_name in ${PREVIOUS_MANIFEST}; do
     run rm -f "${TARGET_ROOT}/credfeto-${previous_name}.md" || die "could not remove credfeto-${previous_name}.md"
 done
 
-if [ -n "${SYSTEM}" ]; then
-    run cp "${MANIFEST_DRAFT}" "${NEW_MANIFEST}" || die "could not write ${NEW_MANIFEST}"
-    make_world_readable a+r "${NEW_MANIFEST}" || die "could not make ${NEW_MANIFEST} world-readable"
-fi
-
-# Replaced only after a complete run, so a failed run keeps the previous record.
-run mv "${NEW_MANIFEST}" "${MANIFEST}" || die "could not update ${MANIFEST}"
+# A complete run records exactly what it installed, so the stale agents it removed are dropped.
+write_manifest || die "could not update ${MANIFEST}"
+RUN_COMPLETE="yes"
 
 success "Installed ${INSTALLED} agent(s) to ${TARGET_ROOT}"
