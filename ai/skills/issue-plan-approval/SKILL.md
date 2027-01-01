@@ -12,6 +12,7 @@ When picking up a GitHub **issue** that has no existing PR, do not start impleme
 - Prioritise `CHANGES_REQUESTED` PRs over new issues.
 - Order issues by priority label, highest first: `Security`, `Urgent`, `High`, `Medium`, `Low`, untagged.
 - Skip issues labelled `On Hold` or `Blocked`, and never pick up or assign yourself to an `On Hold` issue; if all remaining issues carry these labels, report this to the user and wait.
+- Only work on unassigned issues or issues already assigned to you, and assign yourself to the issue before starting work (`mcp__cfwf__issue_edit` with `repo`, `issue` and `assignSelf` `true`).
 
 ## Trusted Commenters
 

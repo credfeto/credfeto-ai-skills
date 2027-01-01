@@ -331,6 +331,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Orchestrator agent now requires the branch to be pushed before the session ends
 - Upstream sync replaces em and en dashes with hyphens, so vendored files stay dash-free
 - human-communication skill: limit the placeholder URL rule to examples in instruction files
+- code-style skill asks in chat first before blocking on a type it cannot construct
+- dotnet-test-patterns skill names the two permitted warning suppressions
+- ci-debugger skill security-reviews package changes mandated by pre-commit tools
+- code-tester skill says how to run .NET mutation testing and what to do if it is refused
+- code-fixer skill searches the knowledge base before blocking on a missing build server
+- issue-plan-approval skill picks only unassigned or own issues and self-assigns first
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate

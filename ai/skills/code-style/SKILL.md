@@ -66,5 +66,5 @@ Never obtain an instance of a type by skipping its constructor (for example .NET
 
 - **P1.** Look first for a real way to build the type: a public constructor or factory, a builder, or an existing fixture or test helper.
 - **P2.** In .NET, also check the org test libraries (`FunFair.Test.*`).
-- **P3.** If none exists, stop and ask the human how to get a real instance, posting the question on the issue or PR and adding `Blocked`, naming this rule. In an interactive session, ask in chat and mirror the answer as a comment.
+- **P3.** If none exists, stop and ask the human how to get a real instance, posting the question on the issue or PR and adding `Blocked`, naming this rule. In an interactive session, ask in chat first, post the question and add `Blocked` only if it is still unanswered when the session would otherwise stop, and mirror a chat answer as a comment.
 - **P4.** Do not carry on, or write a workaround, until the human has answered, because a workaround written in the meantime is the shortcut this rule forbids.
