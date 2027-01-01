@@ -16,12 +16,14 @@
 # over anonymous HTTPS with any credential helper switched off, and only the
 # listed paths are checked out. Each file is copied to
 # <destination>/<owner>-<repo>/<Destination>, identical to upstream except for
-# whitespace: trailing whitespace (spaces, tabs, carriage returns, vertical tabs
-# and form feeds) is stripped from every line, so CRLF line endings become LF,
-# and the file ends with exactly one newline, with trailing blank lines dropped
-# (a file with no other content becomes empty). That is what the
+# whitespace and dashes: trailing whitespace (spaces, tabs, carriage returns,
+# vertical tabs and form feeds) is stripped from every line, so CRLF line endings
+# become LF, and the file ends with exactly one newline, with trailing blank
+# lines dropped (a file with no other content becomes empty). That is what the
 # trailing-whitespace and end-of-file-fixer commit hooks would do, so a hook run
-# after a sync changes nothing. Each <owner>-<repo> folder is replaced whole,
+# after a sync changes nothing. Every em dash (U+2014) and en dash (U+2013) is
+# replaced with a plain -, keeping the text around it, because no file in this
+# repository may hold either character, vendored files included. Each <owner>-<repo> folder is replaced whole,
 # and every other entry in <destination> except the manifest itself is removed,
 # so the folder always matches the manifest exactly.
 #
@@ -283,11 +285,13 @@ fetch_repository() {
     git -C "${clone}" -c credential.helper= checkout --quiet FETCH_HEAD -- "$@" || die "Could not check out the listed paths of ${name} at ${pin}"
 }
 
-# Strips trailing whitespace from every line and drops trailing blank lines, holding blank lines back until a line
-# with content follows; print ends each line with one newline, so a missing final newline is added. LC_ALL=C makes
-# awk read bytes, so non-ASCII text passes through unchanged.
+# Replaces every em dash (U+2014) and en dash (U+2013) with -, strips trailing whitespace from every line and drops
+# trailing blank lines, holding blank lines back until a line with content follows; print ends each line with one
+# newline, so a missing final newline is added. LC_ALL=C makes awk read bytes, so the dashes are matched by their
+# UTF-8 bytes (octal 342 200 224 and 342 200 223) and all other non-ASCII text passes through unchanged.
 # shellcheck disable=SC2016 # $0 is an awk field, not a shell expansion
 normalise='
+{ gsub("\342\200[\223\224]", "-") }
 { sub(/[ \t\r\v\f]+$/, "") }
 $0 == "" { blank++; next }
 {
