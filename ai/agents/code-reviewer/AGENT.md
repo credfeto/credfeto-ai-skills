@@ -5,6 +5,10 @@ model: opus
 tools: Bash, Agent, Read, Write, Edit, Grep, Glob, Skill, SendMessage, mcp__datagrip__*, mcp__rider__*, mcp__webstorm__*, mcp__cfwf__*, mcp__build-dotnet__*, mcp__build-node__*, mcp__build-python__*, mcp__changelog__*, mcp__git__*, mcp__kb__*, mcp__codegraph__codegraph_explore, ToolSearch
 skills:
   - credfeto-code-reviewer-subagents
+  - credfeto-git-branch
+  - credfeto-git-commit
+  - credfeto-tool-preferences
+  - credfeto-claude-hooks
   - credfeto-ide-mcp-code-analysis
   - credfeto-learnings-capture
   - credfeto-github-cli-pitfalls
