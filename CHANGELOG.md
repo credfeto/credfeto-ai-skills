@@ -735,6 +735,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Skill registry: add missing source files for five skills
 - PR review loop Phase B runs credfeto-code-review instead of built-in /code-review - #123
 - security-review skill: tool fallbacks, chunked patch reads, empty-result rule, LS dropped - #117
+- Preloaded git, tool-preference and Claude hook skills on agents that use the git MCP - #92
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
