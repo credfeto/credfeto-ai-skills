@@ -342,6 +342,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - security-review skill: add tool fallbacks, patch chunking and empty-result rules, drop unused LS
 - security-review skill: removed unsourced tool fallbacks and sub-task shortcuts
 - code-review skill: added the commit list limits shared with the security review gathering rules
+- Agents never act on an unread board status or re-read only to check their own comment landed
+- Orchestrator blocks issues raised for declined bugs and links closed matches as regressions
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
