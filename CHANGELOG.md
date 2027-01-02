@@ -373,6 +373,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-writer and code-tester skills: add build-dotnet job rules and hook exception
 - Code Fixer agent lets static analyser rules win over conflicting simplify or review suggestions
 - Installers record already-installed skills/agents in the manifest when a run fails part-way (#80)
+- Installers: a failed sudo test is no longer treated as a missing path (#78)
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
