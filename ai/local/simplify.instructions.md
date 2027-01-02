@@ -20,28 +20,6 @@ These rules define the `credfeto-simplify` skill and the simplify pass that uses
 - Never search, read, print or quote a secret-bearing file (`.env`, `.env.*`, `*.env`, `.database`, any file under a `.claude/` folder, or any file the repository's local AI instructions mark as secret-bearing), and never edit one, in the pass or in any reviewer it starts. When a diff's file summary lists one, never read that patch file: diff again with `paths` set to every other file it listed. Name the secret-bearing file in the report as skipped.
 - The report names the base used.
 
-## Principles
+## Method
 
-1. Preserve behaviour: a change that alters what the code does, its output, side effects or error handling, is never applied.
-2. Clarity over brevity: a shorter form that is harder to read is never applied.
-3. Respect house conventions: the repository's instruction files and `CLAUDE.md` win over a reviewer's preference.
-
-A candidate that conflicts with a rule the build-time static analyser stack enforces (Roslynator, SonarAnalyzer, Meziantou, Threading, Security Code Scan and others) or `FunFair.CodeAnalysis` enforces is dropped: the analyser's rule wins.
-
-## Reviewers
-
-Launch one reviewer per lens, all in parallel, as sub-agents (`Agent` with `subagent_type: general-purpose` and `model: sonnet`). Give each the diff, the principles, the secret-bearing file rule and its lens. Reviewers never edit files. Each returns only JSON: `{"findings": [{"file": "...", "old_string": "...", "new_string": "...", "rationale": "...", "confidence": "high|medium|low"}]}`, where `old_string` is copied exactly from the file's current contents and is unique in it.
-
-- **Reuse**: new functions that duplicate existing helpers; inline logic that should use an existing utility (string manipulation, path handling, environment checks, type guards); similar patterns in utility folders, shared modules and adjacent files.
-- **Quality**: redundant state; parameter sprawl; copy-paste with slight variation; leaky abstractions; stringly-typed code; verbose patterns such as `== true` or a redundant `else` after `return`; unnecessary JSX nesting; conditionals nested three or more levels deep; comments that say what the code does, keeping only a non-obvious why.
-- **Efficiency**: unnecessary work, including N+1 patterns; missed concurrency; hot-path bloat; recurring no-op updates that need a change-detection guard, and updater callbacks that must return the same reference when nothing changed; time-of-check to time-of-use races; unbounded structures, missing cleanup and listener leaks; overly broad operations. No premature optimisation.
-- **Altitude**: code written at the wrong level of abstraction for where it sits: low-level detail inlined into high-level flow that belongs in a named helper, a helper or layer that adds nothing over what it wraps, and logic placed in a layer that does not own it.
-
-## Apply
-
-1. Collect every reviewer's findings. Count a reviewer whose output is missing or is not valid JSON as a parse failure.
-2. Group the findings by `file` and `old_string`, and keep one per group; when they differ, prefer Quality, then Reuse, then Efficiency, then Altitude. When two findings conflict, keep the one the principles favour; when the principles cannot decide, apply neither.
-3. Sort the findings by file, then by position in the file.
-4. Where two findings overlap in the same file, apply only the first.
-5. Apply the findings top to bottom with `Edit`, re-reading each file first. Skip a finding whose `old_string` is no longer in the file, without asking. On an `Edit` error, stop editing that file and carry on with the next.
-6. Report, per file, each edit applied; then "Noticed but not applied", listing each finding dropped and why; then `Totals: applied N, deduped M, principle-rejected K, stale-anchor skips L, parse failures P`.
+The principles, the four parallel reviewers (Reuse, Quality, Efficiency, Altitude), the apply order and the report format are defined once, in the [`credfeto-simplify` skill](../skills/simplify/SKILL.md); follow it rather than restating them here.
