@@ -82,7 +82,6 @@ A pull request that changes the `ai/skills/<skill>/SKILL.md` of a skill with a `
 | [error-handling](../skills/error-handling/SKILL.md) | `credfeto-error-handling` | `error-handling.instructions.md` |
 | [structured-logging](../skills/structured-logging/SKILL.md) | `credfeto-structured-logging` | `logging.instructions.md`, `dotnet.instructions.md` |
 | [api-http-tests](../skills/api-http-tests/SKILL.md) | `credfeto-api-http-tests` | `api.instructions.md` |
-| [gitignore-management](../skills/gitignore-management/SKILL.md) | `credfeto-gitignore-management` | `gitignore.instructions.md` |
 | [dependency-selection](../skills/dependency-selection/SKILL.md) | `credfeto-dependency-selection` | `packages.instructions.md`, `git-rebasing.instructions.md` |
 | [python](../skills/python/SKILL.md) | `credfeto-python` | `python.instructions.md`, `code-quality.instructions.md` |
 | [learnings-capture](../skills/learnings-capture/SKILL.md) | `credfeto-learnings-capture` | `learnings.instructions.md`, `learnings.examples.md` |
@@ -93,7 +92,7 @@ A pull request that changes the `ai/skills/<skill>/SKILL.md` of a skill with a `
 | [pr-review-loop](../skills/pr-review-loop/SKILL.md) | `credfeto-pr-review-loop` | `agent-roles.instructions.md`, `coverage-ratchet.instructions.md`, `code-quality.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md`, `ai/local/simplify.instructions.md` (the simplify phase runs `credfeto-simplify` in place of `/simplify`) |
 | [code-reviewer-subagents](../skills/code-reviewer-subagents/SKILL.md) | `credfeto-code-reviewer-subagents` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `github-cli.instructions.md`, `code-quality.instructions.md`, `dotnet.instructions.md` |
 | [code-writer](../skills/code-writer/SKILL.md) | `credfeto-code-writer` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `dotnet.instructions.md`, `ai/local/simplify.instructions.md` (the simplify phase runs `credfeto-simplify` in place of `/simplify`) |
-| [code-tester](../skills/code-tester/SKILL.md) | `credfeto-code-tester` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `dotnet.instructions.md` |
+| [code-tester](../skills/code-tester/SKILL.md) | `credfeto-code-tester` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `dotnet.instructions.md`, `coverage-ratchet.instructions.md` |
 | [code-fixer](../skills/code-fixer/SKILL.md) | `credfeto-code-fixer` | `agent-roles.instructions.md`, `github-cli.instructions.md`, `task-workflow.instructions.md`, `dotnet.instructions.md`, `code-quality.instructions.md`, `git-rebasing.instructions.md`, `ai/local/simplify.instructions.md` (the simplify phase runs `credfeto-simplify` in place of `/simplify`) |
 | [repo-auditor](../skills/repo-auditor/SKILL.md) | `credfeto-repo-auditor` | `agent-roles.instructions.md`, `code-quality.instructions.md` |
 | [ci-debugger](../skills/ci-debugger/SKILL.md) | `credfeto-ci-debugger` | `agent-roles.instructions.md`, `task-workflow.instructions.md`, `code-quality.instructions.md`, `git-commits.instructions.md` |

@@ -13,6 +13,7 @@ Never edit `CHANGELOG.md` manually; change it only through the changelog tooling
 - **Fall back to the `dotnet changelog` CLI only when the server is not connected, or is connected but does not list the tool the operation needs.** `Credfeto.Changelog.Cmd` is the dotnet tool package that provides the `dotnet changelog` command; no separate install step is required if the repo's dotnet tool manifest already includes it.
 - **Never do one operation both ways.** Pick the MCP tool or the CLI for each operation, never run the same add, remove or other change through both, because the second run duplicates or undoes the first.
 - Invoke the CLI as `dotnet changelog`; never search for the tool binary, add it to `PATH`, or invoke it directly as `~/.dotnet/tools/toolname` or similar.
+- If the CLI tool is not found, stop immediately and ask the user to install it; never attempt to install it without being asked.
 
 **New entries go under `[Unreleased]`.** Never change a released section, except as described under Lint-Required Changes to Released History below.
 

@@ -7,7 +7,7 @@ description: Simplifies the pending changes on the current branch, reading them 
 
 Simplify only what the change adds or alters, and apply the edits directly. This replaces the built-in `/simplify` outright, with no fallback to it: raw git is denied in agent sessions, and whether the built-in `/simplify` runs shell git is unconfirmed, so it is not run to find out, because it edits the working tree.
 
-Read the change set only through the git MCP tools. Never use raw `git`. A git MCP tool that is listed by name only is available, not missing: before the first call, load the schemas of all the ones you expect to use, by their exact names, in a single tool-search call.
+Read the change set only through the git MCP tools. Never use raw `git`. A git MCP tool that is listed by name only is available, not missing: before the first call, load the schemas of all the ones you expect to use, by their exact names, in a single tool-search call. Never call one with empty or guessed arguments to discover its parameters.
 
 Run unattended: never ask a question, never commit and never push. Hand the edits back to the caller.
 

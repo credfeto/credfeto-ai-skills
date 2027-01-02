@@ -59,6 +59,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - pr-sync skill now covers starting a new inline PR review comment
 - sarif-summary-findings skill shows the code for both forms of the IDE0028 conflict resolution
 - Simplify now uses credfeto-simplify skill reading the git diff, not built-in /simplify - #122
+- code-review skill: category review priorities and intended behaviour from the issue or PR
+- simplify skill: never probe git MCP tools with empty or guessed arguments
+- code-tester skill: coverage ratchet measurement rules, including void runs on failing tests
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -375,6 +378,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Installers record already-installed skills/agents in the manifest when a run fails part-way (#80)
 - Installers: a failed sudo test is no longer treated as a missing path (#78)
 - sync-ai-instructions fails loudly when mirrored files are gitignored (#40)
+- github-workflows skill: findings outside the current change are handled as pre-existing bugs
+- changelog skill: stop and ask for a missing changelog CLI to be installed, never install it
+- npm-packages skill: route pre-existing bugs through the hand-off report to the Orchestrator
+- pr-sync skill: name the rules that need a human's exact words quoted
+- code-review skill: remove unsourced rule suppressing findings already in PR comments
+- code-review skill: post the fallback PR comment with the pr argument
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -785,6 +794,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - repo-auditor skill: removed build-dotnet MCP tool rule with no source in its instruction file
 - Skills: ide-mcp-code-analysis no longer mentions DataGrip
 - claude-hooks skill no longer lists the cache-gh-lookups hook
+- credfeto-gitignore-management skill, as no instruction file states its rules
 ### Deployment Changes
 
 <!--
