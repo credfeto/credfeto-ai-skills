@@ -49,7 +49,7 @@ These rules govern how the generated agents work together. They apply in additio
 
 | Agent | Installed as | Source sections (`agent-roles.instructions.md` unless stated) |
 | --- | --- | --- |
-| [orchestrator](../agents/orchestrator/AGENT.md) | `credfeto-orchestrator` | Orchestrator; `task-workflow.instructions.md` Routing Rules |
+| [orchestrator](../agents/orchestrator/AGENT.md) | `credfeto-orchestrator` | Orchestrator; `task-workflow.instructions.md` Routing Rules; `ai/local/simplify.instructions.md` (Code Fixer runs `credfeto-simplify` in place of `/simplify`) |
 | [coding-researcher](../agents/coding-researcher/AGENT.md) | `credfeto-coding-researcher` | Coding Researcher |
 | [code-writer](../agents/code-writer/AGENT.md) | `credfeto-code-writer` | Code Writer |
 | [code-tester](../agents/code-tester/AGENT.md) | `credfeto-code-tester` | Code Tester; `task-workflow.instructions.md` Failure Handling |
@@ -62,7 +62,7 @@ These rules govern how the generated agents work together. They apply in additio
 | [code-reviewer-test-quality](../agents/code-reviewer-test-quality/AGENT.md) | `credfeto-code-reviewer-test-quality` | Code Reviewer: Test quality; Agent Contracts |
 | [code-reviewer-compliance](../agents/code-reviewer-compliance/AGENT.md) | `credfeto-code-reviewer-compliance` | Code Reviewer: Compliance; Agent Contracts |
 | [repo-auditor](../agents/repo-auditor/AGENT.md) | `credfeto-repo-auditor` | Repo Auditor; Agent Contracts |
-| [code-fixer](../agents/code-fixer/AGENT.md) | `credfeto-code-fixer` | Code Fixer |
+| [code-fixer](../agents/code-fixer/AGENT.md) | `credfeto-code-fixer` | Code Fixer; `ai/local/simplify.instructions.md` (runs `credfeto-simplify` in place of `/simplify`) |
 | [rebase-agent](../agents/rebase-agent/AGENT.md) | `credfeto-rebase-agent` | Rebase Agent; `task-workflow.instructions.md` Failure Handling |
 | [ci-debugger](../agents/ci-debugger/AGENT.md) | `credfeto-ci-debugger` | CI Debugger |
 | [changelog](../agents/changelog/AGENT.md) | `credfeto-changelog` | Changelog; `task-workflow.instructions.md` Failure Handling |

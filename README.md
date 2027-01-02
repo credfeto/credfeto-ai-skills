@@ -16,6 +16,7 @@ Each skill is a self-contained, procedural workflow extracted from the instructi
 | [git-branch](ai/skills/git-branch/SKILL.md) | Branching, naming, rebasing, version-conflict resolution |
 | [pr-sync](ai/skills/pr-sync/SKILL.md) | PR title/body/label sync, lifecycle, bot-created PR ownership |
 | [github-issue](ai/skills/github-issue/SKILL.md) | Issue creation flow, labels, multi-component task tracking |
+| [simplify](ai/skills/simplify/SKILL.md) | Diff-only reuse, quality, efficiency and altitude cleanups read through the git MCP tools, replacing the built-in `/simplify` |
 
 See [ai/local/skills.instructions.md](ai/local/skills.instructions.md) for the skill format, generation rules, and registry.
 
