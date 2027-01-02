@@ -34,6 +34,16 @@ runs:
         rsync -a --delete .cs-template/ai/global/ ai/global/
         rm -rf .cs-template
 
+    - name: "Fail if mirrored files are gitignored"
+      shell: bash
+      run: |
+        ignored="$(git ls-files --others --ignored --exclude-standard -- .ai-instructions ai/global)"
+        if [ -n "$ignored" ]; then
+          echo "::error::These mirrored files are excluded by .gitignore and would not be committed:"
+          echo "$ignored"
+          exit 1
+        fi
+
     # push-token only takes effect because the caller's checkout does not persist credentials (persist-credentials: false).
     - name: "Commit synced AI instructions"
       uses: ./.github/actions/commit
