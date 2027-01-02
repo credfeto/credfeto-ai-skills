@@ -55,6 +55,12 @@ fi
 
 run() { ${SUDO:+"${SUDO}"} "$@"; }
 
+# A refused sudo call and a missing path both give test a non-zero status, so sudo is shown to still run commands first.
+path_exists() {
+    run true || die "sudo could not run commands, so $2 could not be checked"
+    run test "$1" "$2"
+}
+
 # Root's umask may leave system copies unreadable to the users who load them.
 make_world_readable() {
     [ -n "${SYSTEM}" ] || return 0
@@ -119,6 +125,8 @@ record_partial_install() {
 # The previous copy is only deleted once it is known to be put back, so a failed restore never loses it.
 restore_interrupted_install() {
     [ -n "${WORK_DIR}" ] || return 0
+    # This runs in the EXIT trap, so a refused sudo returns rather than dies, and never reaches the rm below.
+    run true || return 1
     if run test -e "${WORK_DIR}/old" && ! run test -e "${target_dir}"; then
         run mv "${WORK_DIR}/old" "${target_dir}" || return 1
     fi
@@ -126,7 +134,7 @@ restore_interrupted_install() {
 }
 
 cleanup() {
-    restore_interrupted_install
+    restore_interrupted_install || error "could not restore or remove the staging folder ${WORK_DIR}"
     record_partial_install || error "could not record the skills installed so far in ${MANIFEST}"
     [ -z "${MANIFEST_DRAFT}" ] || rm -f "${MANIFEST_DRAFT}"
 }
@@ -138,7 +146,7 @@ MANIFEST_DRAFT=$(mktemp) || die "could not create a temporary manifest"
 
 # A failed read must stop the run, or stale skills would be kept and then dropped from the new manifest.
 # The test runs through sudo because this user may not be able to see inside a locked-down managed root.
-if run test -f "${MANIFEST}"; then
+if path_exists -f "${MANIFEST}"; then
     PREVIOUS_MANIFEST=$(run cat "${MANIFEST}") || die "could not read ${MANIFEST}"
 fi
 : > "${MANIFEST_DRAFT}" || die "could not write ${MANIFEST_DRAFT}"
@@ -165,7 +173,7 @@ for skill_dir in "${SKILLS_SOURCE_DIR}"/*/; do
     run cp -R "${skill_dir}." "${WORK_DIR}/new/" || die "could not copy ${skill_name} to ${WORK_DIR}/new"
     make_world_readable -R a+rX "${WORK_DIR}/new" || die "could not make ${WORK_DIR}/new world-readable"
 
-    if run test -e "${target_dir}"; then
+    if path_exists -e "${target_dir}"; then
         run mv "${target_dir}" "${WORK_DIR}/old" || die "could not move aside existing ${target_dir}"
     fi
     run mv "${WORK_DIR}/new" "${target_dir}" || die "could not move ${skill_name} into ${target_dir}"
