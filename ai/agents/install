@@ -55,6 +55,12 @@ fi
 
 run() { ${SUDO:+"${SUDO}"} "$@"; }
 
+# A refused sudo call and a missing path both give test a non-zero status, so sudo is shown to still run commands first.
+path_exists() {
+    run true || die "sudo could not run commands, so $2 could not be checked"
+    run test "$1" "$2"
+}
+
 # Root's umask may leave system copies unreadable to the users who load them.
 make_world_readable() {
     [ -n "${SYSTEM}" ] || return 0
@@ -126,7 +132,7 @@ MANIFEST_DRAFT=$(mktemp) || die "could not create a temporary manifest"
 
 # A failed read must stop the run, or stale agents would be kept and then dropped from the new manifest.
 # The test runs through sudo because this user may not be able to see inside a locked-down managed root.
-if run test -f "${MANIFEST}"; then
+if path_exists -f "${MANIFEST}"; then
     PREVIOUS_MANIFEST=$(run cat "${MANIFEST}") || die "could not read ${MANIFEST}"
 fi
 : > "${MANIFEST_DRAFT}" || die "could not write ${MANIFEST_DRAFT}"
