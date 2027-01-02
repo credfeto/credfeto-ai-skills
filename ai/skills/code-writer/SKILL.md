@@ -31,7 +31,7 @@ description: Implement a GitHub issue by reading all relevant instruction files 
 
 ## Pattern Sweep (MANDATORY)
 
-After fixing a bug, or accepting a finding from `/simplify`, `/code-review`, `/security-review` or a human PR review comment, search the entire repository for other occurrences of the same construct (the same API misuse, boundary condition, missing guard, duplicated helper or insecure call), not just the symptom, because a fix applied to one site while the same construct survives elsewhere is incomplete.
+After fixing a bug, or accepting a finding from `credfeto-simplify`, `/code-review`, `/security-review` or a human PR review comment, search the entire repository for other occurrences of the same construct (the same API misuse, boundary condition, missing guard, duplicated helper or insecure call), not just the symptom, because a fix applied to one site while the same construct survives elsewhere is incomplete.
 
 - Run one sweep per construct, in the working tree, before handing off, so one build and test run covers both the fix and the sweep. Skip it if a commit already in this PR carries a `Construct:` line for the same construct and no later commit reintroduced it.
 - Apply the sweep in full whatever its size; never stop, add `Blocked` or defer it because of its size. Leave as-is a hit that the build-time static analyzer stack already enforces differently.
