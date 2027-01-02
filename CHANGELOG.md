@@ -58,7 +58,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - credfeto-code-review skill reviews changes via git and cfwf MCP tools, posts inline findings - #123
 - pr-sync skill now covers starting a new inline PR review comment
 - sarif-summary-findings skill shows the code for both forms of the IDE0028 conflict resolution
-- credfeto-simplify skill that reads the diff through the git MCP tools (#122)
+- Simplify now uses credfeto-simplify skill reading the git diff, not built-in /simplify - #122
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
