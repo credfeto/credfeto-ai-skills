@@ -32,6 +32,22 @@ The table pre-approves one suppression, for this diagnostic pair and affected co
 - **Affected code**: a collection constructed with an explicit `IEqualityComparer` or `IComparer`.
 - **Resolution**: where the project's C# language version supports collection-expression arguments (.NET 11 SDK or later), use a collection expression that passes the comparer with `[with(comparer)]` and suppress nothing. Only where they are unsupported, keep the comparer and suppress `IDE0028` with `[SuppressMessage]`, using the justification "A collection expression cannot pass a comparer to the collection's constructor, so simplifying would silently drop it (for example Ordinal) and change lookup semantics".
 
+Where collection-expression arguments are supported:
+
+```csharp
+private readonly HashSet<string> _caseNames = [with(StringComparer.Ordinal)];
+```
+
+Only where they are unsupported:
+
+```csharp
+[SuppressMessage(
+    category: "Style",
+    checkId: "IDE0028: Collection initialization can be simplified",
+    Justification = "A collection expression cannot pass a comparer to the collection's constructor, so simplifying would silently drop it (for example Ordinal) and change lookup semantics"
+)]
+```
+
 If fixing a finding raises another diagnostic and the pair, for that kind of code, is not in this table, stop: do not guess a resolution or suppress either diagnostic. Raise an issue in `credfeto/cs-template` describing both diagnostic IDs, the affected code and the candidate resolutions, and including the source repository, the current behaviour or gap, the proposed rule text and the reason for template propagation. Note the issue URL in any relevant commit or PR description. Add `Blocked` to the affected issue or PR and wait for the repo owner's decision; work on the affected code does not carry on meanwhile, because the code cannot build while one of the two diagnostics stands.
 
 Create the `credfeto/cs-template` issue with this call. A local title rule takes precedence over the title form shown where one exists:

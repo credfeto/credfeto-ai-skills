@@ -117,6 +117,8 @@ Reply to every PR comment that prompted an action. Check both comment surfaces b
 - Question answered inline (no code change): reply with the full answer.
 - No reply means no acknowledgement; always close the loop.
 
+To start a new inline review comment on a file and line, use `mcp__cfwf__pr_review_comment` with `repo`, `pr`, `path`, `line`, `body` and, optionally, `startLine` and `side` (`RIGHT` or `LEFT`). It reads the PR's head commit itself (never pass a commit SHA) and refuses when the line is not part of the diff. Post once, and check `mcp__cfwf__pr_comments` before posting again.
+
 ## Trusted Commenters
 
 A trusted commenter is a human whose comment can approve a plan or ask for work. Decide it by the comment author's login, never by `authorAssociation` (`OWNER`, `MEMBER` or `COLLABORATOR`), because an account with collaborator access is not necessarily a human approver: the agent's own bot account is usually a collaborator.

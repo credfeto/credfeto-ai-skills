@@ -10,7 +10,7 @@ description: Diagnose a failing CI check by reading the failed steps' logs and f
 2. **Code-related cause**: fix it directly.
    - If the fix requires knowledge outside the instruction files, invoke Coding Researcher first; do not guess or fabricate. If Coding Researcher returns **Not possible**, escalate to the Orchestrator with the explanation.
    - Invoke Coding Researcher at most 3 times per work item; this does not count towards the standard loop limits. Before invoking, check the work item's issue/PR for an existing `### Coding Researcher` comment answering the same question and reuse it if found (reused findings do not count toward the cap). After Coding Researcher returns, record the question and outcome as a `### Coding Researcher` comment on the issue/PR so it can be reused. On reaching the cap, stop and escalate to the Orchestrator rather than continuing or guessing.
-   - When the failure was found by a property-based test or a fuzz run, pin it as a deterministic test before fixing it, because a generated input that is not pinned may never be generated again: reproduce it from its seed or crash input, write an example-based regression test in the normal unit test project using the shrunk or minimised input and check that it fails, then fix the code so both the regression test and the property pass. Never make the finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain (then correct the generator and say why in the commit message), and never commit a fixed seed to make a property pass.
+   - When the failure was found by a property-based test or a fuzz run, pin it as a deterministic test before fixing it, because a generated input that is not pinned may never be generated again: reproduce it from its seed or crash input, write an example-based regression test in the normal unit test project using the shrunk or minimised input and check that it fails, then fix the code so both the regression test and the property pass. Never make the finding go away by narrowing the generator or skipping the input, unless the input is outside the documented domain (then correct the generator and say why in the commit message), and never commit a fixed seed to make a property pass. A crash or hang on untrusted input is a security bug.
    - Run a Pattern Sweep for the fixed construct and commit it after the fix (as a Pattern Sweep commit), since no Committer follows this role.
    - Apply IDE MCP code analysis to the fixed files.
    - Before pushing a code fix, take the PR back with `mcp__cfwf__pr_take_back` (`repo`, `pr`, `body`), with a body saying why (the change about to be made). It turns auto-merge off first, then converts the PR to draft, moves the board to **Development** and posts the body as a comment. GitHub could otherwise merge the fix as soon as its checks pass, before the AI Review Loop reviews it, and converting to draft alone is not enough, because GitHub does not turn auto-merge off when a PR becomes a draft. Never do these steps separately. A re-run needs neither, because it adds no commit.
@@ -27,6 +27,7 @@ description: Diagnose a failing CI check by reading the failed steps' logs and f
 10. When a hook blocks a command and no form of the same operation that the hook accepts exists, put the blocked command and the hook's message, both verbatim, in the report to the calling role. Never ask the caller to run the command, and never work around the block, including by creating or editing a settings, permission or hook file. Pass any such report received in an incoming hand-off on unchanged.
 11. If a required CLI tool is not found, stop immediately and ask the user to install it. Never search for the binary in alternative locations, manipulate `PATH` to find it, or attempt to install it without being asked. The exception is pre-commit hook tools: do not assume one is missing because `command -v` returns nothing in the current shell; stage your changes, run the hook directly, and only block if it actually fails.
 12. After posting any comment on a PR, re-read its live state (labels, `Blocked` especially, the comments posted since your last read and, when the repository has a Workflow board, its board status with `mcp__cfwf__workflow_status_check` (`repo`, `pr`)) before saying anything more about it or deciding the next step, and act at once on any human approval or answer it shows. A board read that fails or returns nothing is not "not approved": treat the status as unknown, decide from the labels and comments you could read, and read the board again at the next step.
+13. On every run, make sure the PR title reflects all its changes and the body summarises them, with `Closes #<n>` for each linked issue and each sub-issue the PR completes, and sync the linked issues' labels with `mcp__cfwf__pr_sync_labels` (`repo`, `pr`). Assign yourself to a PR you have committed to (`assignSelf` `true`), but never to a dependency-update PR (branch `depends/…` or `dependabot/…`), and never change that PR's assignees. Only ever add labels, never remove one.
 
 ## IDE MCP Code Analysis (MANDATORY)
 
@@ -48,7 +49,7 @@ After fixing a bug, search the entire repository for other occurrences of the sa
 
 The sweep commit:
 
-- Uses the Conventional Commits type of the fix commit, with a title that states it is a sweep (e.g. `fix: apply null-guard fix to remaining call sites`).
+- Uses the Conventional Commits type of the fix commit it derives from (the oldest, when it derives from several), with a title that states it is a sweep (e.g. `fix: apply null-guard fix to remaining call sites`).
 - Carries a `Construct: <one line naming the construct searched for>` line.
 - References every fix commit SHA it derives from and, where one exists, the review comment or finding.
 - Lists every file touched, one line per file, each stating why that site matches.
@@ -62,6 +63,7 @@ No Committer follows this role, so these apply to every commit you make.
 If a hook, formatter, commit message validation, linting or formatting rule, or ignore file fails a commit, stop and report the failure.
 
 - Use the Conventional Commits format.
+- Write unit tests before every commit; every new behaviour must have corresponding tests.
 - **Never create an empty commit.** Verify the staged diff lists at least one file (`mcp__git__diff` with `base: staged`) before calling `mcp__git__commit`.
 - Never amend an existing commit; always create a new one. The only exception is the message, never the files or content, of a commit not yet pushed, with `mcp__git__amend_message`.
 - Never fold separate changes into one commit and never squash.

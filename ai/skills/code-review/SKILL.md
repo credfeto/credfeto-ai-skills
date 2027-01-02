@@ -1,6 +1,6 @@
 ---
 name: credfeto-code-review
-description: Completes a code review of the pending changes on the current branch or a pull request, reading them only through the git MCP tools (mcp__git__status, mcp__git__compare, mcp__git__diff against the default branch's merge base and against HEAD, mcp__git__log, and the untracked files) and, for a pull request, the cfwf MCP tools (mcp__cfwf__pr_view, mcp__cfwf__pr_diff, mcp__cfwf__pr_comments), finding correctness, reuse, simplification and efficiency issues newly added by the change, filtering false positives in parallel sub-tasks, posting each finding inline with mcp__cfwf__pr_review_comment and replying with a JSON findings report. Use whenever a code review of the pending changes is needed where raw git is denied.
+description: Completes a code review of the pending changes on the current branch or a pull request, reading them only through the git MCP tools (mcp__git__status, mcp__git__compare, mcp__git__diff against the default branch's merge base and against HEAD, mcp__git__log, and the untracked files) and, for a pull request, the cfwf MCP tools (mcp__cfwf__pr_view, mcp__cfwf__pr_diff, mcp__cfwf__pr_comments), finding correctness, reuse, simplification and efficiency issues newly added by the change, using one parallel sub-agent per category, posting each finding inline with mcp__cfwf__pr_review_comment and reporting the findings. Use whenever a code review of the pending changes is needed where raw git is denied.
 ---
 
 # Code Review
@@ -23,54 +23,33 @@ SECRET-BEARING FILES: a file named `.env`, `.env.*`, `*.env` or `.database`, any
 
 ## What to Review
 
-Review the complete diff you read, and read the code on both sides of each changed line for context. Report only issues the change itself adds or alters; list a bug you notice in code the change does not touch in `preExistingBugs` instead.
+Review the complete diff you read. Report only issues the change itself adds or alters; list a bug you notice in code the change does not touch in `preExistingBugs` instead.
 
-- **Correctness**: logic errors, boundary conditions, wrong conditionals, unhandled edge cases, and behaviour that does not match the intent stated in the PR or the surrounding code.
-- **Reuse**: new code that duplicates an existing utility, library function, shared component or extension point the repository already has.
-- **Simplification**: needless complexity, duplication, or mutable state that a simpler construct would remove.
-- **Efficiency**: poor algorithms or data structures, redundant work, and unnecessary memory use, where the cost is measurable rather than theoretical.
+- **Correctness**: logic errors, boundary conditions, wrong conditionals, unhandled edge cases, and behaviour that does not match the intent stated in the PR or the surrounding code. Flag only logic that provably does not match the intent of the change, never style or structure.
+- **Reuse**: new code that duplicates an existing utility, library function, shared component or extension point the repository already has. Flag it only when the existing code clearly covers the same need without modification, because reuse that needs it modified is a refactor.
+- **Simplification**: needless complexity, duplication, or mutable state that a simpler construct would remove. Flag only clear violations, not stylistic preferences, and never formatting or naming style, which linting tooling enforces.
+- **Efficiency**: poor algorithms or data structures, redundant work, and unnecessary memory use, where the cost is measurable rather than theoretical. Never flag a micro-optimisation or a cold path that is not performance-critical.
 
 A candidate that conflicts with a rule the build-time static analyser stack enforces (Roslynator, SonarAnalyzer, Meziantou, Threading, Security Code Scan and others) or `FunFair.CodeAnalysis` enforces is dropped: the static analyser's rule always wins, and the analyser-compliant code stays as it is.
 
 ## Method
 
-1. Use one sub-task to find candidates. Give it everything above, and have it return each candidate with its file, line, severity (`high`, `medium` or `low`), category (`correctness`, `reuse`, `simplification` or `efficiency`) and a message saying what is wrong and how to fix it.
-2. For each candidate, start its own sub-task to filter out false positives, running them as parallel sub-tasks. Each filter reads the code, never runs a command and never writes a file, checks that the issue is real, is added by this change, is not already raised in the PR's comments and does not conflict with a static analyser rule, and scores its confidence from 1 to 10.
-3. Keep only the candidates the filter scored 8 or above. These are the findings.
+Launch one sub-agent per category (Correctness, Reuse, Simplification, Efficiency), all in parallel. Give each everything above that applies to its category. Each reports `{"clean": true}` or `{"clean": false, "findings": [{"file": "...", "line": ..., "issue": "...", "suggestion": "..."}]}`. Skip false positives.
 
 ## Post the Findings
 
-When you were given a pull request, post each finding once:
+When you were given a pull request, post each finding once. Put real line breaks in `body`, never escaped `\n` sequences, and use ASCII markers rather than emoji:
 
 - Inline, with `mcp__cfwf__pr_review_comment` with `repo`, `pr`, `path`, `line` and `body`. It reads the PR's head commit itself, so never pass a commit SHA. Check `mcp__cfwf__pr_comments` before posting again.
-- When a finding cannot be anchored (the tool refuses because the line is not part of the diff, or the finding has no single line), post it as a top-level PR comment with `mcp__cfwf__comment_add` with `repo`, `pr` and `body` instead.
+- When the tool refuses because the line is not part of the diff, post the finding as a PR comment with `mcp__cfwf__comment_add` with `repo`, `issue` (the PR number) and `body` instead.
 
 ## Report
 
-If the review did not run to the end (a git or `cfwf` MCP call failed, a patch file, list file or untracked file it should read could not be read, or a sub-task returned missing or malformed output), its `status` is `did-not-run` and the report names the step that failed. Never treat a review that did not run as "no findings".
+If the review did not run to the end (a git or `cfwf` MCP call failed, a patch file, list file or untracked file it should read could not be read, or a sub-agent returned missing or malformed output), say that the review did not run and name the step that failed. Never treat a review that did not run as "no findings".
 
-Your final reply must be this JSON object and nothing else:
+Report:
 
-```json
-{
-  "status": "findings",
-  "base": "origin/HEAD",
-  "findings": [
-    {
-      "file": "src/Example.cs",
-      "line": 42,
-      "severity": "high",
-      "category": "correctness",
-      "message": "The loop stops one item early because it uses < Count - 1; use < Count."
-    }
-  ],
-  "preExistingBugs": [],
-  "skipped": []
-}
-```
-
-- `status`: `clean` when there are no findings, `findings` when there is at least one, or `did-not-run`.
-- `base`: the BASE ref used, or null when neither ref resolved.
-- `findings`: every finding kept in step 3, each with `file`, `line`, `severity`, `category` and `message`.
-- `preExistingBugs`: each bug noticed outside the change, with its file, line and a message.
-- `skipped`: each file not reviewed and why, and, for a review that did not run, the step that failed.
+- The findings, as `{"clean": true}` or `{"clean": false, "findings": [...]}`, with each finding in the shape the sub-agents use.
+- `base`: the BASE ref used.
+- `preExistingBugs`: each bug noticed outside the change, with its file, line and description.
+- `skipped`: each file not reviewed and why.

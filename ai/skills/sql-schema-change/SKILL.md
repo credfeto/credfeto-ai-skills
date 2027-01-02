@@ -92,7 +92,7 @@ After adding any `db/` files, build the solution with the `build` build-dotnet M
 
 Before committing a stored procedure or view, reduce IO and CPU:
 
-1. **Baseline**: run the example `EXEC` with `SET STATISTICS IO/TIME ON`:
+1. **Baseline**: run the example `EXEC` with `SET STATISTICS IO/TIME ON`, both before and after optimising:
 
    ```sql
    SET STATISTICS IO ON;

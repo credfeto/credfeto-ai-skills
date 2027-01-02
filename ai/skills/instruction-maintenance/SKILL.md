@@ -67,6 +67,8 @@ Whenever adding a new rule:
 - If the update relates to a code change, commit it on the same branch as that change.
 - For purely administrative updates (reorganising or correcting existing instructions), create a dedicated branch.
 - When rebasing from `main`, take the current branch's changes and merge the changes from `main` into the current fileset.
+- Run every git operation through the git MCP tools (`mcp__git__*`); the raw `git` command line is denied. If the server is not connected, or is bound to another repository, stop and report it.
+- Rename an instruction file with `mcp__git__mv` and delete one with `mcp__git__rm`, never plain `mv` or `rm`.
 
 ## Knowledge-Base Note (MANDATORY)
 

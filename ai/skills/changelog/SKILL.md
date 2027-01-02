@@ -21,6 +21,10 @@ Never edit `CHANGELOG.md` manually; change it only through the changelog tooling
 - When the changelog lint (the pre-commit hook or the CI check) requires changes to a released section, make exactly the changes the lint requires and nothing else.
 - A `change-log-entry-is-in-unreleased` failure caused only by those lint-required changes is expected. Do not block the PR, revert the lint fix or ask a human about it; carry on with the work.
 
+## Failure Handling as the Changelog Agent
+
+The Changelog agent is a mechanical role: it does not interpret or fix failures. When a check fails, capture the full output, stop immediately and return the failure details verbatim to the calling agent.
+
 ## When to Skip
 
 Do **not** add an entry if:

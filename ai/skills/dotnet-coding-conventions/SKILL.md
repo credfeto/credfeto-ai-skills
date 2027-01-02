@@ -48,7 +48,7 @@ description: Follow .NET identifier naming conventions, prefer StringComparer ov
 
 ## Constructor-Bypassing Instantiation (MANDATORY)
 
-Never obtain an instance of a type by skipping its constructor (`RuntimeHelpers.GetUninitializedObject` or `FormatterServices.GetUninitializedObject`), in production code or tests, when you cannot construct or mock it. The object skips its invariants and initialisation, so tests pass against an object that cannot exist in production and the real problem stays hidden.
+Never obtain an instance of a type by skipping its constructor (`RuntimeHelpers.GetUninitializedObject` or `FormatterServices.GetUninitializedObject`), in production code or tests, even when you cannot construct or mock it. The object skips its invariants and initialisation, so tests pass against an object that cannot exist in production and the real problem stays hidden.
 
 - **P1.** Look first for a real way to build the type: a public constructor or factory, a builder, or an existing fixture or test helper.
 - **P2.** Also check the org test libraries (`FunFair.Test.Common` and `FunFair.Test.Infrastructure`).

@@ -23,6 +23,12 @@ If the environment is too broken to work in without first fixing infrastructure 
 
 ## 3. Pre-Commit Baseline Check (MANDATORY)
 
+All new work must be in a branch; never commit directly to `main`. Ensure `main` is up-to-date with `origin` before starting.
+
+Before staging or committing anything in these checks, run `mcp__git__status` and confirm its branch is the expected working branch. Never commit if the current branch is `main` (`mcp__git__commit` also refuses `main`, `master`, `develop`, `release/*` and a detached HEAD). If the branch has switched to `main` and the upstream no longer exists (merged and deleted), create a new branch before continuing.
+
+Before any operation that can discard uncommitted work (`mcp__git__restore` with `worktree` over tracked files, or `mcp__git__rebase_abort`), run `mcp__git__status` first. If it shows uncommitted changes you did not just create and intend to discard, stash them (`mcp__git__stash_push`, which includes untracked files by default) or commit them before proceeding. While a rebase is stopped on a conflict, the status check still runs, but restoring an unmerged path while resolving it, and aborting the rebase, are exempt from the stash-or-commit requirement. The check is never skippable "because it should be clean".
+
 If you are resuming an existing work branch (rather than branching fresh from an up-to-date `main`), bring it up to date **before** running the baseline check below, as three distinct, ordered steps. If this rebase procedure runs `pre-commit-check` (see step 3 below), that already satisfies the baseline check further down this section; do not run it a second time.
 
 Run every git operation through the `git` MCP server's tools (`mcp__git__*`); the raw `git` command line is denied to agents in every directory, so there is no fallback to it. If the git MCP server is not connected in this session, or is bound to a different repository from the one being worked on, stop and report that; never run the `git` command line instead. An operation no git MCP tool covers (for example `git reset`, `git clean`, `git cherry-pick`, a merge that is not a fast-forward, `git worktree`, a `git config` write, fetching a remote other than `origin`, or deleting a remote branch) is not available to agents: stop and report it, naming the operation, and leave it to the human; never get the same effect another way. A tool's refusal is its guard working: follow the procedure written for that case, or report the refusal with its output verbatim, and never work around it.

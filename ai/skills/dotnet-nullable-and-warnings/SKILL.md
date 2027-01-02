@@ -34,7 +34,7 @@ Restore errors `NU1603` and `NU1605` are dependency problems in the repository, 
   - When the version chosen would be a pre-release and a stable release later in SemVer order exists, use the latest such stable release; otherwise use the latest version, pre-release included. Never move to a stable release below the version already referenced or, for the `NU1603` `<Dep>` pin, below the resolved version B, because that is a downgrade that brings the error back.
   - Comment on the PR naming the missing package version (`<Dep> A`) for `NU1603`, or the vulnerable package version and its advisory for `NU1901` to `NU1904`, and the update made, so a reviewer can see why a package changed.
 - `NU1605` (`Detected package downgrade: <Dep> from <newer> to <older>`): a direct reference to `<Dep>` is lower than the version a dependency now needs. Raise the direct reference to `<newer>`. A direct reference to a package that is also a transitive dependency (such as `System.Security.Cryptography.Pkcs`) is usually a security pin over a vulnerable transitive version: raise it, never remove it, because removing it brings the vulnerable version back.
-- After the fix, run the `restore` and `build` tools of the `build-dotnet` MCP server again and confirm the error or warning is gone and no new `NU1901` to `NU1904` warning appears.
+- After the fix, run the `restore` and `build` tools of the `build-dotnet` MCP server again and confirm the error or warning is gone and no new `NU1901` to `NU1904` warning appears. Each of those tools starts a job: wait for it with `job_result`, calling it again only while the `state` it returns is `running`, and never by polling `job_status` or using a shell wait or `sleep`.
 
 ### Package Lookups and Build Tools (MANDATORY)
 

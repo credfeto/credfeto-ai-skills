@@ -56,6 +56,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Check that skill registry upstream sources match the protected upstream rules
 - Bats test harness for the apply-reconcile-patch path validator (#115)
 - credfeto-code-review skill reviews changes via git and cfwf MCP tools, posts inline findings - #123
+- pr-sync skill now covers starting a new inline PR review comment
+- sarif-summary-findings skill shows the code for both forms of the IDE0028 conflict resolution
 ### Fixed
 - pr-review-loop skill: Code Tester measures AI Coverage; Orchestrator never measures or commits
 - Restored the sourced best-effort wording for IDE MCP code analysis in the code-reviewer agent
@@ -350,6 +352,24 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - code-review skill: report committed secret files and why no base ref was usable
 - issue-plan-approval skill: check live state before asking and record later prompts on the issue
 - Orchestrator agent names /code-review in the analyser conflict rule, as its sources do
+- dotnet-publish skill no longer implies trim or AOT warnings may be suppressed with owner permission
+- dotnet-test-patterns skill now says to delegate or block when the build-dotnet tools are unavailable
+- Restored the full review lens category definitions in the repo-auditor skill
+- Added missing security bug, unit test, sweep commit type and PR sync rules to the ci-debugger skill
+- code-tester skill now states which .NET projects may be run as test or coverage targets
+- code-fixer skill now includes the pre-commit hook exception for missing tools
+- code-cleanup-commits skill: never report a missing sort order comment as a pre-existing bug
+- dotnet-coding-conventions skill: ban constructor bypass even when a type cannot be mocked
+- dotnet-nullable-and-warnings skill: wait for restore and build jobs with job_result
+- performance-benchmarking skill: add job waiting and benchmark test project requirements
+- sql-schema-change skill: run the statistics baseline before and after optimising
+- github-issue skill: re-read live PR state after commenting, using pr_status first
+- pre-work-healthcheck skill: check branch before commit and status before discarding work
+- git-commit skill: cover deprecation warnings, force-push checks and Blocked comment links
+- git-branch and git-rebase skills: re-measure coverage after a COVERAGE.md conflict
+- changelog skill: Changelog agent reports failures verbatim without fixing them
+- code-reviewer-subagents skill: add build-dotnet job rules and hook exception
+- code-writer and code-tester skills: add build-dotnet job rules and hook exception
 ### Changed
 - Reconcile agent steps run in inline github-script; the agent-response extraction script is gone
 - Skills: sarif-summary-findings reuses an existing open tracking issue instead of raising a duplicate
@@ -747,6 +767,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - security-review skill: tool fallbacks, chunked patch reads, empty-result rule, LS dropped - #117
 - Agents preload git, tool-preference and hook skills; Orchestrator and lenses tool-preferences - #92
 - PR review loop Phase B runs /code-review --comment again, matching the role instructions
+- instruction-maintenance skill requires the git MCP tools for git operations, renames and deletions
+- github-workflows skill: lint with per-tool composite actions instead of super-linter
+- code-review skill: per-category sub-agents replace unsourced confidence filter
+- code-review skill: add category exclusions and comment body formatting
 ### Deprecated
 ### Removed
 - Removed unsourced rebase-from-main file preference sentence from the git-rebase skill
